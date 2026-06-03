@@ -1,13 +1,16 @@
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Platform, Pressable, Text, View } from 'react-native';
 
 import { FriendlyPage, InfoRow, PageHeader } from '@/components/friendly';
 import { ErrorText } from '@/components/ui';
 import { useAuth } from '@/lib/auth';
+import { LANGUAGES, setLanguage } from '@/i18n';
 import { supabase } from '@/lib/supabase';
 
 export default function Account() {
+  const { t, i18n } = useTranslation();
   const router = useRouter();
   const { signOut, role } = useAuth();
 
@@ -55,26 +58,45 @@ export default function Account() {
 
   return (
     <FriendlyPage activeTab="account">
-      <PageHeader title="More" />
+      <PageHeader title={t('account.title')} />
       <View className="flex-1 bg-white pt-10">
         <InfoRow
           icon="♙"
-          title="My Profile"
-          subtitle="edit your profile"
+          title={t('account.myProfile')}
+          subtitle={t('account.myProfileSub')}
           onPress={() => router.push(role === 'CREW' ? '/(crew)/profile' : '/(owner)')}
         />
-        <InfoRow icon="♙" title="ID Verification" subtitle="verify your identity" badge />
-        <InfoRow icon="⛵" title="My Boats" subtitle="manage your boats" onPress={() => router.push('/(owner)/post-job')} />
+        <InfoRow icon="♙" title={t('account.idVerification')} subtitle={t('account.idVerificationSub')} badge />
+        <InfoRow icon="⛵" title={t('account.myBoats')} subtitle={t('account.myBoatsSub')} onPress={() => router.push('/(owner)/post-job')} />
         <InfoRow
           icon="▭"
-          title="Payment Methods"
-          subtitle="manage your payment methods"
+          title={t('account.paymentMethods')}
+          subtitle={t('account.paymentMethodsSub')}
           onPress={() => router.push('/payment-success')}
         />
-        <InfoRow icon="i" title="Term & Conditions" onPress={() => router.push('/legal/terms')} />
-        <InfoRow icon="i" title="Privacy Policy" onPress={() => router.push('/legal/privacy')} />
-        <InfoRow icon="✉" title="Contact Us" subtitle="hello@yachtly.test" />
-        <InfoRow icon="⇩" title="Data Export" subtitle="download your account data" onPress={exportData} />
+        <InfoRow icon="i" title={t('account.terms')} onPress={() => router.push('/legal/terms')} />
+        <InfoRow icon="i" title={t('account.privacy')} onPress={() => router.push('/legal/privacy')} />
+        <InfoRow icon="✉" title={t('account.contact')} subtitle="hello@yachtly.test" />
+        <InfoRow icon="⇩" title={t('account.dataExport')} subtitle={t('account.dataExportSub')} onPress={exportData} />
+
+        <Text className="px-6 pb-2 pt-5 text-sm uppercase text-slate-400">{t('common.language')}</Text>
+        <View className="flex-row flex-wrap gap-2 px-6">
+          {LANGUAGES.map((l) => {
+            const selected = i18n.language === l.code;
+            return (
+              <Pressable
+                key={l.code}
+                onPress={() => setLanguage(l.code)}
+                className={`rounded-xl border px-4 py-2 ${
+                  selected ? 'border-[#0F766E] bg-[#0F766E]/10' : 'border-slate-300'
+                }`}>
+                <Text className={selected ? 'font-semibold text-[#0F766E]' : 'text-slate-700'}>
+                  {l.label}
+                </Text>
+              </Pressable>
+            );
+          })}
+        </View>
 
         <View className="mt-6 items-center px-8">
           <ErrorText>{error}</ErrorText>
@@ -85,11 +107,11 @@ export default function Account() {
               router.replace('/');
             }}
             className="rounded-xl bg-indigo-100 px-14 py-4">
-            <Text className="text-xl text-slate-950">Log Out</Text>
+            <Text className="text-xl text-slate-950">{t('account.logOut')}</Text>
           </Pressable>
           <Pressable disabled={busy} onPress={deleteAccount} className="mt-10">
             <Text className="text-xl text-red-200">
-              {confirming ? 'Tap again to delete' : 'Delete Account'}
+              {confirming ? t('account.confirmDelete') : t('account.deleteAccount')}
             </Text>
           </Pressable>
         </View>

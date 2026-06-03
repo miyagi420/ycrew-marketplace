@@ -1,5 +1,6 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import {
   KeyboardAvoidingView,
   Platform,
@@ -23,6 +24,7 @@ type Message = {
 };
 
 export default function Chat() {
+  const { t } = useTranslation();
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const { session } = useAuth();
@@ -78,9 +80,9 @@ export default function Chat() {
       behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
       <View style={{ paddingTop: insets.top + 12 }} className="border-b border-slate-100 px-5 pb-3">
         <Pressable onPress={() => router.back()} className="mb-2">
-          <Text className="text-sm text-blue-800">‹ Back</Text>
+          <Text className="text-sm text-blue-800">‹ {t('common.back')}</Text>
         </Pressable>
-        <Text className="text-3xl font-normal text-slate-950">Messages</Text>
+        <Text className="text-3xl font-normal text-slate-950">{t('chat.title')}</Text>
       </View>
 
       <ScrollView
@@ -89,9 +91,7 @@ export default function Chat() {
         contentContainerStyle={{ paddingHorizontal: 16, paddingVertical: 8 }}
         onContentSizeChange={() => scrollRef.current?.scrollToEnd({ animated: true })}>
         {messages.length === 0 ? (
-          <Text className="mt-10 text-center text-slate-500">
-            Start with a quick hello about dates, role fit or sea time.
-          </Text>
+          <Text className="mt-10 text-center text-slate-500">{t('chat.empty')}</Text>
         ) : null}
         {messages.map((m) => {
           const mine = m.sender_id === me;
@@ -114,13 +114,13 @@ export default function Chat() {
           testID="chat-input"
           value={text}
           onChangeText={setText}
-          placeholder="Write a message"
+          placeholder={t('chat.placeholder')}
           placeholderTextColor="#64748B"
           onSubmitEditing={send}
           className="flex-1 rounded-2xl border border-slate-300 bg-white px-4 py-3 text-slate-950"
         />
         <Pressable testID="chat-send" onPress={send} className="rounded-2xl bg-blue-800 px-4 py-3">
-          <Text className="font-semibold text-white">Send</Text>
+          <Text className="font-semibold text-white">{t('chat.send')}</Text>
         </Pressable>
       </View>
     </KeyboardAvoidingView>

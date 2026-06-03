@@ -1,5 +1,6 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Pressable, ScrollView, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -8,29 +9,29 @@ import { type Candidate, getCandidatesForJob } from '@/lib/match-service';
 import { matchTier } from '@/lib/matching';
 import { supabase } from '@/lib/supabase';
 
-type Action = { label: string; status: string };
+type Action = { labelKey: string; status: string };
 
 function nextActions(status: string): Action[] {
   switch (status) {
     case 'APPLIED':
       return [
-        { label: 'Shortlist', status: 'SHORTLISTED' },
-        { label: 'Reject', status: 'REJECTED' },
+        { labelKey: 'owner.shortlist', status: 'SHORTLISTED' },
+        { labelKey: 'owner.reject', status: 'REJECTED' },
       ];
     case 'SHORTLISTED':
       return [
-        { label: 'Interview', status: 'INTERVIEW' },
-        { label: 'Reject', status: 'REJECTED' },
+        { labelKey: 'owner.interview', status: 'INTERVIEW' },
+        { labelKey: 'owner.reject', status: 'REJECTED' },
       ];
     case 'INTERVIEW':
       return [
-        { label: 'Offer', status: 'OFFER' },
-        { label: 'Reject', status: 'REJECTED' },
+        { labelKey: 'owner.offer', status: 'OFFER' },
+        { labelKey: 'owner.reject', status: 'REJECTED' },
       ];
     case 'OFFER':
       return [
-        { label: 'Accept', status: 'ACCEPTED' },
-        { label: 'Reject', status: 'REJECTED' },
+        { labelKey: 'owner.accept', status: 'ACCEPTED' },
+        { labelKey: 'owner.reject', status: 'REJECTED' },
       ];
     default:
       return [];
@@ -38,6 +39,7 @@ function nextActions(status: string): Action[] {
 }
 
 export default function JobCandidates() {
+  const { t } = useTranslation();
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -95,7 +97,7 @@ export default function JobCandidates() {
         </Text>
       ))}
       <Pressable onPress={() => router.push(`/chat/${c.userId}`)} className="mt-3 self-start">
-        <Text className="text-sm text-blue-800">Message {'>'}</Text>
+        <Text className="text-sm text-blue-800">{t('common.message')} {'>'}</Text>
       </Pressable>
       {withActions && c.appliedStatus ? (
         <View className="mt-3 flex-row flex-wrap gap-2">
@@ -107,7 +109,7 @@ export default function JobCandidates() {
                 a.status === 'REJECTED' ? 'border border-red-400/40' : 'bg-blue-800'
               }`}>
               <Text className={`text-sm font-semibold ${a.status === 'REJECTED' ? 'text-red-600' : 'text-white'}`}>
-                {a.label}
+                {t(a.labelKey)}
               </Text>
             </Pressable>
           ))}
@@ -120,9 +122,9 @@ export default function JobCandidates() {
     <View className="flex-1 bg-white" style={{ paddingTop: insets.top + 12 }}>
       <View className="px-5 pb-3">
         <Pressable onPress={() => router.back()} className="mb-2">
-          <Text className="text-sm text-blue-800">‹ Back</Text>
+          <Text className="text-sm text-blue-800">‹ {t('common.back')}</Text>
         </Pressable>
-        <Text className="text-2xl font-semibold text-slate-950">Candidates</Text>
+        <Text className="text-2xl font-semibold text-slate-950">{t('owner.candidates')}</Text>
         <Text className="text-sm text-slate-500">{jobTitle}</Text>
       </View>
 
@@ -130,15 +132,15 @@ export default function JobCandidates() {
         {applicants.length > 0 ? (
           <>
             <Text className="mb-2 text-xs uppercase text-slate-600">
-              Applicants ({applicants.length})
+              {t('owner.applicants')} ({applicants.length})
             </Text>
             {applicants.map((c) => renderCard(c, true))}
           </>
         ) : null}
 
-        <Text className="mb-2 mt-4 text-xs uppercase text-slate-600">All candidates</Text>
+        <Text className="mb-2 mt-4 text-xs uppercase text-slate-600">{t('owner.allCandidates')}</Text>
         {others.length === 0 && !loading ? (
-          <Text className="mt-4 text-center text-slate-500">No candidates yet.</Text>
+          <Text className="mt-4 text-center text-slate-500">{t('owner.noCandidates')}</Text>
         ) : null}
         {others.map((c) => renderCard(c, false))}
       </ScrollView>

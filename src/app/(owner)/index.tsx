@@ -1,5 +1,6 @@
 import { useFocusEffect, useRouter } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Pressable, RefreshControl, ScrollView, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -13,6 +14,7 @@ import { supabase } from '@/lib/supabase';
 type OwnerJob = { id: string; title: string; role: string; status: string };
 
 export default function OwnerHome() {
+  const { t } = useTranslation();
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const { session, signOut } = useAuth();
@@ -67,35 +69,43 @@ export default function OwnerHome() {
   return (
     <FriendlyPage activeTab="trips">
       <PageHeader
-        title="Voyage Desk"
+        title={t('owner.voyageDesk')}
         right={
           <Pressable
             onPress={async () => {
               await signOut();
               router.replace('/');
             }}>
-            <Text className="text-base text-[#5C6E7A]">Sign out</Text>
+            <Text className="text-base text-[#5C6E7A]">{t('common.signOut')}</Text>
           </Pressable>
         }
       />
-      <SegmentedTabs tabs={['Active', 'Crew Map', 'Archived']} active={tab} onChange={setTab} />
+      <SegmentedTabs
+        tabs={[
+          { key: 'Active', label: t('owner.active') },
+          { key: 'Crew Map', label: t('owner.crewMap') },
+          { key: 'Archived', label: t('owner.archived') },
+        ]}
+        active={tab}
+        onChange={setTab}
+      />
       <ScrollView
         className="flex-1 bg-[#F7F4ED]"
         refreshControl={<RefreshControl refreshing={loading} onRefresh={load} tintColor="#0F766E" />}
         contentContainerStyle={{ paddingHorizontal: 20, paddingTop: 24, paddingBottom: insets.bottom + 28 }}>
         {tab === 'Crew Map' ? (
           <View>
-            <Text className="mb-2 text-3xl font-semibold text-[#162B3A]">Shared crew locations</Text>
+            <Text className="mb-2 text-3xl font-semibold text-[#162B3A]">{t('owner.sharedCrew')}</Text>
             <Text className="mb-4 text-base leading-relaxed text-[#5C6E7A]">
-              Crew appears here only after they save a location and allow owners to see it.
+              {t('owner.sharedCrewSub')}
             </Text>
             <VoyageMap points={crewPoints} selectedId={selectedCrew?.id} onSelect={setSelectedCrew} audience="owner" />
             <View className="-mt-12 rounded-[28px] bg-white p-5 shadow">
               <Text className="text-xl font-semibold text-[#162B3A]">
-                {selectedCrew?.title ?? 'No shared crew yet'}
+                {selectedCrew?.title ?? t('owner.noSharedCrew')}
               </Text>
               <Text className="mt-1 text-base text-[#5C6E7A]">
-                {selectedCrew?.subtitle ?? 'Ask crew to add current port or preferred joining location.'}
+                {selectedCrew?.subtitle ?? t('owner.askCrew')}
               </Text>
             </View>
           </View>
@@ -104,13 +114,13 @@ export default function OwnerHome() {
         {tab !== 'Crew Map' && jobs.length === 0 && !loading ? (
           <View className="pt-16">
             <Text className="mb-6 text-4xl font-semibold leading-tight text-[#162B3A]">
-              Build your first voyage offer
+              {t('owner.firstOffer')}
             </Text>
-            <Benefit label="Broadcast" text="Publish a real port location so crew can discover your route on the map." />
-            <Benefit label="Realtime" text="Vessel and offer markers update as saved positions change." />
-            <Benefit label="Privacy" text="Crew locations stay hidden until each crew member shares them." />
+            <Benefit label={t('owner.benefitBroadcast')} text={t('owner.benefitBroadcastText')} />
+            <Benefit label={t('owner.benefitRealtime')} text={t('owner.benefitRealtimeText')} />
+            <Benefit label={t('owner.benefitPrivacy')} text={t('owner.benefitPrivacyText')} />
             <View className="mt-8 w-56">
-              <Button title="Post a job" onPress={() => router.push('/(owner)/post-job')} />
+              <Button title={t('owner.postJob')} onPress={() => router.push('/(owner)/post-job')} />
             </View>
           </View>
         ) : null}
@@ -118,7 +128,7 @@ export default function OwnerHome() {
         {tab !== 'Crew Map' && jobs.length > 0 ? (
           <View>
             <View className="mb-4">
-              <Button title="Post a job" onPress={() => router.push('/(owner)/post-job')} />
+              <Button title={t('owner.postJob')} onPress={() => router.push('/(owner)/post-job')} />
             </View>
             {jobs.map((j) => (
               <Pressable key={j.id} onPress={() => router.push(`/(owner)/job/${j.id}`)}>
@@ -130,7 +140,7 @@ export default function OwnerHome() {
                     </View>
                     <Pill tone={j.status === 'OPEN' ? 'green' : 'muted'}>{j.status}</Pill>
                   </View>
-                  <Text className="mt-3 text-base font-semibold text-[#E66E3A]">View candidates {'>'}</Text>
+                  <Text className="mt-3 text-base font-semibold text-[#E66E3A]">{t('owner.viewCandidates')} {'>'}</Text>
                 </Card>
               </Pressable>
             ))}

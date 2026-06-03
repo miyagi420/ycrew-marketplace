@@ -1,5 +1,6 @@
 import { useRouter } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { RefreshControl, Pressable, ScrollView, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -18,6 +19,7 @@ import { matchTier } from '@/lib/matching';
 import { supabase } from '@/lib/supabase';
 
 export default function CrewHome() {
+  const { t } = useTranslation();
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const { session } = useAuth();
@@ -92,8 +94,8 @@ export default function CrewHome() {
         contentContainerStyle={{ paddingBottom: insets.bottom + 24 }}>
         <View className="bg-[#F7F4ED] px-4 pt-5">
           <View className="absolute left-6 right-6 top-8 z-10 flex-row justify-between">
-            <MapButton title={view === 'map' ? 'List' : 'Map'} icon="☰" onPress={() => setView(view === 'map' ? 'list' : 'map')} />
-            <MapButton title="Filter" icon="⌄" onPress={() => router.push('/(crew)/profile')} />
+            <MapButton title={view === 'map' ? t('crew.list') : t('crew.map')} icon="☰" onPress={() => setView(view === 'map' ? 'list' : 'map')} />
+            <MapButton title={t('crew.filter')} icon="⌄" onPress={() => router.push('/(crew)/profile')} />
           </View>
 
           {view === 'map' ? (
@@ -106,9 +108,9 @@ export default function CrewHome() {
             </View>
           ) : (
             <View className="pt-24">
-              <Text className="px-2 text-4xl font-semibold text-[#162B3A]">Open voyages</Text>
+              <Text className="px-2 text-4xl font-semibold text-[#162B3A]">{t('crew.openVoyages')}</Text>
               <Text className="px-2 pb-4 pt-2 text-base text-[#5C6E7A]">
-                Same live offers, shown as a scannable list.
+                {t('crew.openVoyagesSub')}
               </Text>
             </View>
           )}
@@ -118,22 +120,22 @@ export default function CrewHome() {
           <View className="mb-5 flex-row items-center justify-between">
             <View className="flex-1 pr-3">
               <Text className="text-3xl font-semibold text-[#162B3A]">
-                {view === 'map' ? 'Voyage board' : 'Available roles'}
+                {view === 'map' ? t('crew.voyageBoard') : t('crew.availableRoles')}
               </Text>
               <Text className="mt-1 text-base text-[#5C6E7A]">
-                Live offer locations update from Supabase in realtime.
+                {t('crew.boardSub')}
               </Text>
             </View>
             <Pressable onPress={() => router.push('/(crew)/profile')} testID="nav-profile">
-              <Text className="text-base font-semibold text-[#E66E3A]">Profile</Text>
+              <Text className="text-base font-semibold text-[#E66E3A]">{t('crew.profile')}</Text>
             </Pressable>
           </View>
 
           {ranked.length === 0 && !loading ? (
             <Card>
-              <Text className="text-2xl text-[#162B3A]">No open trips yet</Text>
+              <Text className="text-2xl text-[#162B3A]">{t('crew.noTrips')}</Text>
               <Text className="mt-2 text-base leading-relaxed text-[#5C6E7A]">
-                Complete your profile and shared voyage locations will appear here.
+                {t('crew.noTripsSub')}
               </Text>
             </Card>
           ) : null}
@@ -151,7 +153,7 @@ export default function CrewHome() {
               </View>
               {j.day_rate ? (
                 <Text className="mb-2 text-base font-semibold text-[#0F766E]">
-                  {j.currency} {j.day_rate}/day
+                  {j.currency} {j.day_rate}{t('crew.perDay')}
                 </Text>
               ) : null}
               {j.reasons.slice(0, 3).map((r) => (
@@ -161,9 +163,9 @@ export default function CrewHome() {
               ))}
               <View className="mt-4">
                 {applied.has(j.id) ? (
-                  <Pill tone="muted">Applied</Pill>
+                  <Pill tone="muted">{t('crew.applied')}</Pill>
                 ) : (
-                  <Button testID="apply" title="Apply" onPress={() => apply(j.id)} />
+                  <Button testID="apply" title={t('crew.apply')} onPress={() => apply(j.id)} />
                 )}
               </View>
             </Card>

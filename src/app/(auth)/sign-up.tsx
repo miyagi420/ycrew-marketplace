@@ -1,6 +1,7 @@
 import { Link, useLocalSearchParams, useRouter } from 'expo-router';
 import type { ReactNode } from 'react';
 import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Text, TextInput, Pressable, ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -23,6 +24,7 @@ const experienceList = ['No experience', 'Little experience', 'Solid experience'
 const lifestyleList = ['Non-drinker', 'Non-nudist', 'Non-smoker', 'Non-spiritual', 'Non-vegan'];
 
 export default function SignUp() {
+  const { t } = useTranslation();
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const params = useLocalSearchParams<{ role?: string }>();
@@ -59,11 +61,11 @@ export default function SignUp() {
   const onSubmit = async () => {
     setError(null);
     if (!ageOk) {
-      setError('Please confirm you are 18 or older.');
+      setError(t('auth.needAge'));
       return;
     }
     if (!name.trim() || !email.trim() || !password) {
-      setError('Name, email and password are required.');
+      setError(t('auth.requiredFields'));
       return;
     }
 
@@ -103,30 +105,30 @@ export default function SignUp() {
         {step === 0 ? (
           <View>
             <Text className="mb-6 text-5xl font-normal leading-tight text-slate-950">
-              What are you here for?
+              {t('onboarding.whatFor')}
             </Text>
 
             <RoleRow
               testID="role-OWNER"
-              title="Find a crew"
+              title={t('onboarding.findCrew')}
               selected={role === 'OWNER'}
               onPress={() => setRole('OWNER')}
             />
             <RoleRow
               testID="role-CREW"
-              title="Join a sailing trip"
+              title={t('onboarding.joinTrip')}
               selected={role === 'CREW'}
               onPress={() => setRole('CREW')}
             />
 
             <Text className="mb-4 mt-4 text-5xl font-normal leading-tight text-slate-950">
-              What are your interests?
+              {t('onboarding.interestsQ')}
             </Text>
             <View className="flex-row flex-wrap gap-3">
               {interestsList.map((interest) => (
                 <Chip
                   key={interest}
-                  title={interest}
+                  title={t(`onboarding.interestLabels.${interest}`)}
                   selected={interests.includes(interest)}
                   onPress={() => toggle(interest, interests, setInterests)}
                 />
@@ -138,13 +140,13 @@ export default function SignUp() {
         {step === 1 ? (
           <View>
             <Text className="mb-8 text-5xl font-normal leading-tight text-slate-950">
-              What is your sailing experience?
+              {t('onboarding.experienceQ')}
             </Text>
-            <Fieldset label="Experience">
+            <Fieldset label={t('onboarding.experience')}>
               {experienceList.map((item) => (
                 <RadioRow
                   key={item}
-                  title={item}
+                  title={t(`onboarding.experienceLabels.${item}`)}
                   selected={experience === item}
                   onPress={() => setExperience(item)}
                 />
@@ -156,14 +158,14 @@ export default function SignUp() {
         {step === 2 ? (
           <View>
             <Text className="mb-8 text-5xl font-normal leading-tight text-slate-950">
-              What is your lifestyle?
+              {t('onboarding.lifestyleQ')}
             </Text>
-            <Fieldset label="Preferences (optional)">
+            <Fieldset label={t('onboarding.prefsOptional')}>
               <View className="flex-row flex-wrap gap-3">
                 {lifestyleList.map((item) => (
                   <Chip
                     key={item}
-                    title={item}
+                    title={t(`onboarding.lifestyleLabels.${item}`)}
                     selected={lifestyle.includes(item)}
                     onPress={() => toggle(item, lifestyle, setLifestyle)}
                   />
@@ -176,9 +178,9 @@ export default function SignUp() {
         {step === 3 ? (
           <View>
             <Text className="mb-8 text-5xl font-normal leading-tight text-slate-950">
-              Which languages can you speak confidently?
+              {t('onboarding.languagesQ')}
             </Text>
-            <Fieldset label="Languages">
+            <Fieldset label={t('onboarding.languages')}>
               <View className="flex-row flex-wrap gap-3">
                 {languages.map((language) => (
                   <Pressable
@@ -192,13 +194,13 @@ export default function SignUp() {
                 <TextInput
                   value={languageDraft}
                   onChangeText={setLanguageDraft}
-                  placeholder="Add language"
+                  placeholder={t('onboarding.addLanguage')}
                   placeholderTextColor="#64748B"
                   className="min-w-36 rounded-xl border border-slate-300 px-4 py-4 text-xl text-slate-950"
                   onSubmitEditing={addLanguage}
                 />
                 <Pressable onPress={addLanguage} className="rounded-xl bg-blue-800 px-6 py-4">
-                  <Text className="text-xl text-white">Add</Text>
+                  <Text className="text-xl text-white">{t('common.add')}</Text>
                 </Pressable>
               </View>
             </Fieldset>
@@ -208,21 +210,21 @@ export default function SignUp() {
         {step === 4 ? (
           <View>
             <Text className="mb-8 text-5xl font-normal leading-tight text-slate-950">
-              Add some information about yourself.
+              {t('onboarding.aboutYou')}
             </Text>
 
-            <Fieldset label="Profile Photo (optional)">
+            <Fieldset label={t('onboarding.profilePhoto')}>
               <View className="h-52 items-center justify-center bg-slate-200">
                 <Text className="text-4xl text-blue-800">▣</Text>
               </View>
             </Fieldset>
 
-            <Fieldset label="Gender">
+            <Fieldset label={t('onboarding.gender')}>
               <View className="flex-row flex-wrap gap-4">
                 {['Male', 'Female', 'Other'].map((item) => (
                   <RadioPill
                     key={item}
-                    title={item}
+                    title={t(`onboarding.genderLabels.${item}`)}
                     selected={gender === item}
                     onPress={() => setGender(item)}
                   />
@@ -233,17 +235,17 @@ export default function SignUp() {
             <TextInput
               value={dob}
               onChangeText={setDob}
-              placeholder="Date Of Birth (optional)"
+              placeholder={t('onboarding.dob')}
               placeholderTextColor="#475569"
               className="mb-2 rounded-2xl border border-slate-700 px-5 py-5 text-2xl text-slate-950"
             />
             <Text className="mb-6 text-base text-slate-500">
-              Not visible to anyone. Used for age calculation.
+              {t('onboarding.dobNote')}
             </Text>
 
-            <Field label="Full name" testID="name" value={name} onChangeText={setName} autoCapitalize="words" />
+            <Field label={t('auth.name')} testID="name" value={name} onChangeText={setName} autoCapitalize="words" />
             <Field
-              label="Email"
+              label={t('auth.email')}
               testID="email"
               value={email}
               onChangeText={setEmail}
@@ -251,7 +253,7 @@ export default function SignUp() {
               keyboardType="email-address"
             />
             <Field
-              label="Password"
+              label={t('auth.password')}
               testID="password"
               value={password}
               onChangeText={setPassword}
@@ -266,21 +268,21 @@ export default function SignUp() {
                 {ageOk ? <Text className="text-white">✓</Text> : null}
               </View>
               <Text className="flex-1 text-sm text-slate-600">
-                I am 18 or older and accept the Terms & Privacy Policy
+                {t('auth.ageConfirm')}
               </Text>
             </Pressable>
 
             <View className="mb-4 flex-row gap-4">
               <Link href="/legal/terms" className="text-xs text-blue-800">
-                Terms
+                {t('legal.terms')}
               </Link>
               <Link href="/legal/privacy" className="text-xs text-blue-800">
-                Privacy Policy
+                {t('legal.privacy')}
               </Link>
             </View>
             <ErrorText>{error}</ErrorText>
             <Link href="/(auth)/sign-in" className="mt-2 text-center text-sm text-blue-800">
-              Have an account? Sign in
+              {t('auth.haveAccountShort')}
             </Link>
           </View>
         ) : null}
@@ -291,7 +293,7 @@ export default function SignUp() {
         <View className="h-8" />
         <FriendlyButton
           testID={step === 4 ? 'submit' : 'onboarding-next'}
-          title={step === 4 ? (busy ? 'Creating...' : 'Create account') : 'Next ->'}
+          title={step === 4 ? (busy ? t('auth.creating') : t('auth.createAccount')) : t('common.next')}
           onPress={next}
           disabled={busy}
         />

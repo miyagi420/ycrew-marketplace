@@ -134,18 +134,18 @@ export default function CrewProfile() {
       <Field label={t('crew.availFrom')} value={availFrom} onChangeText={setAvailFrom} autoCapitalize="none" />
       <Field label={t('crew.availTo')} value={availTo} onChangeText={setAvailTo} autoCapitalize="none" />
 
-      <Text className="mb-2 mt-4 text-xs uppercase text-slate-600">Location sharing</Text>
+      <Text className="mb-2 mt-4 text-xs uppercase text-slate-600">{t('crew.locationSharing')}</Text>
       <Card>
         <Text className="mb-3 text-base leading-relaxed text-slate-600">
-          Add current port or preferred joining location. Owners see it only when sharing is on.
+          {t('crew.locationSharingDesc')}
         </Text>
-        <Field label="Current port" value={locationLabel} onChangeText={setLocationLabel} />
+        <Field label={t('crew.currentPort')} value={locationLabel} onChangeText={setLocationLabel} />
         <View className="flex-row gap-3">
           <View className="flex-1">
-            <Field label="Latitude" value={locationLat} onChangeText={setLocationLat} keyboardType="decimal-pad" />
+            <Field label={t('owner.latitude')} value={locationLat} onChangeText={setLocationLat} keyboardType="decimal-pad" />
           </View>
           <View className="flex-1">
-            <Field label="Longitude" value={locationLng} onChangeText={setLocationLng} keyboardType="decimal-pad" />
+            <Field label={t('owner.longitude')} value={locationLng} onChangeText={setLocationLng} keyboardType="decimal-pad" />
           </View>
         </View>
         <Pressable onPress={() => setShareLocation((v) => !v)} className="flex-row items-center gap-3">
@@ -155,7 +155,7 @@ export default function CrewProfile() {
             }`}>
             {shareLocation ? <Text className="text-white">✓</Text> : null}
           </View>
-          <Text className="flex-1 text-base text-slate-700">Share location with owners</Text>
+          <Text className="flex-1 text-base text-slate-700">{t('crew.shareWithOwners')}</Text>
         </Pressable>
       </Card>
 

@@ -54,7 +54,7 @@ export default function PostJob() {
   const submit = async (publish: boolean) => {
     setError(null);
     if (!title.trim() || !role.trim() || !startDate.trim()) {
-      setError('Title, role and start date are required.');
+      setError(t('owner.requiredJob'));
       return;
     }
     setBusy(true);
@@ -93,9 +93,7 @@ export default function PostJob() {
         <Text className="text-sm text-blue-800">‹ {t('common.back')}</Text>
       </Pressable>
       <H1>{t('owner.postJob')}</H1>
-      <Text className="mb-5 text-sm text-slate-600">
-        Tell crew where you are heading, what help you need, and when you sail.
-      </Text>
+      <Text className="mb-5 text-sm text-slate-600">{t('owner.postJobSub')}</Text>
 
       <Field testID="job-title" label={t('owner.jobTitle')} value={title} onChangeText={setTitle} />
       <Field testID="job-role" label={t('owner.role')} value={role} onChangeText={setRole} />
@@ -110,13 +108,11 @@ export default function PostJob() {
       <Field label={t('owner.minExp')} value={minExp} onChangeText={setMinExp} keyboardType="number-pad" />
       <Field label={t('owner.dayRate')} value={dayRate} onChangeText={setDayRate} keyboardType="decimal-pad" />
       <Field label={t('owner.requiresCerts')} value={certs} onChangeText={setCerts} autoCapitalize="characters" />
-      <Text className="mb-2 mt-2 text-xs uppercase text-slate-600">Map location</Text>
-      <Field label="Port or vessel area" value={locationLabel} onChangeText={setLocationLabel} placeholder="Palma, Spain" />
-      <Text className="mb-3 text-sm text-slate-500">
-        Add coordinates to place the offer on Google Maps. If blank, a demo port is used.
-      </Text>
-      <Field label="Latitude" value={locationLat} onChangeText={setLocationLat} keyboardType="decimal-pad" />
-      <Field label="Longitude" value={locationLng} onChangeText={setLocationLng} keyboardType="decimal-pad" />
+      <Text className="mb-2 mt-2 text-xs uppercase text-slate-600">{t('owner.mapLocation')}</Text>
+      <Field label={t('owner.portArea')} value={locationLabel} onChangeText={setLocationLabel} placeholder="Palma, Spain" />
+      <Text className="mb-3 text-sm text-slate-500">{t('owner.coordsNote')}</Text>
+      <Field label={t('owner.latitude')} value={locationLat} onChangeText={setLocationLat} keyboardType="decimal-pad" />
+      <Field label={t('owner.longitude')} value={locationLng} onChangeText={setLocationLng} keyboardType="decimal-pad" />
 
       <ErrorText>{error}</ErrorText>
       <Button testID="publish" title={t('owner.publishNow')} onPress={() => submit(true)} loading={busy} />

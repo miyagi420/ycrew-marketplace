@@ -10,8 +10,8 @@ test('owner posts a job and a crew member applies', async ({ page }) => {
   const txt = (s: string) => page.getByText(s).filter({ visible: true }).first();
 
   const stamp = Date.now();
-  const ownerEmail = `e2e_owner_${stamp}@e2e.test`;
-  const crewEmail = `e2e_crew_${stamp}@e2e.test`;
+  const ownerEmail = `e2e_owner_${stamp}@example.com`;
+  const crewEmail = `e2e_crew_${stamp}@example.com`;
   const jobTitle = `E2E Deckhand ${stamp}`;
 
   const fillSignup = async (name: string, email: string) => {

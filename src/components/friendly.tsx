@@ -1,4 +1,5 @@
 import { ReactNode } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Pressable, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
@@ -6,11 +7,11 @@ import { useRouter } from 'expo-router';
 type TabKey = 'browse' | 'trips' | 'bookings' | 'messages' | 'account';
 
 const nav = [
-  { key: 'browse', label: 'Harbor', icon: '⌁', href: '/' },
-  { key: 'trips', label: 'Voyages', icon: '≋', href: '/trips' },
-  { key: 'bookings', label: 'Berths', icon: '▣', href: '/bookings' },
-  { key: 'messages', label: 'Comms', icon: '□', href: '/messages' },
-  { key: 'account', label: 'More', icon: '◉', href: '/account' },
+  { key: 'browse', tkey: 'harbor', icon: '⌁', href: '/' },
+  { key: 'trips', tkey: 'voyages', icon: '≋', href: '/trips' },
+  { key: 'bookings', tkey: 'berths', icon: '▣', href: '/bookings' },
+  { key: 'messages', tkey: 'comms', icon: '□', href: '/messages' },
+  { key: 'account', tkey: 'more', icon: '◉', href: '/account' },
 ] as const;
 
 export function FriendlyPage({
@@ -65,6 +66,7 @@ export function BackHeader({ onBack, right }: { onBack: () => void; right?: Reac
 export function BottomNav({ active }: { active: TabKey }) {
   const router = useRouter();
   const insets = useSafeAreaInsets();
+  const { t } = useTranslation();
 
   return (
     <View
@@ -90,7 +92,7 @@ export function BottomNav({ active }: { active: TabKey }) {
               </View>
               <Text
                 className={`mt-0.5 text-sm ${selected ? 'text-[#E66E3A]' : 'text-[#334B5C]'}`}>
-                {item.label}
+                {t(`nav.${item.tkey}`)}
               </Text>
             </Pressable>
           );
@@ -105,18 +107,18 @@ export function SegmentedTabs({
   active,
   onChange,
 }: {
-  tabs: string[];
+  tabs: { key: string; label: string }[];
   active: string;
   onChange: (tab: string) => void;
 }) {
   return (
     <View className="flex-row border-b border-[#E7DED1] bg-[#F7F4ED] px-4">
       {tabs.map((tab) => {
-        const selected = active === tab;
+        const selected = active === tab.key;
         return (
-          <Pressable key={tab} onPress={() => onChange(tab)} className="flex-1 items-center py-4">
+          <Pressable key={tab.key} onPress={() => onChange(tab.key)} className="flex-1 items-center py-4">
             <Text className={`text-lg ${selected ? 'text-[#0F766E]' : 'text-[#162B3A]'}`}>
-              {tab}
+              {tab.label}
             </Text>
             <View
               className={`mt-3 h-1 rounded-full ${selected ? 'bg-[#0F766E]' : 'bg-transparent'}`}

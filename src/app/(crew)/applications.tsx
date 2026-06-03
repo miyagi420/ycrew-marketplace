@@ -1,5 +1,6 @@
 import { useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Pressable, ScrollView, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -17,6 +18,7 @@ type AppRow = {
 };
 
 export default function CrewApplications() {
+  const { t } = useTranslation();
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const { session } = useAuth();
@@ -52,21 +54,29 @@ export default function CrewApplications() {
 
   return (
     <FriendlyPage activeTab="trips">
-      <PageHeader title="My Trips" />
-      <SegmentedTabs tabs={['Active', 'Rejected', 'Archived']} active={tab} onChange={setTab} />
+      <PageHeader title={t('crew.tripsTitle')} />
+      <SegmentedTabs
+        tabs={[
+          { key: 'Active', label: t('crew.tripsActive') },
+          { key: 'Rejected', label: t('crew.tripsRejected') },
+          { key: 'Archived', label: t('crew.tripsArchived') },
+        ]}
+        active={tab}
+        onChange={setTab}
+      />
       <ScrollView
         className="flex-1 bg-white"
         contentContainerStyle={{ paddingHorizontal: 30, paddingTop: 70, paddingBottom: insets.bottom + 28 }}>
         {rows.length === 0 && !loading ? (
           <View>
             <Text className="mb-6 text-4xl font-normal leading-tight text-slate-950">
-              Ready to join your first trip?
+              {t('crew.readyTitle')}
             </Text>
             <Text className="mb-5 text-2xl leading-snug text-slate-900">
-              Browse open yacht roles, apply in one tap, and keep every request here.
+              {t('crew.readySub')}
             </Text>
             <Pressable onPress={() => router.push('/')} className="mt-6 self-start rounded-xl bg-blue-800 px-8 py-4">
-              <Text className="text-xl text-white">Browse trips</Text>
+              <Text className="text-xl text-white">{t('crew.browseTrips')}</Text>
             </Pressable>
           </View>
         ) : null}
@@ -81,7 +91,7 @@ export default function CrewApplications() {
               <Pill tone={tone(a.status)}>{a.status}</Pill>
             </View>
             <Pressable onPress={() => message(a.job_id)} className="mt-3 self-start">
-              <Text className="text-base text-blue-800">Message {'>'}</Text>
+              <Text className="text-base text-blue-800">{t('common.message')} {'>'}</Text>
             </Pressable>
           </Card>
         ))}
