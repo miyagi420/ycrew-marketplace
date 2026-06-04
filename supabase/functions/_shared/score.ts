@@ -118,5 +118,6 @@ export function matchTier(score: number): string {
   if (score >= 90) return 'Excellent match';
   if (score >= 75) return 'Strong match';
   if (score >= 60) return 'Good match';
-  return 'Partial match';
+  if (score >= 40) return 'Partial match';
+  return 'Weak match';
 }
