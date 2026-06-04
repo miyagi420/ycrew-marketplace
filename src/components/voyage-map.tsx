@@ -174,9 +174,11 @@ function loadGoogleMaps() {
 
   window.__yachtlyGoogleMapsLoading = new Promise((resolve, reject) => {
     const script = document.createElement('script');
-    // loading=async follows Google's recommended async bootstrap and silences the
-    // "loaded directly without loading=async" performance warning.
-    script.src = `https://maps.googleapis.com/maps/api/js?key=${encodeURIComponent(GOOGLE_MAPS_API_KEY)}&loading=async`;
+    // NOTE: do NOT add &loading=async here without migrating to the
+    // google.maps.importLibrary() bootstrap. With this onload-based readiness,
+    // loading=async destabilises the map mount and blanks the crew board.
+    // The only thing it silenced was a cosmetic console performance warning.
+    script.src = `https://maps.googleapis.com/maps/api/js?key=${encodeURIComponent(GOOGLE_MAPS_API_KEY)}`;
     script.async = true;
     script.defer = true;
     script.onload = () => resolve();
