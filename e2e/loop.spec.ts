@@ -9,9 +9,11 @@ test('owner posts a job and a crew member applies', async ({ page }) => {
   const tid = (id: string) => page.getByTestId(id).filter({ visible: true }).first();
   const txt = (s: string) => page.getByText(s).filter({ visible: true }).first();
 
+  // Supabase rejects domains without MX records (example.com, *.test), so use a
+  // real-MX domain. Confirmation is off, so no mail is actually sent.
   const stamp = Date.now();
-  const ownerEmail = `e2e_owner_${stamp}@example.com`;
-  const crewEmail = `e2e_crew_${stamp}@example.com`;
+  const ownerEmail = `yachtly.e2e.owner.${stamp}@gmail.com`;
+  const crewEmail = `yachtly.e2e.crew.${stamp}@gmail.com`;
   const jobTitle = `E2E Deckhand ${stamp}`;
 
   const fillSignup = async (name: string, email: string) => {
