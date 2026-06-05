@@ -12,6 +12,8 @@ import {
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { useRoleTheme } from '@/lib/theme';
+
 export function Screen({ children, scroll = true }: { children: ReactNode; scroll?: boolean }) {
   const insets = useSafeAreaInsets();
   const pad = { paddingTop: insets.top + 16, paddingBottom: insets.bottom + 24 };
@@ -77,18 +79,24 @@ export function Button({
   testID?: string;
 }) {
   const primary = variant === 'primary';
+  const theme = useRoleTheme();
   return (
     <Pressable
       testID={testID}
       onPress={onPress}
       disabled={disabled || loading}
+      style={
+        primary
+          ? { backgroundColor: theme.primary }
+          : { borderWidth: 1, borderColor: theme.primary, backgroundColor: '#FFFDF8' }
+      }
       className={`mb-3 items-center rounded-2xl py-4 active:opacity-80 ${
-        primary ? 'bg-[#0F766E]' : 'border border-[#0F766E]/40 bg-[#FFFDF8]'
-      } ${disabled || loading ? 'opacity-50' : ''}`}>
+        disabled || loading ? 'opacity-50' : ''
+      }`}>
       {loading ? (
-        <ActivityIndicator color={primary ? '#FFFFFF' : '#0F766E'} />
+        <ActivityIndicator color={primary ? theme.onPrimary : theme.primary} />
       ) : (
-        <Text className={`text-base font-semibold ${primary ? 'text-white' : 'text-[#0F766E]'}`}>
+        <Text className="text-base font-semibold" style={{ color: primary ? theme.onPrimary : theme.primary }}>
           {title}
         </Text>
       )}

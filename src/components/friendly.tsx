@@ -4,6 +4,8 @@ import { Pressable, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 
+import { useRoleTheme } from '@/lib/theme';
+
 type TabKey = 'browse' | 'trips' | 'bookings' | 'messages' | 'account';
 
 const nav = [
@@ -37,27 +39,48 @@ export function PageHeader({
   right?: ReactNode;
 }) {
   const insets = useSafeAreaInsets();
+  const theme = useRoleTheme();
   return (
     <View
       className="border-b border-[#E7DED1] bg-[#F7F4ED] px-6 pb-4"
       style={{ paddingTop: insets.top + 18 }}>
       <View className="flex-row items-center justify-between">
-        <Text className="text-4xl font-semibold text-[#162B3A]">{title}</Text>
+        <Text className="text-4xl font-semibold" style={{ color: theme.headerTitle }}>
+          {title}
+        </Text>
         {right}
       </View>
     </View>
   );
 }
 
-export function BackHeader({ onBack, right }: { onBack: () => void; right?: ReactNode }) {
+export function BackHeader({
+  onBack,
+  title,
+  right,
+}: {
+  onBack: () => void;
+  title?: string;
+  right?: ReactNode;
+}) {
   const insets = useSafeAreaInsets();
+  const theme = useRoleTheme();
   return (
     <View
-      className="flex-row items-center justify-between border-b border-[#E7DED1] bg-[#F7F4ED] px-6 pb-4"
+      className="flex-row items-center border-b border-[#E7DED1] bg-[#F7F4ED] px-4 pb-4"
       style={{ paddingTop: insets.top + 18 }}>
       <Pressable onPress={onBack} className="h-10 w-10 items-center justify-center">
-        <Text className="text-4xl text-[#162B3A]">‹</Text>
+        <Text className="text-4xl" style={{ color: theme.headerTitle }}>
+          ‹
+        </Text>
       </Pressable>
+      {title ? (
+        <Text className="flex-1 text-2xl font-semibold" style={{ color: theme.headerTitle }} numberOfLines={1}>
+          {title}
+        </Text>
+      ) : (
+        <View className="flex-1" />
+      )}
       {right ?? <View className="h-10 w-10" />}
     </View>
   );
@@ -67,6 +90,7 @@ export function BottomNav({ active }: { active: TabKey }) {
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const { t } = useTranslation();
+  const theme = useRoleTheme();
 
   return (
     <View
@@ -75,23 +99,18 @@ export function BottomNav({ active }: { active: TabKey }) {
       <View className="flex-row justify-between">
         {nav.map((item) => {
           const selected = active === item.key;
+          const color = selected ? theme.accent : theme.navInactive;
           return (
             <Pressable
               key={item.key}
               onPress={() => router.push(item.href)}
               className="min-w-0 flex-1 items-center py-1">
               <View className="relative">
-                <Text className={`text-3xl ${selected ? 'text-[#E66E3A]' : 'text-[#334B5C]'}`}>
+                <Text className="text-3xl" style={{ color }}>
                   {item.icon}
                 </Text>
-                {item.key === 'account' ? (
-                  <View className="absolute -right-1 -top-1 h-4 w-4 items-center justify-center rounded-full bg-[#E66E3A]">
-                    <Text className="text-[10px] font-semibold text-white">!</Text>
-                  </View>
-                ) : null}
               </View>
-              <Text
-                className={`mt-0.5 text-sm ${selected ? 'text-[#E66E3A]' : 'text-[#334B5C]'}`}>
+              <Text className="mt-0.5 text-sm" style={{ color }}>
                 {t(`nav.${item.tkey}`)}
               </Text>
             </Pressable>
@@ -111,17 +130,19 @@ export function SegmentedTabs({
   active: string;
   onChange: (tab: string) => void;
 }) {
+  const theme = useRoleTheme();
   return (
     <View className="flex-row border-b border-[#E7DED1] bg-[#F7F4ED] px-4">
       {tabs.map((tab) => {
         const selected = active === tab.key;
         return (
           <Pressable key={tab.key} onPress={() => onChange(tab.key)} className="flex-1 items-center py-4">
-            <Text className={`text-lg ${selected ? 'text-[#0F766E]' : 'text-[#162B3A]'}`}>
+            <Text className="text-lg" style={{ color: selected ? theme.accent : '#162B3A' }}>
               {tab.label}
             </Text>
             <View
-              className={`mt-3 h-1 rounded-full ${selected ? 'bg-[#0F766E]' : 'bg-transparent'}`}
+              className="mt-3 h-1 rounded-full"
+              style={{ backgroundColor: selected ? theme.accent : 'transparent' }}
             />
           </Pressable>
         );
@@ -156,15 +177,17 @@ export function FriendlyButton({
   testID?: string;
   disabled?: boolean;
 }) {
+  const theme = useRoleTheme();
   return (
     <Pressable
       testID={testID}
       disabled={disabled}
       onPress={onPress}
-      className={`items-center rounded-2xl bg-[#0F766E] py-4 active:opacity-80 ${
-        disabled ? 'opacity-40' : ''
-      }`}>
-      <Text className="text-lg font-medium text-white">{title}</Text>
+      style={{ backgroundColor: theme.primary }}
+      className={`items-center rounded-2xl py-4 active:opacity-80 ${disabled ? 'opacity-40' : ''}`}>
+      <Text className="text-lg font-medium" style={{ color: theme.onPrimary }}>
+        {title}
+      </Text>
     </Pressable>
   );
 }
