@@ -8,7 +8,8 @@
     "add": "Ajouter",
     "next": "Suivant →",
     "done": "TERMINÉ",
-    "language": "Langue"
+    "language": "Langue",
+    "approxLocation": "Les positions indiquent une zone approximative pour la confidentialité."
   },
   "nav": {
     "harbor": "Port",
@@ -291,6 +292,9 @@
     "save": "Enregistrer le bateau",
     "saved": "Bateau enregistré",
     "remove": "Supprimer",
+    "edit": "Modifier",
+    "editTitle": "Modifier le bateau",
+    "cancel": "Annuler",
     "requiredName": "Le nom du bateau est obligatoire."
   },
   "legal": {

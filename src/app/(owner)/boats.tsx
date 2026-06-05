@@ -22,9 +22,10 @@ export default function MyBoats() {
   const router = useRouter();
   const { session } = useAuth();
   const theme = useRoleTheme();
-  const uid = session!.user.id;
+  const uid = session?.user?.id ?? '';
 
   const [boats, setBoats] = useState<Boat[]>([]);
+  const [editingId, setEditingId] = useState<string | null>(null);
   const [name, setName] = useState('');
   const [type, setType] = useState('');
   const [lengthM, setLengthM] = useState('');
@@ -34,6 +35,7 @@ export default function MyBoats() {
   const [saved, setSaved] = useState(false);
 
   const load = useCallback(async () => {
+    if (!uid) return;
     const { data: members } = await supabase
       .from('owner_org_members')
       .select('org_id')
@@ -55,6 +57,23 @@ export default function MyBoats() {
     load();
   }, [load]);
 
+  const clearForm = () => {
+    setEditingId(null);
+    setName('');
+    setType('');
+    setLengthM('');
+    setHomeport('');
+  };
+
+  const startEdit = (b: Boat) => {
+    setError(null);
+    setEditingId(b.id);
+    setName(b.name);
+    setType(b.type);
+    setLengthM(b.length_m != null ? String(b.length_m) : '');
+    setHomeport(b.homeport ?? '');
+  };
+
   const ensureOrg = async (): Promise<string | null> => {
     const { data: members } = await supabase
       .from('owner_org_members')
@@ -71,40 +90,44 @@ export default function MyBoats() {
     return (data as any)?.id ?? null;
   };
 
-  const add = async () => {
+  const submit = async () => {
     setError(null);
     if (!name.trim()) {
       setError(t('boats.requiredName'));
       return;
     }
     setBusy(true);
-    const orgId = await ensureOrg();
-    if (!orgId) {
-      setBusy(false);
-      return;
-    }
-    const { error: err } = await supabase.from('vessels').insert({
-      owner_org_id: orgId,
+    const fields = {
       name: name.trim(),
       type: type.trim() || 'Yacht',
       length_m: lengthM ? Number(lengthM) : null,
       homeport: homeport.trim() || null,
-    });
+    };
+
+    let err = null;
+    if (editingId) {
+      ({ error: err } = await supabase.from('vessels').update(fields).eq('id', editingId));
+    } else {
+      const orgId = await ensureOrg();
+      if (!orgId) {
+        setBusy(false);
+        return;
+      }
+      ({ error: err } = await supabase.from('vessels').insert({ owner_org_id: orgId, ...fields }));
+    }
     setBusy(false);
     if (err) {
       setError(err.message);
       return;
     }
-    setName('');
-    setType('');
-    setLengthM('');
-    setHomeport('');
+    clearForm();
     setSaved(true);
     setTimeout(() => setSaved(false), 1500);
     load();
   };
 
   const remove = async (id: string) => {
+    if (editingId === id) clearForm();
     await supabase.from('vessels').delete().eq('id', id);
     load();
   };
@@ -112,32 +135,40 @@ export default function MyBoats() {
   return (
     <View className="flex-1 bg-[#F7F4ED]">
       <BackHeader onBack={() => router.back()} title={t('boats.title')} />
-      <ScrollView contentContainerStyle={{ padding: 20, paddingBottom: 40 }}>
+      <ScrollView contentContainerStyle={{ padding: 20, paddingBottom: 40 }} keyboardShouldPersistTaps="handled">
         <Text className="mb-5 text-base text-[#5C6E7A]">{t('boats.sub')}</Text>
 
         {boats.length === 0 ? (
           <Text className="mb-5 text-base text-[#8A7E6C]">{t('boats.empty')}</Text>
         ) : (
-          boats.map((b) => (
-            <Card key={b.id}>
-              <View className="flex-row items-center justify-between">
-                <View className="flex-1 pr-3">
-                  <Text className="text-xl font-semibold text-[#162B3A]">{b.name}</Text>
-                  <Text className="mt-1 text-base text-[#5C6E7A]">
-                    {[b.type, b.length_m ? `${b.length_m} m` : null, b.homeport]
-                      .filter(Boolean)
-                      .join(' · ')}
-                  </Text>
+          boats.map((b) => {
+            const editing = editingId === b.id;
+            return (
+              <Card key={b.id}>
+                <View className="flex-row items-center justify-between">
+                  <Pressable className="flex-1 pr-3" onPress={() => startEdit(b)}>
+                    <Text className="text-xl font-semibold text-[#162B3A]">{b.name}</Text>
+                    <Text className="mt-1 text-base text-[#5C6E7A]">
+                      {[b.type, b.length_m ? `${b.length_m} m` : null, b.homeport]
+                        .filter(Boolean)
+                        .join(' · ')}
+                    </Text>
+                    <Text className="mt-1 text-sm font-semibold" style={{ color: theme.accent }}>
+                      {editing ? `${t('boats.editTitle')}…` : `${t('boats.edit')} ›`}
+                    </Text>
+                  </Pressable>
+                  <Pressable onPress={() => remove(b.id)} hitSlop={8}>
+                    <Text className="text-base text-red-600">{t('boats.remove')}</Text>
+                  </Pressable>
                 </View>
-                <Pressable onPress={() => remove(b.id)} hitSlop={8}>
-                  <Text className="text-base text-red-600">{t('boats.remove')}</Text>
-                </Pressable>
-              </View>
-            </Card>
-          ))
+              </Card>
+            );
+          })
         )}
 
-        <Text className="mb-2 mt-6 text-xl font-semibold text-[#162B3A]">{t('boats.add')}</Text>
+        <Text className="mb-2 mt-6 text-xl font-semibold text-[#162B3A]">
+          {editingId ? t('boats.editTitle') : t('boats.add')}
+        </Text>
         <Field label={t('boats.name')} value={name} onChangeText={setName} />
         <Field label={t('boats.type')} value={type} onChangeText={setType} />
         <Field
@@ -153,7 +184,12 @@ export default function MyBoats() {
             {t('boats.saved')}
           </Text>
         ) : null}
-        <FriendlyButton title={busy ? t('common.loading') : t('boats.save')} onPress={add} disabled={busy} />
+        <FriendlyButton title={busy ? t('common.loading') : t('boats.save')} onPress={submit} disabled={busy} />
+        {editingId ? (
+          <Pressable onPress={clearForm} className="mt-3 items-center py-2">
+            <Text className="text-base text-[#5C6E7A]">{t('boats.cancel')}</Text>
+          </Pressable>
+        ) : null}
       </ScrollView>
     </View>
   );

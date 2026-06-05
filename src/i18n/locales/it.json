@@ -8,7 +8,8 @@
     "add": "Aggiungi",
     "next": "Avanti →",
     "done": "FATTO",
-    "language": "Lingua"
+    "language": "Lingua",
+    "approxLocation": "Le posizioni mostrano un'area approssimativa per la privacy."
   },
   "nav": {
     "harbor": "Porto",
@@ -291,6 +292,9 @@
     "save": "Salva barca",
     "saved": "Barca salvata",
     "remove": "Rimuovi",
+    "edit": "Modifica",
+    "editTitle": "Modifica barca",
+    "cancel": "Annulla",
     "requiredName": "Il nome della barca è obbligatorio."
   },
   "legal": {

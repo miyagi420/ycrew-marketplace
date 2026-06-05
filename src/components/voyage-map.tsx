@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Platform, Pressable, Text, View } from 'react-native';
 
 import { GOOGLE_MAPS_API_KEY } from '@/lib/env';
@@ -64,6 +65,7 @@ function GoogleVoyageMap({
   onSelect,
   height,
 }: Required<Pick<VoyageMapProps, 'points' | 'height'>> & Pick<VoyageMapProps, 'selectedId' | 'onSelect'>) {
+  const { t } = useTranslation();
   const hostRef = useRef<HTMLElement | null>(null);
   const mapRef = useRef<any>(null);
   const markersRef = useRef<any[]>([]);
@@ -88,6 +90,10 @@ function GoogleVoyageMap({
         zoom: points.length > 1 ? 3 : 5,
         disableDefaultUI: true,
         zoomControl: true,
+        // Privacy: positions are only a ~10 km general area, so cap zoom well
+        // short of street level — no one can drill into an exact spot.
+        maxZoom: 12,
+        minZoom: 2,
         styles: mapStyle,
       });
     }
@@ -113,6 +119,17 @@ function GoogleVoyageMap({
     }
   }, [onSelect, points, ready, selectedId]);
 
+  // When a marker is tapped (or selection changes), glide the map to that
+  // user's general area — close enough to see the region, never the exact spot.
+  useEffect(() => {
+    if (!ready || !mapRef.current || !selectedId) return;
+    const sel = points.find((p) => p.id === selectedId);
+    if (!sel || !Number.isFinite(sel.lat) || !Number.isFinite(sel.lng)) return;
+    mapRef.current.panTo({ lat: sel.lat, lng: sel.lng });
+    const z = mapRef.current.getZoom?.() ?? 0;
+    if (z < 8) mapRef.current.setZoom(9);
+  }, [ready, selectedId, points]);
+
   return (
     <View className="overflow-hidden rounded-[28px] border border-slate-200 bg-sky-100" style={{ height }}>
       <View ref={hostRef as any} className="h-full w-full" />
@@ -121,6 +138,11 @@ function GoogleVoyageMap({
           <Text className="text-base text-slate-600">Loading Google Maps...</Text>
         </View>
       ) : null}
+      <View className="absolute left-0 right-0 top-20 items-center" pointerEvents="none">
+        <View className="rounded-full bg-white/90 px-3 py-1 shadow-sm">
+          <Text className="text-xs text-[#5C6E7A]">{t('common.approxLocation')}</Text>
+        </View>
+      </View>
     </View>
   );
 }

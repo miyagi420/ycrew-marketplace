@@ -8,7 +8,8 @@
     "add": "Add",
     "next": "Next →",
     "done": "DONE",
-    "language": "Language"
+    "language": "Language",
+    "approxLocation": "Locations show an approximate area for privacy."
   },
   "nav": {
     "harbor": "Harbor",
@@ -291,6 +292,9 @@
     "save": "Save boat",
     "saved": "Boat saved",
     "remove": "Remove",
+    "edit": "Edit",
+    "editTitle": "Edit boat",
+    "cancel": "Cancel",
     "requiredName": "Boat name is required."
   },
   "legal": {

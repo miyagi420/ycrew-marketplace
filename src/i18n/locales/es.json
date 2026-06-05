@@ -8,7 +8,8 @@
     "add": "Añadir",
     "next": "Siguiente →",
     "done": "LISTO",
-    "language": "Idioma"
+    "language": "Idioma",
+    "approxLocation": "Las ubicaciones muestran un área aproximada por privacidad."
   },
   "nav": {
     "harbor": "Puerto",
@@ -291,6 +292,9 @@
     "save": "Guardar barco",
     "saved": "Barco guardado",
     "remove": "Eliminar",
+    "edit": "Editar",
+    "editTitle": "Editar barco",
+    "cancel": "Cancelar",
     "requiredName": "El nombre del barco es obligatorio."
   },
   "legal": {
