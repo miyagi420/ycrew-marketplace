@@ -28,7 +28,9 @@ export default function Chat() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const { session } = useAuth();
-  const me = session!.user.id;
+  // Optional-chain: session is null for a tick on deep-linked loads (top-level
+  // route, no group auth guard), and session!.user would crash to a blank screen.
+  const me = session?.user?.id ?? '';
   const { id: other } = useLocalSearchParams<{ id: string }>();
 
   const threadId = [me, other].sort().join('_');
