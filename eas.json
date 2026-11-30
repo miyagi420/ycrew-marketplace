@@ -15,8 +15,8 @@
         "buildType": "apk"
       },
       "env": {
-        "EXPO_PUBLIC_SUPABASE_URL": "https://evkkaxqshyrfguhjqfpc.supabase.co",
-        "EXPO_PUBLIC_SUPABASE_ANON_KEY": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImV2a2theHFzaHlyZmd1aGpxZnBjIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODA0MjI1MzQsImV4cCI6MjA5NTk5ODUzNH0.hQpjvwpMhnl6SvgwbywrvXzxdd01NRsIbHdCye8Mbgc",
+        "EXPO_PUBLIC_SUPABASE_URL": "https://davabttyicjapeclbixu.supabase.co",
+        "EXPO_PUBLIC_SUPABASE_ANON_KEY": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImRhdmFidHR5aWNqYXBlY2xiaXh1Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYwNDM5MjAsImV4cCI6MjExMTYxOTkyMH0.0mvnTc8ysciSw2-PU73StLmhkyUDjZ9VgVLbRwfDsPU",
         "EXPO_PUBLIC_GOOGLE_MAPS_API_KEY": "YOUR-GOOGLE-MAPS-KEY",
         "EXPO_PUBLIC_USE_MATCH_EDGE_FUNCTIONS": "true"
       }
@@ -25,8 +25,8 @@
       "autoIncrement": true,
       "channel": "production",
       "env": {
-        "EXPO_PUBLIC_SUPABASE_URL": "https://evkkaxqshyrfguhjqfpc.supabase.co",
-        "EXPO_PUBLIC_SUPABASE_ANON_KEY": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImV2a2theHFzaHlyZmd1aGpxZnBjIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODA0MjI1MzQsImV4cCI6MjA5NTk5ODUzNH0.hQpjvwpMhnl6SvgwbywrvXzxdd01NRsIbHdCye8Mbgc",
+        "EXPO_PUBLIC_SUPABASE_URL": "https://davabttyicjapeclbixu.supabase.co",
+        "EXPO_PUBLIC_SUPABASE_ANON_KEY": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImRhdmFidHR5aWNqYXBlY2xiaXh1Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYwNDM5MjAsImV4cCI6MjExMTYxOTkyMH0.0mvnTc8ysciSw2-PU73StLmhkyUDjZ9VgVLbRwfDsPU",
         "EXPO_PUBLIC_GOOGLE_MAPS_API_KEY": "YOUR-GOOGLE-MAPS-KEY",
         "EXPO_PUBLIC_USE_MATCH_EDGE_FUNCTIONS": "true"
       }
