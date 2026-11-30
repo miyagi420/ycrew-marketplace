@@ -9,18 +9,15 @@ interface AuthContextValue {
   session: Session | null;
   role: AppRole | null;
   loading: boolean;
-  signUp: (
-    email: string,
-    password: string,
-    role: AppRole,
-    name: string,
-    extra?: Record<string, unknown>,
-  ) => Promise<{ error: string | null }>;
+  signUp: (email: string, password: string, role: AppRole, name: string) => Promise<{ error: string | null }>;
   signIn: (email: string, password: string) => Promise<{ error: string | null }>;
   signOut: () => Promise<void>;
 }
 
 const AuthContext = createContext<AuthContextValue | undefined>(undefined);
+
+/** Employer-side roles (hiring area). */
+export const isEmployerRole = (r: AppRole | null | undefined) => r === 'OWNER' || r === 'AGENCY';
 
 const asRole = (r: unknown): AppRole | null =>
   r === 'CREW' || r === 'OWNER' || r === 'AGENCY' || r === 'ADMIN' ? r : null;
@@ -30,8 +27,14 @@ const asRole = (r: unknown): AppRole | null =>
  * `user_metadata` (which the user can edit with `auth.updateUser`) — S8.
  */
 async function fetchRole(userId: string): Promise<AppRole | null> {
-  const { data } = await supabase.from('users').select('role').eq('id', userId).maybeSingle();
-  return asRole(data?.role);
+  // The users row is written by a sign-up trigger; retry briefly in case a
+  // brand-new session races it or the network blips.
+  for (const delay of [0, 300, 900]) {
+    if (delay) await new Promise((r) => setTimeout(r, delay));
+    const { data, error } = await supabase.from('users').select('role').eq('id', userId).maybeSingle();
+    if (!error && data) return asRole(data.role);
+  }
+  return null;
 }
 
 export function AuthProvider({ children }: { children: ReactNode }) {
@@ -41,9 +44,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     let active = true;
+    let latest = 0;
     const apply = async (next: Session | null) => {
+      const call = ++latest;
       const nextRole = next?.user ? await fetchRole(next.user.id) : null;
-      if (!active) return;
+      // Ignore stale results if a newer auth event arrived meanwhile.
+      if (!active || call !== latest) return;
       setSession(next);
       setRole(nextRole);
       setLoading(false);
@@ -59,11 +65,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     };
   }, []);
 
-  const signUp: AuthContextValue['signUp'] = async (email, password, role, name, extra) => {
+  // Only role + name go into auth metadata (role is re-validated server-side).
+  const signUp: AuthContextValue['signUp'] = async (email, password, role, name) => {
     const { error } = await supabase.auth.signUp({
       email,
       password,
-      options: { data: { role, name, ...(extra ?? {}) } },
+      options: { data: { role, name } },
     });
     return { error: error?.message ?? null };
   };

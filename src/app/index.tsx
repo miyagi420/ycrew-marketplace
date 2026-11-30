@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, Pressable, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { useAuth } from '@/lib/auth';
+import { isEmployerRole, useAuth } from '@/lib/auth';
 
 export default function Index() {
   const { t } = useTranslation();
@@ -12,7 +12,7 @@ export default function Index() {
   const insets = useSafeAreaInsets();
   const { session, role, loading } = useAuth();
 
-  if (loading) {
+  if (loading || (session && !role)) {
     return (
       <View className="flex-1 items-center justify-center bg-white">
         <ActivityIndicator color="#1E3A8A" />
@@ -21,7 +21,7 @@ export default function Index() {
   }
 
   if (session) {
-    return <Redirect href={role === 'OWNER' || role === 'AGENCY' ? '/(owner)' : '/(crew)'} />;
+    return <Redirect href={isEmployerRole(role) ? '/(owner)' : '/(crew)'} />;
   }
 
   return (
