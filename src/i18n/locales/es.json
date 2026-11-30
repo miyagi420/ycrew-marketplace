@@ -12,9 +12,8 @@
     "approxLocation": "Las ubicaciones muestran un área aproximada por privacidad."
   },
   "nav": {
-    "harbor": "Puerto",
-    "voyages": "Travesías",
-    "berths": "Amarres",
+    "harbor": "Empleos",
+    "voyages": "Candidaturas",
     "comms": "Mensajes",
     "more": "Más"
   },
@@ -43,61 +42,21 @@
   },
   "onboarding": {
     "whatFor": "¿Para qué estás aquí?",
-    "findCrew": "Buscar tripulación",
-    "joinTrip": "Unirme a una travesía",
-    "interestsQ": "¿Cuáles son tus intereses?",
-    "experienceQ": "¿Cuál es tu experiencia navegando?",
-    "experience": "Experiencia",
-    "lifestyleQ": "¿Cuál es tu estilo de vida?",
-    "prefsOptional": "Preferencias (opcional)",
-    "languagesQ": "¿Qué idiomas hablas con confianza?",
-    "languages": "Idiomas",
-    "addLanguage": "Añadir idioma",
-    "aboutYou": "Añade algo de información sobre ti.",
-    "profilePhoto": "Foto de perfil (opcional)",
-    "gender": "Género",
-    "dob": "Fecha de nacimiento (opcional)",
-    "dobNote": "No visible para nadie. Se usa para calcular la edad.",
-    "interestLabels": {
-      "Regattas": "Regatas",
-      "Boat Delivery": "Traslado de barcos",
-      "Miles Building": "Acumular millas",
-      "Day Sailing": "Navegación de día",
-      "Cruising": "Crucero",
-      "Learn Sailing": "Aprender a navegar",
-      "Transoceanic": "Transoceánico",
-      "Other": "Otro"
-    },
-    "experienceLabels": {
-      "No experience": "Sin experiencia",
-      "Little experience": "Poca experiencia",
-      "Solid experience": "Experiencia sólida",
-      "Professional": "Profesional"
-    },
-    "lifestyleLabels": {
-      "Non-drinker": "No bebo",
-      "Non-nudist": "No nudista",
-      "Non-smoker": "No fumo",
-      "Non-spiritual": "No espiritual",
-      "Non-vegan": "No vegano"
-    },
-    "genderLabels": {
-      "Male": "Hombre",
-      "Female": "Mujer",
-      "Other": "Otro"
-    }
+    "findCrew": "Contratar tripulación",
+    "joinTrip": "Encontrar trabajo en un yate",
+    "aboutYou": "Crea tu cuenta."
   },
   "crew": {
     "map": "Mapa",
     "list": "Lista",
     "filter": "Filtrar",
-    "voyageBoard": "Tablón de travesías",
+    "voyageBoard": "Mapa de empleos",
     "availableRoles": "Puestos disponibles",
     "boardSub": "Las ubicaciones de las ofertas se actualizan en tiempo real desde Supabase.",
-    "openVoyages": "Travesías abiertas",
-    "openVoyagesSub": "Las mismas ofertas en vivo, en una lista clara.",
-    "noTrips": "Aún no hay travesías abiertas",
-    "noTripsSub": "Completa tu perfil y aquí aparecerán las ubicaciones compartidas.",
+    "openVoyages": "Puestos abiertos",
+    "openVoyagesSub": "Los mismos puestos activos, en formato de lista.",
+    "noTrips": "Todavía no hay puestos abiertos",
+    "noTripsSub": "Completa tu perfil para estar listo cuando se publiquen nuevos puestos.",
     "apply": "Postularme",
     "applied": "Postulado",
     "perDay": "/día",
@@ -122,16 +81,16 @@
     "locationSharingDesc": "Añade tu puerto actual o lugar preferido de embarque. Los armadores solo lo ven si activas el compartir.",
     "currentPort": "Puerto actual",
     "shareWithOwners": "Compartir ubicación con armadores",
-    "tripsTitle": "Mis travesías",
+    "tripsTitle": "Mis candidaturas",
     "tripsActive": "Activas",
     "tripsRejected": "Rechazadas",
     "tripsArchived": "Archivadas",
-    "readyTitle": "¿Listo para tu primera travesía?",
+    "readyTitle": "¿Listo para tu próximo puesto?",
     "readySub": "Explora puestos de yate abiertos, postúlate con un toque y guarda aquí cada solicitud.",
-    "browseTrips": "Explorar travesías"
+    "browseTrips": "Ver empleos"
   },
   "owner": {
-    "voyageDesk": "Mesa de travesías",
+    "voyageDesk": "Panel de contratación",
     "active": "Activas",
     "crewMap": "Mapa de tripulación",
     "archived": "Archivadas",
@@ -139,7 +98,7 @@
     "sharedCrewSub": "La tripulación aparece aquí solo si guarda una ubicación y permite que los armadores la vean.",
     "noSharedCrew": "Aún no hay tripulación compartida",
     "askCrew": "Pide a la tripulación que añada su puerto actual o lugar preferido de embarque.",
-    "firstOffer": "Crea tu primera oferta de travesía",
+    "firstOffer": "Publica tu primer puesto",
     "benefitBroadcast": "Difusión",
     "benefitBroadcastText": "Publica una ubicación real del puerto para que la tripulación descubra tu ruta en el mapa.",
     "benefitRealtime": "Tiempo real",
@@ -147,7 +106,7 @@
     "benefitPrivacy": "Privacidad",
     "benefitPrivacyText": "Las ubicaciones de la tripulación permanecen ocultas hasta que cada persona las comparte.",
     "postJob": "Publicar oferta",
-    "postJobSub": "Dile a la tripulación hacia dónde vas, qué ayuda necesitas y cuándo zarpas.",
+    "postJobSub": "Describe el puesto, la embarcación, las fechas y los requisitos.",
     "viewCandidates": "Ver candidatos",
     "jobTitle": "Título del puesto",
     "role": "Puesto",
@@ -173,19 +132,10 @@
     "applicants": "Postulantes",
     "allCandidates": "Todos los candidatos"
   },
-  "bookings": {
-    "title": "Mis reservas",
-    "pending": "Pendientes",
-    "approved": "Aprobadas",
-    "confirmed": "Confirmadas",
-    "completed": "Completadas",
-    "emptyTitle": "Sin reservas {{tab}}",
-    "emptyBody": "Tus solicitudes de reserva en espera de revisión por el armador aparecerán aquí. El armador decidirá si aprueba o rechaza tu solicitud."
-  },
   "inbox": {
     "title": "Mensajes",
     "empty": "Aún no hay mensajes",
-    "emptyBody": "Las conversaciones con armadores y tripulación aparecerán aquí tras una postulación o solicitud de reserva.",
+    "emptyBody": "Las conversaciones con empleadores y candidatos aparecerán aquí cuando exista una candidatura.",
     "conversation": "Conversación"
   },
   "chat": {
@@ -193,16 +143,6 @@
     "placeholder": "Escribe un mensaje…",
     "send": "Enviar",
     "empty": "Aún no hay mensajes. Saluda."
-  },
-  "payment": {
-    "success": "Éxito",
-    "sent": "Tu pago se ha enviado",
-    "note": "Las fechas usan la hora local del puerto.",
-    "to": "Para",
-    "from": "De",
-    "amount": "Importe",
-    "date": "Fecha",
-    "confirmation": "Confirmación"
   },
   "account": {
     "title": "Perfil",
@@ -215,8 +155,6 @@
     "idVerificationSub": "verifica tu identidad",
     "myBoats": "Mis barcos",
     "myBoatsSub": "gestiona tus barcos",
-    "paymentMethods": "Pagos",
-    "paymentMethodsSub": "proveedores y facturación",
     "terms": "Términos y condiciones",
     "privacy": "Política de privacidad",
     "contact": "Contáctanos",
@@ -231,26 +169,6 @@
     "deleteConfirm": "Sí, eliminar mi cuenta",
     "deleting": "Eliminando…",
     "cancel": "Cancelar"
-  },
-  "paymentMethods": {
-    "title": "Pagos",
-    "sub": "Cómo se mueve el dinero en Yachtly",
-    "serviceTitle": "Pagos a la tripulación",
-    "serviceDesc": "Contratar tripulación y pagar tarifas diarias son servicios del mundo real, por lo que los gestiona un proveedor de pago externo que tú elijas.",
-    "chooseGateway": "Proveedor de pago",
-    "stripe": "Stripe",
-    "paypal": "PayPal",
-    "connect": "Conectar",
-    "connected": "Conectado",
-    "notConnected": "Sin conectar",
-    "disconnect": "Desconectar",
-    "digitalTitle": "Funciones premium",
-    "digitalDesc": "Las mejoras dentro de la app son bienes digitales, así que por las reglas de las tiendas se cobran de forma segura mediante {{store}}, no un proveedor externo.",
-    "playStore": "Facturación de Google Play",
-    "appStore": "Compra integrada de Apple",
-    "manageBilling": "Gestionar suscripción",
-    "comingSoon": "Próximamente",
-    "saved": "Ajustes de pago guardados"
   },
   "idVerification": {
     "title": "Verificación de identidad",

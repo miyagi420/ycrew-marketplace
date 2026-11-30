@@ -12,10 +12,9 @@
     "approxLocation": "Locations show an approximate area for privacy."
   },
   "nav": {
-    "harbor": "Harbor",
-    "voyages": "Voyages",
-    "berths": "Berths",
-    "comms": "Comms",
+    "harbor": "Jobs",
+    "voyages": "Applications",
+    "comms": "Messages",
     "more": "Profile"
   },
   "landing": {
@@ -43,61 +42,21 @@
   },
   "onboarding": {
     "whatFor": "What are you here for?",
-    "findCrew": "Find a crew",
-    "joinTrip": "Join a sailing trip",
-    "interestsQ": "What are your interests?",
-    "experienceQ": "What is your sailing experience?",
-    "experience": "Experience",
-    "lifestyleQ": "What is your lifestyle?",
-    "prefsOptional": "Preferences (optional)",
-    "languagesQ": "Which languages can you speak confidently?",
-    "languages": "Languages",
-    "addLanguage": "Add language",
-    "aboutYou": "Add some information about yourself.",
-    "profilePhoto": "Profile Photo (optional)",
-    "gender": "Gender",
-    "dob": "Date Of Birth (optional)",
-    "dobNote": "Not visible to anyone. Used for age calculation.",
-    "interestLabels": {
-      "Regattas": "Regattas",
-      "Boat Delivery": "Boat Delivery",
-      "Miles Building": "Miles Building",
-      "Day Sailing": "Day Sailing",
-      "Cruising": "Cruising",
-      "Learn Sailing": "Learn Sailing",
-      "Transoceanic": "Transoceanic",
-      "Other": "Other"
-    },
-    "experienceLabels": {
-      "No experience": "No experience",
-      "Little experience": "Little experience",
-      "Solid experience": "Solid experience",
-      "Professional": "Professional"
-    },
-    "lifestyleLabels": {
-      "Non-drinker": "Non-drinker",
-      "Non-nudist": "Non-nudist",
-      "Non-smoker": "Non-smoker",
-      "Non-spiritual": "Non-spiritual",
-      "Non-vegan": "Non-vegan"
-    },
-    "genderLabels": {
-      "Male": "Male",
-      "Female": "Female",
-      "Other": "Other"
-    }
+    "findCrew": "Hire yacht crew",
+    "joinTrip": "Find work on a yacht",
+    "aboutYou": "Create your account."
   },
   "crew": {
     "map": "Map",
     "list": "List",
     "filter": "Filter",
-    "voyageBoard": "Voyage board",
+    "voyageBoard": "Job map",
     "availableRoles": "Available roles",
     "boardSub": "Live offer locations update from Supabase in realtime.",
-    "openVoyages": "Open voyages",
-    "openVoyagesSub": "Same live offers, shown as a scannable list.",
-    "noTrips": "No open trips yet",
-    "noTripsSub": "Complete your profile and shared voyage locations will appear here.",
+    "openVoyages": "Open positions",
+    "openVoyagesSub": "The same live positions, as a list.",
+    "noTrips": "No open positions yet",
+    "noTripsSub": "Complete your profile so you are ready when new positions are posted.",
     "apply": "Apply",
     "applied": "Applied",
     "perDay": "/day",
@@ -122,16 +81,16 @@
     "locationSharingDesc": "Add current port or preferred joining location. Owners see it only when sharing is on.",
     "currentPort": "Current port",
     "shareWithOwners": "Share location with owners",
-    "tripsTitle": "My Trips",
+    "tripsTitle": "My applications",
     "tripsActive": "Active",
     "tripsRejected": "Rejected",
     "tripsArchived": "Archived",
-    "readyTitle": "Ready to join your first trip?",
+    "readyTitle": "Ready for your next position?",
     "readySub": "Browse open yacht roles, apply in one tap, and keep every request here.",
-    "browseTrips": "Browse trips"
+    "browseTrips": "Browse jobs"
   },
   "owner": {
-    "voyageDesk": "Voyage Desk",
+    "voyageDesk": "Hiring desk",
     "active": "Active",
     "crewMap": "Crew Map",
     "archived": "Archived",
@@ -139,7 +98,7 @@
     "sharedCrewSub": "Crew appears here only after they save a location and allow owners to see it.",
     "noSharedCrew": "No shared crew yet",
     "askCrew": "Ask crew to add current port or preferred joining location.",
-    "firstOffer": "Build your first voyage offer",
+    "firstOffer": "Post your first position",
     "benefitBroadcast": "Broadcast",
     "benefitBroadcastText": "Publish a real port location so crew can discover your route on the map.",
     "benefitRealtime": "Realtime",
@@ -147,7 +106,7 @@
     "benefitPrivacy": "Privacy",
     "benefitPrivacyText": "Crew locations stay hidden until each crew member shares them.",
     "postJob": "Post a job",
-    "postJobSub": "Tell crew where you are heading, what help you need, and when you sail.",
+    "postJobSub": "Describe the role, the vessel, the dates and what you require.",
     "viewCandidates": "View candidates",
     "jobTitle": "Job title",
     "role": "Role",
@@ -173,19 +132,10 @@
     "applicants": "Applicants",
     "allCandidates": "All candidates"
   },
-  "bookings": {
-    "title": "My Bookings",
-    "pending": "Pending",
-    "approved": "Approved",
-    "confirmed": "Confirmed",
-    "completed": "Completed",
-    "emptyTitle": "No {{tab}} bookings",
-    "emptyBody": "Your booking requests that are waiting for the trip owner to review will appear here. The owner will decide whether to approve or decline your request."
-  },
   "inbox": {
     "title": "Messages",
     "empty": "No messages yet",
-    "emptyBody": "Conversations with trip owners and crew will appear here after an application or booking request starts.",
+    "emptyBody": "Conversations with employers and applicants appear here once an application has been made.",
     "conversation": "Conversation"
   },
   "chat": {
@@ -193,16 +143,6 @@
     "placeholder": "Write a message…",
     "send": "Send",
     "empty": "No messages yet. Say hello."
-  },
-  "payment": {
-    "success": "Success",
-    "sent": "Your payment was sent",
-    "note": "Transaction dates use local marina time.",
-    "to": "To",
-    "from": "From",
-    "amount": "Amount",
-    "date": "Date",
-    "confirmation": "Confirmation"
   },
   "account": {
     "title": "Profile",
@@ -215,8 +155,6 @@
     "idVerificationSub": "verify your identity",
     "myBoats": "My Boats",
     "myBoatsSub": "manage your boats",
-    "paymentMethods": "Payments",
-    "paymentMethodsSub": "providers and billing",
     "terms": "Terms & Conditions",
     "privacy": "Privacy Policy",
     "contact": "Contact Us",
@@ -231,26 +169,6 @@
     "deleteConfirm": "Yes, delete my account",
     "deleting": "Deleting…",
     "cancel": "Cancel"
-  },
-  "paymentMethods": {
-    "title": "Payments",
-    "sub": "How money moves on Yachtly",
-    "serviceTitle": "Crew payments",
-    "serviceDesc": "Hiring crew and paying day rates are real-world services, so they're handled by an external payment provider you choose.",
-    "chooseGateway": "Payment provider",
-    "stripe": "Stripe",
-    "paypal": "PayPal",
-    "connect": "Connect",
-    "connected": "Connected",
-    "notConnected": "Not connected",
-    "disconnect": "Disconnect",
-    "digitalTitle": "Premium features",
-    "digitalDesc": "In-app upgrades are digital goods, so by app store rules they're billed securely through {{store}} — not an outside provider.",
-    "playStore": "Google Play Billing",
-    "appStore": "Apple In-App Purchase",
-    "manageBilling": "Manage subscription",
-    "comingSoon": "Coming soon",
-    "saved": "Payment settings saved"
   },
   "idVerification": {
     "title": "ID Verification",

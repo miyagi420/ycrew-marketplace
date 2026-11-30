@@ -6,12 +6,11 @@ import { useRouter } from 'expo-router';
 
 import { useRoleTheme } from '@/lib/theme';
 
-type TabKey = 'browse' | 'trips' | 'bookings' | 'messages' | 'account';
+type TabKey = 'browse' | 'trips' | 'messages' | 'account';
 
 const nav = [
   { key: 'browse', tkey: 'harbor', icon: '⌁', href: '/' },
   { key: 'trips', tkey: 'voyages', icon: '≋', href: '/trips' },
-  { key: 'bookings', tkey: 'berths', icon: '▣', href: '/bookings' },
   { key: 'messages', tkey: 'comms', icon: '□', href: '/messages' },
   { key: 'account', tkey: 'more', icon: '◉', href: '/account' },
 ] as const;

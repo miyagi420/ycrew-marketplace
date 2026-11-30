@@ -120,12 +120,6 @@ export default function Account() {
           />
         ) : null}
         <InfoRow
-          icon="▭"
-          title={t('account.paymentMethods')}
-          subtitle={t('account.paymentMethodsSub')}
-          onPress={() => router.push('/payment-methods')}
-        />
-        <InfoRow
           icon="✉"
           title={t('account.contact')}
           subtitle={t('account.contactSub')}

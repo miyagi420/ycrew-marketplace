@@ -141,7 +141,7 @@ export default function CrewHome() {
           ) : null}
 
           {ranked.map((j) => (
-            <Card key={j.id}>
+            <Card key={j.id} testID="job-card">
               <View className="mb-2 flex-row items-start justify-between">
                 <View className="flex-1 pr-3">
                   <Text className="text-2xl font-semibold text-[#162B3A]">{j.title}</Text>

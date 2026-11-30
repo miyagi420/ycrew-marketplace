@@ -17,9 +17,8 @@ test('owner posts a job and a crew member applies', async ({ page }) => {
   const jobTitle = `E2E Deckhand ${stamp}`;
 
   const fillSignup = async (name: string, email: string) => {
-    for (let i = 0; i < 4; i += 1) {
-      await tid('onboarding-next').click();
-    }
+    // Step 1: role (pre-selected by the entry point) -> Step 2: account.
+    await tid('onboarding-next').click();
     await tid('name').fill(name);
     await tid('email').fill(email);
     await tid('password').fill('Passw0rd!');
@@ -49,6 +48,25 @@ test('owner posts a job and a crew member applies', async ({ page }) => {
   await fillSignup('E2E Crew', crewEmail);
 
   await expect(txt(jobTitle)).toBeVisible();
-  await tid('apply').click();
-  await expect(txt('Applied')).toBeVisible();
+  // Apply to THIS job's card (earlier runs leave other open jobs on the board).
+  const card = page
+    .getByTestId('job-card')
+    .filter({ visible: true })
+    .filter({ hasText: jobTitle });
+  await card.getByTestId('apply').click();
+  await expect(card.getByText('Applied')).toBeVisible();
+
+  // --- Owner signs back in and shortlists the applicant (server state machine) ---
+  await page.goto('/account');
+  await txt('Log Out').click();
+  await page.goto('/sign-in');
+  await tid('signin-email').fill(ownerEmail);
+  await tid('signin-password').fill('Passw0rd!');
+  await tid('signin-submit').click();
+  await expect(txt('Hiring desk')).toBeVisible();
+  // Expo Router keeps the crew board mounted, so target the owner's own link.
+  await txt('View candidates').click();
+  await expect(txt('E2E Crew')).toBeVisible();
+  await txt('Shortlist').click();
+  await expect(txt('SHORTLISTED')).toBeVisible();
 });

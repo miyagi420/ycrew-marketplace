@@ -104,9 +104,11 @@ export function Button({
   );
 }
 
-export function Card({ children }: { children: ReactNode }) {
+export function Card({ children, testID }: { children: ReactNode; testID?: string }) {
   return (
-    <View className="mb-3 rounded-3xl border border-[#E7DED1] bg-[#FFFDF8] p-4 shadow-sm">{children}</View>
+    <View testID={testID} className="mb-3 rounded-3xl border border-[#E7DED1] bg-[#FFFDF8] p-4 shadow-sm">
+      {children}
+    </View>
   );
 }
 
