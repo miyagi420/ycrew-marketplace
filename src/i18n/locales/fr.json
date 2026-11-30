@@ -38,7 +38,9 @@
     "noAccount": "Pas de compte ? Inscrivez-vous",
     "haveAccountShort": "Vous avez un compte ? Connectez-vous",
     "needAge": "Veuillez confirmer que vous avez 18 ans ou plus.",
-    "requiredFields": "Le nom, l'e-mail et le mot de passe sont obligatoires."
+    "requiredFields": "Le nom, l'e-mail et le mot de passe sont obligatoires.",
+    "checkEmailTitle": "Vérifiez vos e-mails",
+    "checkEmailBody": "Nous avons envoyé un lien de confirmation à {{email}}. Ouvrez-le pour activer votre compte, puis connectez-vous."
   },
   "onboarding": {
     "whatFor": "Que recherchez-vous ?",

@@ -9,7 +9,13 @@ interface AuthContextValue {
   session: Session | null;
   role: AppRole | null;
   loading: boolean;
-  signUp: (email: string, password: string, role: AppRole, name: string) => Promise<{ error: string | null }>;
+  /** `needsConfirmation` is true when the project requires email confirmation (no session yet). */
+  signUp: (
+    email: string,
+    password: string,
+    role: AppRole,
+    name: string,
+  ) => Promise<{ error: string | null; needsConfirmation: boolean }>;
   signIn: (email: string, password: string) => Promise<{ error: string | null }>;
   signOut: () => Promise<void>;
 }
@@ -67,12 +73,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   // Only role + name go into auth metadata (role is re-validated server-side).
   const signUp: AuthContextValue['signUp'] = async (email, password, role, name) => {
-    const { error } = await supabase.auth.signUp({
+    const { data, error } = await supabase.auth.signUp({
       email,
       password,
       options: { data: { role, name } },
     });
-    return { error: error?.message ?? null };
+    return { error: error?.message ?? null, needsConfirmation: !error && !data.session };
   };
 
   const signIn: AuthContextValue['signIn'] = async (email, password) => {

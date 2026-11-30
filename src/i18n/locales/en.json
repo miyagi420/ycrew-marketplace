@@ -38,7 +38,9 @@
     "noAccount": "No account? Sign up",
     "haveAccountShort": "Have an account? Sign in",
     "needAge": "Please confirm you are 18 or older.",
-    "requiredFields": "Name, email and password are required."
+    "requiredFields": "Name, email and password are required.",
+    "checkEmailTitle": "Check your email",
+    "checkEmailBody": "We sent a confirmation link to {{email}}. Open it to activate your account, then sign in."
   },
   "onboarding": {
     "whatFor": "What are you here for?",

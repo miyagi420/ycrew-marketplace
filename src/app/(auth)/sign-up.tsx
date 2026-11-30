@@ -34,6 +34,7 @@ export default function SignUp() {
   const [ageOk, setAgeOk] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [checkEmail, setCheckEmail] = useState(false);
 
   const onSubmit = async () => {
     setError(null);
@@ -47,16 +48,35 @@ export default function SignUp() {
     }
 
     setBusy(true);
-    const { error } = await signUp(email.trim(), password, role, name.trim());
+    const { error, needsConfirmation } = await signUp(email.trim(), password, role, name.trim());
     setBusy(false);
     if (error) {
       setError(error);
+      return;
+    }
+    if (needsConfirmation) {
+      setCheckEmail(true);
       return;
     }
     router.replace('/');
   };
 
   const last = step === STEPS - 1;
+
+  if (checkEmail) {
+    return (
+      <View className="flex-1 bg-white">
+        <BackHeader onBack={() => router.replace('/(auth)/sign-in')} />
+        <View className="px-8 pt-16" testID="check-email">
+          <Text className="mb-6 text-4xl font-normal leading-tight text-slate-950">{t('auth.checkEmailTitle')}</Text>
+          <Text className="mb-10 text-lg leading-relaxed text-slate-600">
+            {t('auth.checkEmailBody', { email: email.trim() })}
+          </Text>
+          <FriendlyButton title={t('auth.doSignIn')} onPress={() => router.replace('/(auth)/sign-in')} />
+        </View>
+      </View>
+    );
+  }
   const next = () => {
     setError(null);
     if (!last) setStep((s) => s + 1);

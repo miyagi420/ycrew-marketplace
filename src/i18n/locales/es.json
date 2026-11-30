@@ -38,7 +38,9 @@
     "noAccount": "¿Sin cuenta? Regístrate",
     "haveAccountShort": "¿Tienes cuenta? Inicia sesión",
     "needAge": "Confirma que tienes 18 años o más.",
-    "requiredFields": "Nombre, correo y contraseña son obligatorios."
+    "requiredFields": "Nombre, correo y contraseña son obligatorios.",
+    "checkEmailTitle": "Revisa tu correo",
+    "checkEmailBody": "Hemos enviado un enlace de confirmación a {{email}}. Ábrelo para activar tu cuenta y luego inicia sesión."
   },
   "onboarding": {
     "whatFor": "¿Para qué estás aquí?",
