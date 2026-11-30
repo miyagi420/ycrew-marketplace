@@ -22,24 +22,41 @@ interface AuthContextValue {
 
 const AuthContext = createContext<AuthContextValue | undefined>(undefined);
 
-function roleOf(session: Session | null): AppRole | null {
-  const r = session?.user?.user_metadata?.role;
-  return r === 'CREW' || r === 'OWNER' || r === 'AGENCY' || r === 'ADMIN' ? r : null;
+const asRole = (r: unknown): AppRole | null =>
+  r === 'CREW' || r === 'OWNER' || r === 'AGENCY' || r === 'ADMIN' ? r : null;
+
+/**
+ * The role comes from the server-managed `public.users` row, never from
+ * `user_metadata` (which the user can edit with `auth.updateUser`) — S8.
+ */
+async function fetchRole(userId: string): Promise<AppRole | null> {
+  const { data } = await supabase.from('users').select('role').eq('id', userId).maybeSingle();
+  return asRole(data?.role);
 }
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [session, setSession] = useState<Session | null>(null);
+  const [role, setRole] = useState<AppRole | null>(null);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    supabase.auth.getSession().then(({ data }) => {
-      setSession(data.session);
-      setLoading(false);
-    });
-    const { data: sub } = supabase.auth.onAuthStateChange((_event, next) => {
+    let active = true;
+    const apply = async (next: Session | null) => {
+      const nextRole = next?.user ? await fetchRole(next.user.id) : null;
+      if (!active) return;
       setSession(next);
+      setRole(nextRole);
+      setLoading(false);
+    };
+    supabase.auth.getSession().then(({ data }) => apply(data.session));
+    const { data: sub } = supabase.auth.onAuthStateChange((_event, next) => {
+      // Defer: supabase-js warns against awaiting other calls inside this callback.
+      setTimeout(() => apply(next), 0);
     });
-    return () => sub.subscription.unsubscribe();
+    return () => {
+      active = false;
+      sub.subscription.unsubscribe();
+    };
   }, []);
 
   const signUp: AuthContextValue['signUp'] = async (email, password, role, name, extra) => {
@@ -61,7 +78,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   };
 
   return (
-    <AuthContext.Provider value={{ session, role: roleOf(session), loading, signUp, signIn, signOut }}>
+    <AuthContext.Provider value={{ session, role, loading, signUp, signIn, signOut }}>
       {children}
     </AuthContext.Provider>
   );

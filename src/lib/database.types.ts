@@ -882,6 +882,7 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      can_message: { Args: { p_other: string }; Returns: boolean }
       create_owner_org: {
         Args: { p_name: string; p_type?: string }
         Returns: {
@@ -903,9 +904,32 @@ export type Database = {
         Args: never
         Returns: Database["public"]["Enums"]["role"]
       }
+      is_end_user: { Args: never; Returns: boolean }
       is_org_member: { Args: { p_org: string }; Returns: boolean }
       is_owner_role: { Args: never; Returns: boolean }
       job_owner: { Args: { p_job: string }; Returns: string }
+      transition_application: {
+        Args: {
+          p_application: string
+          p_status: Database["public"]["Enums"]["application_status"]
+        }
+        Returns: {
+          cover_text: string | null
+          created_at: string
+          crew_user_id: string
+          expected_rate: number | null
+          id: string
+          job_id: string
+          status: Database["public"]["Enums"]["application_status"]
+          updated_at: string
+        }
+        SetofOptions: {
+          from: "*"
+          to: "applications"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
     }
     Enums: {
       application_status:

@@ -48,6 +48,9 @@ jobs:
       - name: Seed demo data + RLS checks
         run: npm run seed
 
+      - name: Security regression suite (RLS + Edge Functions)
+        run: npm run test:security
+
       - name: Install Playwright Chromium
         run: npx playwright install --with-deps chromium
 

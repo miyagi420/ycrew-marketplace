@@ -22,6 +22,7 @@ export type RankedJob = {
 };
 
 export type Candidate = {
+  applicationId: string;
   userId: string;
   name: string;
   role: string;
@@ -63,14 +64,20 @@ export async function getRankedJobsForCrew(uid: string): Promise<RankedJob[]> {
   return rankJobsClient(uid);
 }
 
+/**
+ * Ranked APPLICANTS for a job (hiring org only — enforced server-side).
+ * Ranking the whole crew database is intentionally not offered: see the
+ * match-crew-to-job Edge Function header (S5 / MLC Reg 1.4).
+ */
 export async function getCandidatesForJob(jobId: string): Promise<Candidate[]> {
   const { data: apps } = await supabase
     .from('applications')
-    .select('crew_user_id, status')
+    .select('id, crew_user_id, status')
     .eq('job_id', jobId);
-  const appMap = new Map<string, string>(
-    (apps ?? []).map((a) => [a.crew_user_id, a.status]),
+  const appMap = new Map(
+    (apps ?? []).map((a) => [a.crew_user_id, { id: a.id, status: a.status as string }]),
   );
+  if (!appMap.size) return [];
 
   if (USE_MATCH_EDGE_FUNCTIONS) {
     const { data, error } = await supabase.functions.invoke(
@@ -88,14 +95,17 @@ export async function getCandidatesForJob(jobId: string): Promise<Candidate[]> {
           score: number;
           reasons: string[];
         }[]
-      ).map((c) => ({
-        userId: c.crew_user_id,
-        name: c.name || 'Crew member',
-        role: c.role || '—',
-        score: c.score,
-        reasons: c.reasons,
-        appliedStatus: appMap.get(c.crew_user_id) ?? null,
-      }));
+      )
+        .filter((c) => appMap.has(c.crew_user_id))
+        .map((c) => ({
+          applicationId: appMap.get(c.crew_user_id)!.id,
+          userId: c.crew_user_id,
+          name: c.name || 'Crew member',
+          role: c.role || '—',
+          score: c.score,
+          reasons: c.reasons,
+          appliedStatus: appMap.get(c.crew_user_id)!.status,
+        }));
     }
   }
   return rankCandidatesClient(jobId, appMap);
@@ -156,7 +166,7 @@ async function rankJobsClient(uid: string): Promise<RankedJob[]> {
 
 async function rankCandidatesClient(
   jobId: string,
-  appMap: Map<string, string>,
+  appMap: Map<string, { id: string; status: string }>,
 ): Promise<Candidate[]> {
   const { data: job } = await supabase
     .from('jobs')
@@ -175,20 +185,24 @@ async function rankCandidatesClient(
   };
   const { data: crews } = await supabase
     .from('crew_profiles')
-    .select('*, certifications(type)');
+    .select('*, certifications(type)')
+    .in('user_id', [...appMap.keys()]);
   return (crews ?? [])
+    .filter((c) => appMap.has(c.user_id))
     .map((c) => {
       const { score, reasons } = calculateMatchScore(
         c as unknown as CrewForMatch,
         forMatch,
       );
+      const app = appMap.get(c.user_id)!;
       return {
+        applicationId: app.id,
         userId: c.user_id,
         name: c.name || 'Crew member',
         role: c.primary_role || '—',
         score,
         reasons,
-        appliedStatus: appMap.get(c.user_id) ?? null,
+        appliedStatus: app.status,
       };
     })
     .sort((a, b) => b.score - a.score);

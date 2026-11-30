@@ -68,12 +68,15 @@ export default function Chat() {
     const body = text.trim();
     if (!body) return;
     setText('');
-    await supabase.from('messages').insert({
+    // The server only accepts messages between an applicant and the hiring
+    // org (S6); if refused, give the user their text back.
+    const { error } = await supabase.from('messages').insert({
       thread_id: threadId,
       sender_id: me,
       receiver_id: other,
       body,
     });
+    if (error) setText(body);
   };
 
   return (

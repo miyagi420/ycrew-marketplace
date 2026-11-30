@@ -7,7 +7,10 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Card, Pill } from '@/components/ui';
 import { type Candidate, getCandidatesForJob } from '@/lib/match-service';
 import { matchTier } from '@/lib/matching';
+import type { Database } from '@/lib/database.types';
 import { supabase } from '@/lib/supabase';
+
+type ApplicationStatus = Database['public']['Enums']['application_status'];
 
 type Action = { labelKey: string; status: string };
 
@@ -61,21 +64,20 @@ export default function JobCandidates() {
     })();
   }, [id]);
 
-  const setStatus = async (userId: string, status: string) => {
-    const { error } = await supabase
-      .from('applications')
-      .update({ status: status as never })
-      .eq('job_id', id)
-      .eq('crew_user_id', userId);
+  // Status changes go through the server-side state machine (S7).
+  const setStatus = async (c: Candidate, status: string) => {
+    const { error } = await supabase.rpc('transition_application', {
+      p_application: c.applicationId,
+      p_status: status as ApplicationStatus,
+    });
     if (!error) {
       setCandidates((prev) =>
-        prev.map((c) => (c.userId === userId ? { ...c, appliedStatus: status } : c)),
+        prev.map((x) => (x.applicationId === c.applicationId ? { ...x, appliedStatus: status } : x)),
       );
     }
   };
 
-  const applicants = candidates.filter((c) => c.appliedStatus);
-  const others = candidates.filter((c) => !c.appliedStatus);
+  const applicants = candidates;
 
   const renderCard = (c: Candidate, withActions: boolean) => (
     <Card key={c.userId}>
@@ -104,7 +106,7 @@ export default function JobCandidates() {
           {nextActions(c.appliedStatus).map((a) => (
             <Pressable
               key={a.status}
-              onPress={() => setStatus(c.userId, a.status)}
+              onPress={() => setStatus(c, a.status)}
               className={`rounded-xl px-3 py-2 ${
                 a.status === 'REJECTED' ? 'border border-red-400/40' : 'bg-blue-800'
               }`}>
@@ -129,20 +131,13 @@ export default function JobCandidates() {
       </View>
 
       <ScrollView contentContainerStyle={{ paddingHorizontal: 20, paddingBottom: insets.bottom + 24 }}>
-        {applicants.length > 0 ? (
-          <>
-            <Text className="mb-2 text-xs uppercase text-slate-600">
-              {t('owner.applicants')} ({applicants.length})
-            </Text>
-            {applicants.map((c) => renderCard(c, true))}
-          </>
-        ) : null}
-
-        <Text className="mb-2 mt-4 text-xs uppercase text-slate-600">{t('owner.allCandidates')}</Text>
-        {others.length === 0 && !loading ? (
+        <Text className="mb-2 text-xs uppercase text-slate-600">
+          {t('owner.applicants')} ({applicants.length})
+        </Text>
+        {applicants.length === 0 && !loading ? (
           <Text className="mt-4 text-center text-slate-500">{t('owner.noCandidates')}</Text>
         ) : null}
-        {others.map((c) => renderCard(c, false))}
+        {applicants.map((c) => renderCard(c, true))}
       </ScrollView>
     </View>
   );
