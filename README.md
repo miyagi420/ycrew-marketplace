@@ -1,8 +1,10 @@
 # Yachtly — Yacht Crew Marketplace
 
-A two-sided marketplace connecting yacht/maritime employers with crew. Crew
-build verified profiles and apply to jobs; owners post jobs and review ranked
-candidates; both sides chat in realtime. Cross-platform: **iOS, Android, and
+A professional hiring platform for yacht crew. Crew keep a structured profile
+and apply to jobs; employers post jobs, rank their applicants and move them
+through a hiring pipeline; applicants and employers chat in realtime.
+Employers pay, crew never pay — see
+[ADR-0002](docs/adr/0002-employer-paid-self-service.md). Cross-platform: **iOS, Android, and
 web** from one Expo codebase, backed by Supabase.
 
 > **Yachtly** is the app name. Run a trademark + App Store / Play Store name
@@ -13,8 +15,9 @@ web** from one Expo codebase, backed by Supabase.
 - **App**: Expo (React Native + Expo Router), NativeWind, i18n (EN/FR/IT/ES)
 - **Backend**: Supabase (Postgres + RLS, Auth, Realtime, Edge Functions)
 - **Matching**: deterministic scorer in a Supabase Edge Function (+ client fallback)
-- **Payments** (scaffolded): RevenueCat — Apple IAP / Google Play / Stripe web
-- **Tests**: Node contract tests + Playwright E2E, run in CI on every PR
+- **Payments**: not built yet — planned employer plans on the web via Stripe Billing (ADR-0002)
+- **Tests**: Node contract tests, a security suite that attacks a local Supabase
+  stack (RLS + Edge Functions), and Playwright E2E — all run in CI
 
 ## Quick start (local)
 
@@ -38,6 +41,7 @@ Run on a device: `npm run ios` / `npm run android` (Expo).
 | `npm run web` / `ios` / `android` | Run the app |
 | `npm run typecheck` | `tsc --noEmit` |
 | `npm test` | Node contract tests (matching) |
+| `npm run test:security` | Security regression suite against local Supabase (RLS, RPCs, Edge Functions) |
 | `npm run e2e` | Playwright end-to-end (needs `dist/` + local Supabase) |
 | `npm run db:start` / `db:stop` / `db:reset` | Local Supabase stack |
 | `npm run seed` | Seed demo data + RLS checks |
