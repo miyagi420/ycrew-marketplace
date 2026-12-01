@@ -11,6 +11,14 @@
     "language": "Langue",
     "approxLocation": "Les positions indiquent une zone approximative pour la confidentialité."
   },
+  "map": {
+    "loading": "Chargement de la carte…",
+    "chartView": "Vue carte marine",
+    "unavailable": "Carte indisponible — affichage de la vue carte marine",
+    "emptyCrew": "Aucun emplacement d’offre pour l’instant.",
+    "emptyOwner": "Aucun emplacement d’équipier pour l’instant.",
+    "tapMarker": "Touchez un marqueur pour voir les détails"
+  },
   "nav": {
     "harbor": "Offres",
     "voyages": "Candidatures",
@@ -54,9 +62,9 @@
     "filter": "Filtrer",
     "voyageBoard": "Carte des offres",
     "availableRoles": "Postes disponibles",
-    "boardSub": "Les emplacements des offres se mettent à jour en temps réel depuis Supabase.",
+    "boardSub": "Les emplacements des offres se mettent à jour quand les employeurs publient ou modifient un poste.",
     "openVoyages": "Postes ouverts",
-    "openVoyagesSub": "Les mêmes postes actifs, sous forme de liste.",
+    "openVoyagesSub": "Les mêmes emplacements d’offres, sous forme de liste.",
     "noTrips": "Aucun poste ouvert pour le moment",
     "noTripsSub": "Complétez votre profil pour être prêt dès la publication de nouveaux postes.",
     "apply": "Postuler",
@@ -103,8 +111,8 @@
     "firstOffer": "Publiez votre premier poste",
     "benefitBroadcast": "Diffusion",
     "benefitBroadcastText": "Publiez un vrai port pour que l'équipage découvre votre route sur la carte.",
-    "benefitRealtime": "Temps réel",
-    "benefitRealtimeText": "Les marqueurs de bateaux et d'offres se mettent à jour quand les positions changent.",
+    "benefitRealtime": "Toujours à jour",
+    "benefitRealtimeText": "Les marqueurs se mettent à jour quand la position d’un bateau ou d’une offre est enregistrée. Ce n’est pas un suivi des navires en direct.",
     "benefitPrivacy": "Confidentialité",
     "benefitPrivacyText": "Les positions de l'équipage restent masquées jusqu'à ce que chacun les partage.",
     "postJob": "Publier une offre",

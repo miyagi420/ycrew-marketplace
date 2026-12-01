@@ -11,6 +11,14 @@
     "language": "Language",
     "approxLocation": "Locations show an approximate area for privacy."
   },
+  "map": {
+    "loading": "Loading map…",
+    "chartView": "Chart view",
+    "unavailable": "Map unavailable — showing chart view",
+    "emptyCrew": "No job locations to show yet.",
+    "emptyOwner": "No crew locations to show yet.",
+    "tapMarker": "Tap a marker for details"
+  },
   "nav": {
     "harbor": "Jobs",
     "voyages": "Applications",
@@ -54,9 +62,9 @@
     "filter": "Filter",
     "voyageBoard": "Job map",
     "availableRoles": "Available roles",
-    "boardSub": "Live offer locations update from Supabase in realtime.",
+    "boardSub": "Job locations update as employers post or edit roles.",
     "openVoyages": "Open positions",
-    "openVoyagesSub": "The same live positions, as a list.",
+    "openVoyagesSub": "The same job locations, as a list.",
     "noTrips": "No open positions yet",
     "noTripsSub": "Complete your profile so you are ready when new positions are posted.",
     "apply": "Apply",
@@ -103,8 +111,8 @@
     "firstOffer": "Post your first position",
     "benefitBroadcast": "Broadcast",
     "benefitBroadcastText": "Publish a real port location so crew can discover your route on the map.",
-    "benefitRealtime": "Realtime",
-    "benefitRealtimeText": "Vessel and offer markers update as saved positions change.",
+    "benefitRealtime": "Always current",
+    "benefitRealtimeText": "Markers update when a vessel or job location is saved. This is not live vessel tracking.",
     "benefitPrivacy": "Privacy",
     "benefitPrivacyText": "Crew locations stay hidden until each crew member shares them.",
     "postJob": "Post a job",

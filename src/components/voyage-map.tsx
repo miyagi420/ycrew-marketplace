@@ -31,19 +31,71 @@ declare global {
   interface Window {
     google?: any;
     __yachtlyGoogleMapsLoading?: Promise<void>;
+    gm_authFailure?: () => void;
   }
+}
+
+// Google Maps renders base-map tiles only. Every marker comes from positions
+// saved in Supabase (coarsened to ~10 km); nothing here is live AIS tracking.
+// Web only: the native apps always use the chart view below.
+const GOOGLE_ENABLED = Platform.OS === 'web' && GOOGLE_MAPS_API_KEY.length > 0;
+
+type GoogleStatus = 'off' | 'loading' | 'ready' | 'failed';
+
+// Set when Google rejects the key or the project (see watchGoogleMapsErrors).
+// The loaded script stays unusable until a page reload, so remember it for
+// every map on the page.
+let googleMapsFailed = false;
+const failureListeners = new Set<() => void>();
+
+function useGoogleMaps(): GoogleStatus {
+  const [status, setStatus] = useState<GoogleStatus>(() => {
+    if (!GOOGLE_ENABLED) return 'off';
+    if (googleMapsFailed) return 'failed';
+    return typeof window !== 'undefined' && window.google?.maps ? 'ready' : 'loading';
+  });
+
+  useEffect(() => {
+    if (!GOOGLE_ENABLED) return;
+    let mounted = true;
+    const onFailure = () => {
+      if (mounted) setStatus('failed');
+    };
+    failureListeners.add(onFailure);
+    if (googleMapsFailed) {
+      setStatus('failed');
+    } else {
+      loadGoogleMaps().then(
+        () => {
+          if (mounted) setStatus(googleMapsFailed ? 'failed' : 'ready');
+        },
+        () => {
+          if (mounted) setStatus('failed');
+        },
+      );
+    }
+    return () => {
+      mounted = false;
+      failureListeners.delete(onFailure);
+    };
+  }, []);
+
+  return status;
 }
 
 export function VoyageMap({ points, selectedId, onSelect, height = 420, audience = 'crew' }: VoyageMapProps) {
   const sorted = useMemo(() => points.filter((p) => Number.isFinite(p.lat) && Number.isFinite(p.lng)), [points]);
+  const google = useGoogleMaps();
 
-  if (Platform.OS === 'web' && GOOGLE_MAPS_API_KEY) {
+  if (google === 'loading' || google === 'ready') {
     return (
       <GoogleVoyageMap
         points={sorted}
         selectedId={selectedId}
         onSelect={onSelect}
         height={height}
+        audience={audience}
+        ready={google === 'ready'}
       />
     );
   }
@@ -55,6 +107,7 @@ export function VoyageMap({ points, selectedId, onSelect, height = 420, audience
       onSelect={onSelect}
       height={height}
       audience={audience}
+      unavailable={google === 'failed'}
     />
   );
 }
@@ -64,22 +117,14 @@ function GoogleVoyageMap({
   selectedId,
   onSelect,
   height,
-}: Required<Pick<VoyageMapProps, 'points' | 'height'>> & Pick<VoyageMapProps, 'selectedId' | 'onSelect'>) {
+  audience,
+  ready,
+}: Required<Pick<VoyageMapProps, 'points' | 'height' | 'audience'>> &
+  Pick<VoyageMapProps, 'selectedId' | 'onSelect'> & { ready: boolean }) {
   const { t } = useTranslation();
   const hostRef = useRef<HTMLElement | null>(null);
   const mapRef = useRef<any>(null);
   const markersRef = useRef<any[]>([]);
-  const [ready, setReady] = useState(false);
-
-  useEffect(() => {
-    let mounted = true;
-    loadGoogleMaps().then(() => {
-      if (mounted) setReady(true);
-    });
-    return () => {
-      mounted = false;
-    };
-  }, []);
 
   useEffect(() => {
     if (!ready || !hostRef.current || !window.google) return;
@@ -135,9 +180,10 @@ function GoogleVoyageMap({
       <View ref={hostRef as any} className="h-full w-full" />
       {!ready ? (
         <View className="absolute inset-0 items-center justify-center bg-sky-50/80">
-          <Text className="text-base text-slate-600">Loading Google Maps...</Text>
+          <Text className="text-base text-slate-600">{t('map.loading')}</Text>
         </View>
       ) : null}
+      {ready && !points.length ? <EmptyNotice audience={audience} /> : null}
       <View className="absolute left-0 right-0 top-20 items-center" pointerEvents="none">
         <View className="rounded-full bg-white/90 px-3 py-1 shadow-sm">
           <Text className="text-xs text-[#5C6E7A]">{t('common.approxLocation')}</Text>
@@ -147,8 +193,15 @@ function GoogleVoyageMap({
   );
 }
 
-function FallbackVoyageMap({ points, selectedId, onSelect, height, audience }: VoyageMapProps & { height: number }) {
-  const display = points.length ? points : demoPoints(audience);
+function FallbackVoyageMap({
+  points,
+  selectedId,
+  onSelect,
+  height,
+  audience = 'crew',
+  unavailable,
+}: VoyageMapProps & { height: number; unavailable: boolean }) {
+  const { t } = useTranslation();
 
   return (
     <View className="overflow-hidden rounded-[28px] bg-[#D8EEF2]" style={{ height }}>
@@ -163,7 +216,7 @@ function FallbackVoyageMap({ points, selectedId, onSelect, height, audience }: V
       <Text className="absolute left-12 top-40 text-3xl font-semibold text-[#365486]/70">ATLANTIC</Text>
       <Text className="absolute bottom-16 right-10 text-2xl font-semibold text-[#365486]/70">MED SEA</Text>
 
-      {display.map((point, index) => {
+      {points.map((point, index) => {
         const x = pointToX(point.lng, index);
         const y = pointToY(point.lat, index);
         const selected = selectedId === point.id || (!selectedId && index === 0);
@@ -182,11 +235,53 @@ function FallbackVoyageMap({ points, selectedId, onSelect, height, audience }: V
 
       <View className="absolute left-5 top-5 rounded-full bg-white/90 px-4 py-2 shadow">
         <Text className="text-sm font-semibold text-[#162B3A]">
-          {GOOGLE_MAPS_API_KEY ? 'Chart fallback' : 'Set Google Maps key for live map'}
+          {unavailable ? t('map.unavailable') : t('map.chartView')}
         </Text>
+      </View>
+      {!points.length ? <EmptyNotice audience={audience} /> : null}
+    </View>
+  );
+}
+
+function EmptyNotice({ audience }: { audience: 'crew' | 'owner' }) {
+  const { t } = useTranslation();
+  return (
+    <View className="absolute inset-0 items-center justify-center" pointerEvents="none">
+      <View className="rounded-full bg-white/90 px-4 py-2 shadow-sm">
+        <Text className="text-sm text-[#5C6E7A]">{t(audience === 'owner' ? 'map.emptyOwner' : 'map.emptyCrew')}</Text>
       </View>
     </View>
   );
+}
+
+function markGoogleFailed(reason: string) {
+  if (googleMapsFailed) return;
+  googleMapsFailed = true;
+  console.warn(
+    `Google Maps is unavailable (${reason}). Showing the chart view instead. ` +
+      'Check the key restrictions, that Maps JavaScript API is enabled and that billing is on: see docs/GOOGLE_SETUP.md.',
+  );
+  failureListeners.forEach((notify) => notify());
+}
+
+// Google reports key problems two ways: window.gm_authFailure (invalid key,
+// referrer not allowed) and, for everything else (billing off, API not
+// enabled), only a console error "Google Maps JavaScript API error: <Code>".
+// In both cases it then draws its own "can't load Google Maps correctly" box,
+// so catch both and switch to the chart view. The console wrapper only
+// inspects messages; it always forwards them unchanged.
+let watchingGoogleErrors = false;
+function watchGoogleMapsErrors() {
+  if (watchingGoogleErrors) return;
+  watchingGoogleErrors = true;
+  window.gm_authFailure = () => markGoogleFailed('key rejected');
+  const original = console.error;
+  console.error = (...args: unknown[]) => {
+    const first = typeof args[0] === 'string' ? args[0] : '';
+    const match = /Google Maps JavaScript API error: (\w+)/.exec(first);
+    if (match) markGoogleFailed(match[1]);
+    original.apply(console, args as []);
+  };
 }
 
 function loadGoogleMaps() {
@@ -194,8 +289,16 @@ function loadGoogleMaps() {
   if (window.google?.maps) return Promise.resolve();
   if (window.__yachtlyGoogleMapsLoading) return window.__yachtlyGoogleMapsLoading;
 
+  watchGoogleMapsErrors();
+
   window.__yachtlyGoogleMapsLoading = new Promise((resolve, reject) => {
     const script = document.createElement('script');
+    const fail = (message: string) => {
+      // Let a later mount try again (e.g. after a network blip).
+      window.__yachtlyGoogleMapsLoading = undefined;
+      script.remove();
+      reject(new Error(message));
+    };
     // NOTE: do NOT add &loading=async here without migrating to the
     // google.maps.importLibrary() bootstrap. With this onload-based readiness,
     // loading=async destabilises the map mount and blanks the crew board.
@@ -203,8 +306,8 @@ function loadGoogleMaps() {
     script.src = `https://maps.googleapis.com/maps/api/js?key=${encodeURIComponent(GOOGLE_MAPS_API_KEY)}`;
     script.async = true;
     script.defer = true;
-    script.onload = () => resolve();
-    script.onerror = () => reject(new Error('Google Maps failed to load'));
+    script.onload = () => (window.google?.maps ? resolve() : fail('Google Maps loaded without google.maps'));
+    script.onerror = () => fail('Google Maps failed to load');
     document.head.appendChild(script);
   });
 
@@ -240,16 +343,4 @@ function pointToX(lng: number, index: number) {
 function pointToY(lat: number, index: number) {
   if (!Number.isFinite(lat)) return 80 + index * 42;
   return Math.max(70, Math.min(330, ((90 - lat) / 180) * 350));
-}
-
-function demoPoints(audience?: 'crew' | 'owner'): MapPoint[] {
-  return audience === 'owner'
-    ? [
-        { id: 'crew-1', kind: 'crew', title: 'Available Deckhand', subtitle: 'Palma', lat: 39.57, lng: 2.65 },
-        { id: 'crew-2', kind: 'crew', title: 'Engineer', subtitle: 'Athens', lat: 37.98, lng: 23.72 },
-      ]
-    : [
-        { id: 'job-1', kind: 'job', title: 'Deckhand needed', subtitle: 'Marseille', lat: 43.29, lng: 5.36 },
-        { id: 'vessel-1', kind: 'vessel', title: 'M/Y Aurora', subtitle: 'At sea', lat: 39.4, lng: 12.1 },
-      ];
 }

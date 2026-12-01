@@ -11,6 +11,14 @@
     "language": "Lingua",
     "approxLocation": "Le posizioni mostrano un'area approssimativa per la privacy."
   },
+  "map": {
+    "loading": "Caricamento mappa…",
+    "chartView": "Vista carta nautica",
+    "unavailable": "Mappa non disponibile — vista carta nautica",
+    "emptyCrew": "Nessuna posizione di offerte da mostrare.",
+    "emptyOwner": "Nessuna posizione di equipaggio da mostrare.",
+    "tapMarker": "Tocca un segnaposto per i dettagli"
+  },
   "nav": {
     "harbor": "Offerte",
     "voyages": "Candidature",
@@ -54,9 +62,9 @@
     "filter": "Filtra",
     "voyageBoard": "Mappa delle offerte",
     "availableRoles": "Ruoli disponibili",
-    "boardSub": "Le posizioni delle offerte si aggiornano in tempo reale da Supabase.",
+    "boardSub": "Le posizioni delle offerte si aggiornano quando gli armatori pubblicano o modificano un ruolo.",
     "openVoyages": "Posizioni aperte",
-    "openVoyagesSub": "Le stesse posizioni attive, in formato elenco.",
+    "openVoyagesSub": "Le stesse posizioni delle offerte, in formato elenco.",
     "noTrips": "Ancora nessuna posizione aperta",
     "noTripsSub": "Completa il profilo per essere pronto quando verranno pubblicate nuove posizioni.",
     "apply": "Candidati",
@@ -103,8 +111,8 @@
     "firstOffer": "Pubblica la tua prima posizione",
     "benefitBroadcast": "Diffusione",
     "benefitBroadcastText": "Pubblica un porto reale così l'equipaggio può scoprire la tua rotta sulla mappa.",
-    "benefitRealtime": "Tempo reale",
-    "benefitRealtimeText": "I segnaposto di barche e offerte si aggiornano al cambiare delle posizioni salvate.",
+    "benefitRealtime": "Sempre aggiornato",
+    "benefitRealtimeText": "I segnaposto si aggiornano quando viene salvata la posizione di una barca o di un’offerta. Non è il tracciamento delle barche in tempo reale.",
     "benefitPrivacy": "Privacy",
     "benefitPrivacyText": "Le posizioni dell'equipaggio restano nascoste finché ciascuno non le condivide.",
     "postJob": "Pubblica offerta",

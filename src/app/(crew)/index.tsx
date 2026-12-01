@@ -186,6 +186,7 @@ function MapButton({ title, icon, onPress }: { title: string; icon: string; onPr
 }
 
 function TripPreview({ point, job }: { point?: MapPoint; job?: RankedJob }) {
+  const { t } = useTranslation();
   return (
     <View className="-mt-28 mx-4 rounded-[28px] border border-white/70 bg-white p-5 shadow-lg">
       <View className="mb-4 flex-row items-center">
@@ -207,7 +208,7 @@ function TripPreview({ point, job }: { point?: MapPoint; job?: RankedJob }) {
           {point?.kind === 'vessel' ? 'Vessel' : 'Offer'}
         </Text>
       </View>
-      <Text className="text-center text-base text-slate-400">Tap markers to inspect live positions</Text>
+      <Text className="text-center text-base text-slate-400">{t('map.tapMarker')}</Text>
     </View>
   );
 }

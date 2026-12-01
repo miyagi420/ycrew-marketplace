@@ -11,6 +11,14 @@
     "language": "Idioma",
     "approxLocation": "Las ubicaciones muestran un área aproximada por privacidad."
   },
+  "map": {
+    "loading": "Cargando mapa…",
+    "chartView": "Vista de carta",
+    "unavailable": "Mapa no disponible — mostrando vista de carta",
+    "emptyCrew": "Aún no hay ubicaciones de empleos.",
+    "emptyOwner": "Aún no hay ubicaciones de tripulantes.",
+    "tapMarker": "Toca un marcador para ver detalles"
+  },
   "nav": {
     "harbor": "Empleos",
     "voyages": "Candidaturas",
@@ -54,9 +62,9 @@
     "filter": "Filtrar",
     "voyageBoard": "Mapa de empleos",
     "availableRoles": "Puestos disponibles",
-    "boardSub": "Las ubicaciones de las ofertas se actualizan en tiempo real desde Supabase.",
+    "boardSub": "Las ubicaciones de los empleos se actualizan cuando los empleadores publican o editan puestos.",
     "openVoyages": "Puestos abiertos",
-    "openVoyagesSub": "Los mismos puestos activos, en formato de lista.",
+    "openVoyagesSub": "Las mismas ubicaciones de empleos, en formato de lista.",
     "noTrips": "Todavía no hay puestos abiertos",
     "noTripsSub": "Completa tu perfil para estar listo cuando se publiquen nuevos puestos.",
     "apply": "Postularme",
@@ -103,8 +111,8 @@
     "firstOffer": "Publica tu primer puesto",
     "benefitBroadcast": "Difusión",
     "benefitBroadcastText": "Publica una ubicación real del puerto para que la tripulación descubra tu ruta en el mapa.",
-    "benefitRealtime": "Tiempo real",
-    "benefitRealtimeText": "Los marcadores de barcos y ofertas se actualizan cuando cambian las posiciones guardadas.",
+    "benefitRealtime": "Siempre al día",
+    "benefitRealtimeText": "Los marcadores se actualizan cuando se guarda la ubicación de un barco o empleo. No es seguimiento de barcos en directo.",
     "benefitPrivacy": "Privacidad",
     "benefitPrivacyText": "Las ubicaciones de la tripulación permanecen ocultas hasta que cada persona las comparte.",
     "postJob": "Publicar oferta",
