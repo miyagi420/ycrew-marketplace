@@ -1,7 +1,7 @@
 {
   "expo": {
     "name": "Yachtly",
-    "slug": "yachtly-app",
+    "slug": "yachtly",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
@@ -50,9 +50,9 @@
     "extra": {
       "router": {},
       "eas": {
-        "projectId": "a856cc79-d750-406e-a3a6-e3c542075577"
+        "projectId": "ad14fb99-bdf9-416d-9d82-6c651b12dba0"
       }
     },
-    "owner": "miyagi420"
+    "owner": "yachtly-team"
   }
 }

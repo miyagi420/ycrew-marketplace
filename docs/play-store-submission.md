@@ -11,7 +11,7 @@ ever require committing a secret.
 
 | Item | State |
 |---|---|
-| `app.json` | name **Yachtly**, package **`com.yachtly.app`**, version **1.0.0**, EAS project `a856cc79-…` owned by Expo account **`miyagi420`** |
+| `app.json` | name **Yachtly**, package **`com.yachtly.app`**, version **1.0.0**, EAS project `ad14fb99-…` (slug `yachtly`) owned by Expo account **`yachtly-team`** (relinked 2026-12-02 from the old `miyagi420` project) |
 | `eas.json` build `production` | Android App Bundle (AAB), points at the **current** Supabase project `davabttyicjapeclbixu`, version code auto-incremented by EAS (`appVersionSource: remote`) |
 | `eas.json` submit `production` | Play **closed testing** track (`alpha`), uploaded as a **draft** release |
 | `eas.json` submit `internal` | Play **internal testing** track, uploaded as a **draft** release |
@@ -34,9 +34,12 @@ In Play Console, open the Yachtly app and note three things:
 2. **Upload key** — *Test and release → App integrity → App signing* → "Upload
    key certificate" **SHA-1**. Compare with EAS:
    ```bash
-   npx eas-cli login                       # Expo account miyagi420
+   npx eas-cli login                       # Expo user yachtly.app (owner of yachtly-team)
    npx eas-cli credentials -p android      # production → shows keystore SHA-1
    ```
+   - **No build in Play yet:** the first upload sets the upload key (Play App
+     Signing), so there is nothing to compare. EAS creates the keystore on the
+     first `eas build` (answer **yes** when it offers to generate one).
    - Same SHA-1: nothing to do.
    - Different (the earlier upload was signed with another key): either use
      that original keystore in EAS (`credentials` → upload keystore), or in Play
