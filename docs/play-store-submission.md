@@ -1,152 +1,193 @@
-# Google Play Store — Submission Runbook (Yachtly)
+# Google Play — closed testing and release runbook (Yachtly)
 
-Status: web is live (Vercel) and fully QA'd. This doc covers everything still
-needed to get the Android app into the Play Store. Items marked **[needs you]**
-require your Google/Expo accounts or a human decision; the rest I can run.
-
----
-
-## 0. Pre-flight (current state)
-
-- `app.json`: name **Yachtly**, package **com.yachtly.app**, version **1.0.0** ✅
-- `eas.json`: production profile builds an **AAB** (no `buildType`, defaults to
-  app-bundle) and points at cloud Supabase ✅
-- Maps key in `eas.json` is a placeholder — **fine**: the map is web-only
-  (`VoyageMap` renders Google Maps JS on web; the native Android build does not
-  use it), so no Android Maps SDK key is required.
-- EAS is **not initialised** yet (no `projectId` in `app.json`).
+The Android app is built with **EAS** (Expo's cloud build service) from this
+repo and published to the Play Console app with package **`com.yachtly.app`**.
+Items marked **[you]** need your Google / Expo accounts; nothing here should
+ever require committing a secret.
 
 ---
 
-## 1. Build the signed Android App Bundle (free)
+## 0. Current state
+
+| Item | State |
+|---|---|
+| `app.json` | name **Yachtly**, package **`com.yachtly.app`**, version **1.0.0**, EAS project `a856cc79-…` owned by Expo account **`miyagi420`** |
+| `eas.json` build `production` | Android App Bundle (AAB), points at the **current** Supabase project `davabttyicjapeclbixu`, version code auto-incremented by EAS (`appVersionSource: remote`) |
+| `eas.json` submit `production` | Play **closed testing** track (`alpha`), uploaded as a **draft** release |
+| `eas.json` submit `internal` | Play **internal testing** track, uploaded as a **draft** release |
+| Maps | Not used on Android (chart view); no Android Maps key needed |
+
+> ⚠️ **Any Android build made before 30 Nov 2026 points at the old, deleted
+> Supabase project** (`evkkaxqshyrfguhjqfpc`). It cannot sign anyone in. If such a
+> build is on a Play testing track, replace it with a new build (steps 2–4)
+> before inviting testers.
+
+---
+
+## 1. Check the Play Console app matches this repo [you]
+
+In Play Console, open the Yachtly app and note three things:
+
+1. **Package name** (under the app name). Must be `com.yachtly.app`. If it is
+   different, change `android.package` in `app.json` to match. A package name
+   can never be changed in Play.
+2. **Upload key** — *Test and release → App integrity → App signing* → "Upload
+   key certificate" **SHA-1**. Compare with EAS:
+   ```bash
+   npx eas-cli login                       # Expo account miyagi420
+   npx eas-cli credentials -p android      # production → shows keystore SHA-1
+   ```
+   - Same SHA-1: nothing to do.
+   - Different (the earlier upload was signed with another key): either use
+     that original keystore in EAS (`credentials` → upload keystore), or in Play
+     Console *App integrity → Request upload key reset* and give Google the EAS
+     key's certificate. Without this, Play rejects every new upload.
+3. **Highest version code** — *App bundle explorer*. The new build needs a
+   higher number. If EAS's counter is behind:
+   ```bash
+   npx eas-cli build:version:set -p android   # enter a number above Play's
+   ```
+
+---
+
+## 2. Build the release AAB
 
 ```bash
-npm i -g eas-cli
-eas login                              # [needs you] free Expo account
-eas init                               # writes projectId into app.json
-eas build -p android --profile production
+npm run build:android:release     # = eas build -p android --profile production
 ```
 
-EAS builds in the cloud (~15–30 min in the free queue) and returns a signed
-`.aab`. **First native build risk:** the app runs RN 0.85 + Reanimated 4 +
-React Compiler — none of it has been compiled natively yet, so expect to fix one
-or two build errors on the first run.
-
-> Keystore: let EAS generate and manage it (default). Save the credentials it
-> shows — losing the upload key means you can't update the app later.
+EAS builds in the cloud (roughly 15–30 min on the free queue) and signs the AAB
+with the keystore it manages. Keep that keystore safe: losing the upload key
+means you need Google's help to update the app.
 
 ---
 
-## 2. Create the app in Play Console **[needs you — $25 account]**
+## 3. Upload it to a testing track
 
-1. Pay the one-time **$25** Google Play Developer fee and complete **identity
-   verification** (can take a day or two).
-2. **Create app**: name **Yachtly**, type **App**, **Free**, default language
-   **English (US)**.
+**Option A — manual (simplest, no extra setup):** download the `.aab` from the
+EAS build page, then in Play Console *Test and release → Testing → Closed
+testing → (your track) → Create new release* → upload → add release notes →
+*Review release* → *Start rollout*.
+
+**Option B — `eas submit` (repeatable):**
+
+1. **[you]** Create a Google service account for uploads, following
+   <https://docs.expo.dev/submit/android/> ("Google Service Account"): create it
+   in Google Cloud, download its **JSON key**, and invite it in Play Console
+   *Users and permissions* with release permissions for Yachtly.
+2. **[you]** Give the key to EAS, not to git:
+   `npx eas-cli credentials -p android` → *Google Service Account* → upload the
+   JSON. Then delete the local copy (the repo's `.gitignore` also blocks
+   `*service-account*.json` and `google-play*.json`).
+3. Upload the latest build:
+   ```bash
+   npm run submit:android:closed      # closed testing (track "alpha"), as a draft
+   npm run submit:android:internal    # or: internal testing, as a draft
+   ```
+4. **[you]** In Play Console open the draft release and *Start rollout*. Drafts
+   are deliberate: nothing reaches testers until you press the button.
+
+Play's first upload for a brand-new app must be manual; after that, `eas submit`
+works.
+
+---
+
+## 4. Invite the testers [you]
+
+- *Closed testing → (track) → Testers*: add the testers' **Google account
+  emails** (or a Google Group), save, then copy the **opt-in link** and send it.
+  Each tester opens the link on their Android phone, accepts, then installs
+  Yachtly from the Play Store.
+- Internal testing (up to 100 people, no Google review, available in minutes) is
+  the fastest way to check a build yourself before the closed track.
+- iPhone users can't use Play testing; send them the web app:
+  <https://yachtly-woad.vercel.app>.
 
 ### ⚠️ The 12-tester / 14-day rule
-New **personal** developer accounts must run a **closed test with ≥12 testers
-for 14 continuous days** before Google unlocks production. Plan for this: upload
-the AAB to a **Closed testing** track first, invite 12+ testers (emails), keep
-them opted-in for 14 days, *then* promote to production. (Organisation accounts
-with D-U-N-S are exempt but harder to register.)
+
+New **personal** developer accounts need a closed test with **at least 12
+testers opted in for 14 days in a row** before Google allows production. With 15
+testers you have a small buffer; ask them to stay opted in and actually open the
+app during those 14 days. Google also asks questions about the test when you
+apply for production access.
 
 ---
 
-## 3. Store listing content (ready to paste)
+## 5. Before testers sign up [you]
 
-**App name (30 chars max):**
-```
-Yachtly
-```
+Testers create real accounts, so the backend must be ready:
 
-**Short description (80 chars max):**
-```
-Verified yacht crew meet vetted roles. Find work or hire crew — the handshake, handled.
-```
-*(86 chars — trim to:)*
-```
-Verified yacht crew, vetted roles. Find work or hire crew, handled end to end.
-```
-
-**Full description (4000 chars max):**
-```
-Yachtly is the two-sided marketplace where yacht owners and captains meet vetted,
-verified crew — and where crew find their next voyage.
-
-FOR CREW
-• Build a verified profile: roles, experience, certifications (STCW and more),
-  languages, day rate, and availability.
-• Browse open voyages on a live map or list, filtered to roles that fit you.
-• Apply with one tap and track every application from "Applied" to "Offer".
-• Message owners directly once you've applied.
-
-FOR OWNERS & CAPTAINS
-• Post a role in minutes: title, position, start date, experience, day rate,
-  and required certifications.
-• See ranked candidates with a transparent match score and the reasons behind it.
-• Move applicants through a clear pipeline: shortlist, interview, offer, accept.
-• Share your port on the map so the right crew can find your voyage.
-
-WHY YACHTLY
-• Verified profiles and an identity-verification step build trust on both sides.
-• A transparent matching score — never a black box.
-• Real-time messaging so the conversation starts the moment there's a fit.
-• Available in English, Spanish, French, and Italian.
-
-PRIVACY & CONTROL
-• You choose when to share your location.
-• Export your data or delete your account at any time, in-app.
-
-Find your crew. Find your voyage. The handshake, handled.
-```
-
-**App category:** Business (or Lifestyle)
-**Tags:** jobs, marketplace, sailing, yachting, crew
-**Contact email:** **[needs you]** a support email you monitor
-**Privacy Policy URL:** `https://<your-vercel-domain>/legal/privacy` ✅ (page exists)
-**Account deletion URL:** `https://<your-vercel-domain>/delete-account` ✅ (page exists)
-
-### Graphic assets **[needs you / I can generate]**
-- **App icon** 512×512 PNG — already have `assets/images/icon.png` (export at 512).
-- **Feature graphic** 1024×500 PNG — required. (I can mock one with `/design-html`.)
-- **Phone screenshots** — min 2, 1080×1920 or similar. Capture from the web build
-  or an Android emulator: landing, owner dashboard, crew map, candidates,
-  account/language. (I already captured most of these during QA in
-  `.gstack/qa-reports/screenshots/`.)
+- **Sign-up emails.** Email confirmation is **on** in Supabase. Supabase's
+  built-in mailer only sends a few emails per hour, so either set up SMTP
+  (*Authentication → Emails → SMTP settings*, e.g. Resend) or, for the test
+  period only, turn *Confirm email* off.
+- **Site URL / redirect URLs** (*Authentication → URL Configuration*): set Site
+  URL to `https://yachtly-woad.vercel.app` so confirmation and password-reset
+  links don't point at `localhost`.
+- **App access for Google's reviewers** (*App content → App access*): give a demo
+  employer and a demo crew login that work on the production backend.
 
 ---
 
-## 4. Required Play Console questionnaires **[needs you to confirm answers]**
+## 6. Store listing (closed testing shows it to testers)
 
-- **Data safety** — collects: email, name, profile info, approximate location
-  (only when the user opts in), messages. Encrypted in transit. Users can request
-  deletion (in-app + URL). (You started this form already.)
-- **Content rating** (IARC questionnaire) — social/marketplace app, no mature
-  content → expect **Everyone / PEGI 3**.
-- **Target audience & content** — 18+. The app's age-gate already enforces "18 or
-  older" at signup.
-- **App access** — provide the reviewer demo logins (owner + crew) and a note;
-  reviewers can't sign up without a real email. (Already prepared.)
-- **Ads** — declare **No ads** (none in the app).
-- **Government/financial/health** — No to all.
+Keep claims accurate: Yachtly is self-service hiring software, not an agency
+(see `docs/adr/0002-employer-paid-self-service.md`). Don't claim crew are
+"vetted" or "verified" by Yachtly (no one reviews ID documents yet), and don't
+describe the map as live vessel tracking.
 
----
+**App name (30 max):** `Yachtly`
 
-## 5. Submit
-
-```bash
-eas submit -p android            # uploads the AAB to Play (after `eas init`)
+**Short description (80 max):**
 ```
-Or upload the `.aab` manually in Play Console → Release → Closed testing.
+Find yacht crew jobs or run your own crew hiring, free for crew.
+```
 
-Order: **Internal testing** (smoke it on real devices) → **Closed testing**
-(the 12-tester / 14-day gate) → **Production**.
+**Full description:**
+```
+Yachtly helps yacht employers and crew find each other, without a recruitment agency in the middle.
+
+FOR CREW (always free)
+• Build a structured profile: roles, sea time, certificates (STCW and more), languages and availability.
+• Browse open jobs on a map or as a list and filter to roles that fit you.
+• Apply in one tap and follow each application from Applied to Offer.
+• Message employers about jobs you've applied to.
+
+FOR CAPTAINS, OWNERS AND MANAGEMENT COMPANIES
+• Post a job in minutes: position, start date, experience, rate and required certificates.
+• Review applicants with a transparent match score and the reasons behind it.
+• Move applicants through a clear pipeline: shortlist, interview, offer.
+
+PRIVACY
+• Locations are shown only as an approximate area, and sharing yours is optional.
+• Export your data or delete your account at any time.
+
+Available in English, Spanish, French and Italian.
+```
+
+**Category:** Business · **Contact email:** **[you]** a monitored support address
+**Privacy policy URL:** `https://yachtly-woad.vercel.app/legal/privacy`
+**Account deletion URL:** `https://yachtly-woad.vercel.app/delete-account`
+
+**Graphics:** icon 512×512 (from `assets/images/icon.png`), feature graphic
+1024×500 (required), at least 2 phone screenshots (see `docs/store-assets/`).
 
 ---
 
-## 6. After approval
-- Wire payments (RevenueCat + Play Billing products) — currently stubbed.
-- Turn **email confirmation ON** in cloud Supabase before real users sign up
-  (it's off for testing).
-- Restrict the production Google Maps key to your Vercel domain (HTTP referrer).
+## 7. Play Console questionnaires [you]
+
+- **Data safety:** collects email, name, profile and certificate info, optional
+  approximate location, messages, optional ID documents. Encrypted in transit.
+  Users can delete their account in-app and via the deletion URL.
+- **Content rating:** no mature content; expect Everyone / PEGI 3.
+- **Target audience:** 18+ (sign-up requires confirming 18 or older).
+- **Ads:** none. **Government / financial / health apps:** no.
+
+---
+
+## 8. Production (after the 14-day closed test)
+
+Apply for production access in Play Console, then promote the tested release or
+build a new one and submit with track `production` (add a submit profile when
+you get there). Employer billing isn't built yet; if it is ever sold inside the
+Android app, Google Play Billing rules apply.

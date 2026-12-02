@@ -64,6 +64,9 @@
     "functions:deploy": "supabase functions deploy match-crew-to-job account",
     "deploy:supabase": "supabase db push && supabase functions deploy match-crew-to-job account",
     "build:android": "eas build -p android --profile preview",
+    "build:android:release": "eas build -p android --profile production",
+    "submit:android:closed": "eas submit -p android --profile production --latest",
+    "submit:android:internal": "eas submit -p android --profile internal --latest",
     "build:ios": "eas build -p ios --profile preview"
   },
   "private": true

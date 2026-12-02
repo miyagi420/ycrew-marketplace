@@ -91,6 +91,10 @@ and reload.
 
 ## Part 2 — Publish to Google Play
 
+> The up-to-date, step-by-step runbook (closed testing, signing key checks,
+> `eas submit`, testers) is [docs/play-store-submission.md](play-store-submission.md).
+> This section is the short overview.
+
 ### A. One-time account + tooling
 1. **Google Play Developer account** — <https://play.google.com/console/signup>,
    **$25 one-time**. Provide identity details (can take a day or two to verify).
