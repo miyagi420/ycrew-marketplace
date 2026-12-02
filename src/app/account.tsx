@@ -1,12 +1,19 @@
 import { useRouter } from 'expo-router';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Modal, Platform, Pressable, ScrollView, Text, View } from 'react-native';
+import { Modal, Platform, Pressable, ScrollView, Share, Text, View } from 'react-native';
 
 import { FriendlyPage, InfoRow, PageHeader } from '@/components/friendly';
+import { ToggleRow } from '@/components/inputs';
 import { ErrorText } from '@/components/ui';
 import { LANGUAGES, setLanguage } from '@/i18n';
 import { useAuth } from '@/lib/auth';
+import {
+  loadNotificationSettings,
+  type NotificationSettings,
+  saveNotificationSettings,
+  useUnreadNotifications,
+} from '@/lib/notifications';
 import { supabase } from '@/lib/supabase';
 import { useRoleTheme } from '@/lib/theme';
 
@@ -27,6 +34,25 @@ export default function Account() {
   const [busy, setBusy] = useState(false);
   const [showDelete, setShowDelete] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [exported, setExported] = useState(false);
+  const [prefs, setPrefs] = useState<NotificationSettings | null>(null);
+  const unreadNotifications = useUnreadNotifications();
+  const uid = session?.user?.id ?? '';
+
+  useEffect(() => {
+    if (uid) loadNotificationSettings(uid).then(setPrefs);
+  }, [uid]);
+
+  const setPref = async (patch: Partial<NotificationSettings>) => {
+    if (!prefs || !uid) return;
+    const next = { ...prefs, ...patch };
+    setPrefs(next);
+    const { error: err } = await saveNotificationSettings(uid, { ...patch, locale: i18n.language });
+    if (err) {
+      setPrefs(prefs);
+      setError(t('common.saveFailed'));
+    }
+  };
 
   const exportData = async () => {
     setError(null);
@@ -36,20 +62,26 @@ export default function Account() {
     });
     setBusy(false);
     if (err) {
-      setError(err.message);
+      console.warn('export failed', err.message);
+      setError(t('account.exportFailed'));
       return;
     }
-    if (Platform.OS === 'web') {
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      const g = globalThis as any;
-      const blob = new g.Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
-      const href = g.URL.createObjectURL(blob);
-      const a = g.document.createElement('a');
-      a.href = href;
-      a.download = 'my-yachtly-data.json';
-      a.click();
-      g.URL.revokeObjectURL(href);
+    const text = JSON.stringify(data, null, 2);
+    if (Platform.OS !== 'web') {
+      // Native: hand the JSON to the system share sheet (save to Files, email, …).
+      await Share.share({ title: 'my-yachtly-data.json', message: text });
+      return;
     }
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const g = globalThis as any;
+    const blob = new g.Blob([text], { type: 'application/json' });
+    const href = g.URL.createObjectURL(blob);
+    const a = g.document.createElement('a');
+    a.href = href;
+    a.download = 'my-yachtly-data.json';
+    a.click();
+    g.URL.revokeObjectURL(href);
+    setExported(true);
   };
 
   const logout = async () => {
@@ -64,7 +96,8 @@ export default function Account() {
     if (err) {
       setBusy(false);
       setShowDelete(false);
-      setError(err.message);
+      console.warn('delete failed', err.message);
+      setError(t('account.deleteFailed'));
       return;
     }
     await signOut();
@@ -103,7 +136,14 @@ export default function Account() {
           icon="♙"
           title={t('account.myProfile')}
           subtitle={t('account.myProfileSub')}
-          onPress={() => router.push(isOwner ? '/(owner)' : '/(crew)/profile')}
+          onPress={() => router.push(isOwner ? '/company' : '/(crew)/profile')}
+        />
+        <InfoRow
+          icon="🔔"
+          title={t('notifications.title')}
+          subtitle={unreadNotifications ? t('notifications.unread', { count: unreadNotifications }) : t('notifications.allCaughtUp')}
+          badge={unreadNotifications > 0}
+          onPress={() => router.push('/notifications')}
         />
         <InfoRow
           icon="♙"
@@ -125,6 +165,11 @@ export default function Account() {
           subtitle={t('account.contactSub')}
           onPress={() => router.push('/contact')}
         />
+        <InfoRow
+          icon="🔑"
+          title={t('account.changePassword')}
+          onPress={() => router.push('/reset-password')}
+        />
         <InfoRow icon="i" title={t('account.terms')} onPress={() => router.push('/legal/terms')} />
         <InfoRow icon="i" title={t('account.privacy')} onPress={() => router.push('/legal/privacy')} />
         <InfoRow
@@ -133,6 +178,28 @@ export default function Account() {
           subtitle={t('account.dataExportSub')}
           onPress={exportData}
         />
+
+        {exported ? <Text className="px-6 text-sm text-emerald-700">{t('account.exported')}</Text> : null}
+
+        {prefs ? (
+          <View className="px-6 pt-5">
+            <Text className="pb-3 text-sm uppercase text-slate-400">{t('notifications.settings')}</Text>
+            <ToggleRow
+              testID="pref-push"
+              label={t('notifications.push')}
+              hint={t('notifications.pushHint')}
+              value={prefs.push_enabled}
+              onChange={(push_enabled) => setPref({ push_enabled })}
+            />
+            <ToggleRow
+              testID="pref-email"
+              label={t('notifications.email')}
+              hint={t('notifications.emailHint')}
+              value={prefs.email_enabled}
+              onChange={(email_enabled) => setPref({ email_enabled })}
+            />
+          </View>
+        ) : null}
 
         <Text className="px-6 pb-2 pt-5 text-sm uppercase text-slate-400">
           {t('common.language')}

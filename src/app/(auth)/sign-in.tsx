@@ -52,6 +52,10 @@ export default function SignIn() {
           onSubmitEditing={onSubmit}
         />
 
+        <Link href="/(auth)/forgot-password" testID="forgot-link" className="-mt-1 mb-4 self-end text-sm text-blue-800">
+          {t('auth.forgotLink')}
+        </Link>
+
         <ErrorText>{error}</ErrorText>
         <Button testID="signin-submit" title={t('auth.doSignIn')} onPress={onSubmit} loading={busy} />
 

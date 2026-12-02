@@ -59,7 +59,10 @@ async function main() {
   const crewId = await ensureUser('crew@demo.test', PW, { role: 'CREW', name: 'Alex Rivera' });
   const crew2Id = await ensureUser('crew2@demo.test', PW, { role: 'CREW', name: 'Sam Okafor' });
   const ownerId = await ensureUser('owner@demo.test', PW, { role: 'OWNER', name: 'Marina Hart' });
-  console.log('users:', { crewId, crew2Id, ownerId });
+  // Platform admin for the ID-review screen. ADMIN can only be set with the service role.
+  const adminId = await ensureUser('admin@demo.test', PW, { name: 'Yachtly Admin' });
+  await admin.from('users').update({ role: 'ADMIN' }).eq('id', adminId);
+  console.log('users:', { crewId, crew2Id, ownerId, adminId });
 
   // Trigger runs async-ish; give it a beat, then confirm rows exist.
   await new Promise((r) => setTimeout(r, 400));
@@ -191,6 +194,7 @@ async function main() {
   console.log('\nDemo logins (password for all: Passw0rd!):');
   console.log('  crew@demo.test   (CREW)');
   console.log('  owner@demo.test  (OWNER)');
+  console.log('  admin@demo.test  (ADMIN — reviews ID documents)');
 }
 
 main().catch((e) => {

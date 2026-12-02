@@ -22,6 +22,12 @@ interface AuthContextValue {
 
 const AuthContext = createContext<AuthContextValue | undefined>(undefined);
 
+/** Work to do while the session is still valid, e.g. forgetting this device's push token. */
+const signOutHooks = new Set<() => Promise<void>>();
+export function addSignOutHook(fn: () => Promise<void>) {
+  signOutHooks.add(fn);
+}
+
 /** Employer-side roles (hiring area). */
 export const isEmployerRole = (r: AppRole | null | undefined) => r === 'OWNER' || r === 'AGENCY';
 
@@ -87,6 +93,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   };
 
   const signOut = async () => {
+    for (const hook of signOutHooks) await hook().catch(() => {});
     await supabase.auth.signOut();
   };
 

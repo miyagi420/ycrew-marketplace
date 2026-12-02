@@ -19,6 +19,7 @@ export function RoleGate({ area }: { area: 'crew' | 'owner' }) {
     );
   }
   if (!session) return <Redirect href="/(auth)/sign-in" />;
+  if (role === 'ADMIN') return <Redirect href="/admin" />;
   const employer = isEmployerRole(role);
   if (area === 'owner' && !employer) return <Redirect href="/(crew)" />;
   if (area === 'crew' && employer) return <Redirect href="/(owner)" />;

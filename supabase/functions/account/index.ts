@@ -68,6 +68,9 @@ Deno.serve(async (req) => {
       availability,
       support,
       paymentPrefs,
+      notifications,
+      notificationSettings,
+      pushTokens,
     ] = await Promise.all([
       admin.from('users').select('*').eq('id', uid).maybeSingle(),
       admin.from('crew_profiles').select('*').eq('user_id', uid).maybeSingle(),
@@ -81,6 +84,9 @@ Deno.serve(async (req) => {
       admin.from('availability').select('*').eq('crew_user_id', uid),
       admin.from('support_messages').select('*').eq('user_id', uid),
       admin.from('payment_preferences').select('*').eq('user_id', uid).maybeSingle(),
+      admin.from('notifications').select('*').eq('user_id', uid),
+      admin.from('notification_settings').select('*').eq('user_id', uid).maybeSingle(),
+      admin.from('push_tokens').select('platform, updated_at').eq('user_id', uid),
     ]);
     const storedDocuments: Record<string, string[]> = {};
     for (const bucket of PRIVATE_BUCKETS) storedDocuments[bucket] = await listOwnFiles(bucket);
@@ -114,6 +120,9 @@ Deno.serve(async (req) => {
       availability: availability.data ?? [],
       support_messages: support.data ?? [],
       payment_preferences: paymentPrefs.data,
+      notifications: notifications.data ?? [],
+      notification_settings: notificationSettings.data,
+      push_devices: pushTokens.data ?? [],
       stored_documents: storedDocuments,
     });
   } catch (e) {

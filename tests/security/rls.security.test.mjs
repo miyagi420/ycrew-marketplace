@@ -333,3 +333,201 @@ describe('GDPR — account export and erasure', () => {
     assert.equal(left.length, 0);
   });
 });
+
+// ---------------------------------------------------------------------------
+// Feature gaps (2026-12): job details, employer names, ID review, notifications
+// ---------------------------------------------------------------------------
+
+/** A crew member who applied to `owner`'s open job. */
+async function applicantOf(owner, tag) {
+  const crew = await signUp(tag, { role: 'CREW', name: `Crew ${tag}` });
+  const { data, error } = await crew.client
+    .from('applications')
+    .insert({ job_id: owner.jobId, crew_user_id: crew.id })
+    .select('id')
+    .single();
+  if (error) throw error;
+  return { ...crew, appId: data.id };
+}
+
+/** A platform admin. ADMIN can only be granted with the service role. */
+async function makeAdmin(tag) {
+  const user = await signUp(tag, { role: 'CREW', name: 'Admin' });
+  const { error } = await admin.from('users').update({ role: 'ADMIN' }).eq('id', user.id);
+  if (error) throw error;
+  return user;
+}
+
+/** A user who has uploaded an ID document (pending review). */
+async function withIdUpload(tag, role = 'CREW') {
+  const user = await signUp(tag, { role, name: 'Uploader' });
+  const path = `${user.id}/id-document`;
+  const up = await user.client.storage.from('id-docs').upload(path, new Blob(['x']), { contentType: 'image/jpeg' });
+  if (up.error) throw up.error;
+  const v = await user.client.from('verifications').upsert({ user_id: user.id, doc_path: path }, { onConflict: 'user_id' });
+  if (v.error) throw v.error;
+  return { ...user, path };
+}
+
+const notificationsFor = async (userId) =>
+  (await admin.from('notifications').select('kind, params, link').eq('user_id', userId)).data ?? [];
+
+describe('Job visibility for applicants', () => {
+  test('an applicant still sees a job after it closes; others do not', async () => {
+    const owner = await ownerWithOpenJob('visowner');
+    const crew = await applicantOf(owner, 'visapp');
+    const outsider = await signUp('visout', { role: 'CREW', name: 'Outsider' });
+    await owner.client.from('jobs').update({ status: 'CLOSED' }).eq('id', owner.jobId);
+
+    const mine = await crew.client.from('jobs').select('title').eq('id', owner.jobId).maybeSingle();
+    assert.equal(mine.data?.title, 'Deckhand');
+    const theirs = await outsider.client.from('jobs').select('title').eq('id', owner.jobId).maybeSingle();
+    assert.equal(theirs.data, null);
+  });
+
+  test('employer names are shown for open jobs only, not for others’ drafts', async () => {
+    const owner = await ownerWithOpenJob('namesowner');
+    const { data: draft } = await owner.client
+      .from('jobs')
+      .insert({ owner_org_id: owner.orgId, title: 'Secret', role: 'Chef', start_date: '2030-01-01', status: 'DRAFT' })
+      .select('id')
+      .single();
+    const crew = await signUp('namescrew', { role: 'CREW', name: 'Alex' });
+    const { data } = await crew.client.rpc('job_employer_names', { p_jobs: [owner.jobId, draft.id] });
+    assert.deepEqual(
+      data.map((r) => r.job_id),
+      [owner.jobId],
+    );
+    assert.equal(data[0].employer, 'Org namesowner');
+  });
+});
+
+describe('Identity verification review', () => {
+  test('crew and employers cannot see the review queue or approve anyone', async () => {
+    const target = await withIdUpload('revtarget');
+    for (const who of [target, await ownerWithOpenJob('revowner')]) {
+      assert.ok((await who.client.rpc('admin_verification_queue')).error);
+      assert.ok((await who.client.rpc('review_verification', { p_user: target.id, p_approve: true })).error);
+    }
+    const { data } = await admin.from('verifications').select('kyc_status').eq('user_id', target.id).single();
+    assert.equal(data.kyc_status, 'pending');
+  });
+
+  test('an admin can read the document and approve it; the user is notified', async () => {
+    const target = await withIdUpload('revok');
+    const reviewer = await makeAdmin('revadmin');
+    const { data: queue } = await reviewer.client.rpc('admin_verification_queue');
+    assert.ok(queue.some((q) => q.user_id === target.id && q.kyc_status === 'pending'));
+    const signed = await reviewer.client.storage.from('id-docs').createSignedUrl(target.path, 60);
+    assert.equal(signed.error, null);
+
+    const { error } = await reviewer.client.rpc('review_verification', { p_user: target.id, p_approve: true });
+    assert.equal(error, null);
+    const { data } = await admin.from('verifications').select('kyc_status, reviewed_by').eq('user_id', target.id).single();
+    assert.equal(data.kyc_status, 'verified');
+    assert.equal(data.reviewed_by, reviewer.id);
+    assert.ok((await notificationsFor(target.id)).some((n) => n.kind === 'id_verified'));
+  });
+
+  test('re-uploading after approval sends the document back to review', async () => {
+    const target = await withIdUpload('revagain');
+    const reviewer = await makeAdmin('revadmin2');
+    await reviewer.client.rpc('review_verification', { p_user: target.id, p_approve: true });
+    await target.client.from('verifications').update({ doc_path: target.path }).eq('user_id', target.id);
+    const { data } = await admin.from('verifications').select('kyc_status').eq('user_id', target.id).single();
+    assert.equal(data.kyc_status, 'pending');
+  });
+
+  test('an admin cannot approve their own document', async () => {
+    const self = await withIdUpload('revself');
+    await admin.from('users').update({ role: 'ADMIN' }).eq('id', self.id);
+    assert.ok((await self.client.rpc('review_verification', { p_user: self.id, p_approve: true })).error);
+  });
+
+  test('an employer cannot open another user’s ID document', async () => {
+    const target = await withIdUpload('docpriv');
+    const owner = await ownerWithOpenJob('docowner');
+    const signed = await owner.client.storage.from('id-docs').createSignedUrl(target.path, 60);
+    assert.ok(signed.error || !signed.data?.signedUrl);
+  });
+
+  test('the "ID verified" badge is visible only with a hiring relationship', async () => {
+    const owner = await ownerWithOpenJob('badgeowner');
+    const crew = await applicantOf(owner, 'badgecrew');
+    await admin.from('verifications').insert({ user_id: crew.id, doc_path: `${crew.id}/id-document`, kyc_status: 'verified' });
+    const stranger = await ownerWithOpenJob('badgestranger');
+
+    assert.equal((await owner.client.rpc('is_identity_verified', { p_user: crew.id })).data, true);
+    assert.equal((await crew.client.rpc('is_identity_verified', { p_user: crew.id })).data, true);
+    assert.equal((await stranger.client.rpc('is_identity_verified', { p_user: crew.id })).data, null);
+  });
+});
+
+describe('Notifications', () => {
+  test('hiring events notify the right people, and only them', async () => {
+    const owner = await ownerWithOpenJob('notowner');
+    const crew = await applicantOf(owner, 'notcrew');
+    assert.ok((await notificationsFor(owner.id)).some((n) => n.kind === 'new_applicant' && n.link === `/job/${owner.jobId}`));
+
+    await owner.client.rpc('transition_application', { p_application: crew.appId, p_status: 'SHORTLISTED' });
+    const crewNotes = await notificationsFor(crew.id);
+    assert.ok(crewNotes.some((n) => n.kind === 'application_status' && n.params.status === 'SHORTLISTED'));
+
+    await send(owner, crew.id, 'Welcome aboard');
+    const msg = (await notificationsFor(crew.id)).find((n) => n.kind === 'message');
+    assert.equal(msg.link, `/chat/${owner.id}`);
+    assert.equal(msg.params.body, undefined, 'message text is not copied into notifications');
+  });
+
+  test('users cannot create, read others’, or rewrite notifications', async () => {
+    const owner = await ownerWithOpenJob('notowner2');
+    const crew = await applicantOf(owner, 'notcrew2');
+    const mallory = await signUp('notmal', { role: 'CREW', name: 'Mallory' });
+
+    const forged = await mallory.client
+      .from('notifications')
+      .insert({ user_id: crew.id, kind: 'id_verified', params: {} });
+    assert.ok(forged.error);
+    assert.ok((await mallory.client.rpc('notify_user', { p_user: crew.id, p_kind: 'x', p_params: {}, p_link: '/' })).error);
+
+    const peek = await mallory.client.from('notifications').select('id').eq('user_id', owner.id);
+    assert.deepEqual(peek.data, []);
+
+    const { data: own } = await owner.client.from('notifications').select('id').limit(1).single();
+    await owner.client.from('notifications').update({ kind: 'id_verified', link: 'https://evil.example' }).eq('id', own.id);
+    await owner.client.from('notifications').update({ read_at: new Date().toISOString() }).eq('id', own.id);
+    const { data } = await admin.from('notifications').select('kind, link, read_at').eq('id', own.id).single();
+    assert.equal(data.kind, 'new_applicant');
+    assert.ok(data.link.startsWith('/job/'));
+    assert.ok(data.read_at);
+  });
+
+  test('push tokens: only well-formed tokens, only your own', async () => {
+    const a = await signUp('pusha', { role: 'CREW', name: 'A' });
+    const b = await signUp('pushb', { role: 'CREW', name: 'B' });
+    assert.ok((await a.client.rpc('register_push_token', { p_token: 'not-a-token' })).error);
+    assert.equal((await a.client.rpc('register_push_token', { p_token: `ExponentPushToken[a${stamp}]`, p_platform: 'android' })).error, null);
+    assert.ok((await b.client.from('push_tokens').insert({ token: `ExponentPushToken[b${stamp}]`, user_id: a.id })).error);
+    assert.deepEqual((await b.client.from('push_tokens').select('token').eq('user_id', a.id)).data, []);
+  });
+
+  test('notification settings belong to their owner', async () => {
+    const a = await signUp('prefa', { role: 'CREW', name: 'A' });
+    const b = await signUp('prefb', { role: 'CREW', name: 'B' });
+    assert.equal((await a.client.from('notification_settings').upsert({ user_id: a.id, email_enabled: false })).error, null);
+    assert.ok((await b.client.from('notification_settings').upsert({ user_id: a.id, email_enabled: true })).error);
+    const { data } = await admin.from('notification_settings').select('email_enabled').eq('user_id', a.id).single();
+    assert.equal(data.email_enabled, false);
+  });
+
+  test('the notify function refuses callers without the shared secret', async () => {
+    for (const headers of [{}, { 'x-notify-secret': 'guess' }]) {
+      const res = await fetch(`${URL}/functions/v1/notify`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', ...headers },
+        body: JSON.stringify({ id: '00000000-0000-0000-0000-000000000000' }),
+      });
+      assert.equal(res.status, 401);
+    }
+  });
+});

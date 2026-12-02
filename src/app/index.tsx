@@ -21,7 +21,7 @@ export default function Index() {
   }
 
   if (session) {
-    return <Redirect href={isEmployerRole(role) ? '/(owner)' : '/(crew)'} />;
+    return <Redirect href={role === 'ADMIN' ? '/admin' : isEmployerRole(role) ? '/(owner)' : '/(crew)'} />;
   }
 
   return (

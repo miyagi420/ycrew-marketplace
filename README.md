@@ -30,7 +30,7 @@ npm run seed                # demo data + 11 RLS assertions
 npm run web                 # open the app (http://localhost:8081)
 ```
 
-Demo logins (password `Passw0rd!`): `crew@demo.test`, `owner@demo.test`.
+Demo logins (password `Passw0rd!`): `crew@demo.test`, `owner@demo.test`, `admin@demo.test` (reviews ID documents).
 
 Run on a device: `npm run ios` / `npm run android` (Expo).
 

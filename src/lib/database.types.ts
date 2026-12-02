@@ -515,6 +515,76 @@ export type Database = {
           },
         ]
       }
+      notification_settings: {
+        Row: {
+          email_enabled: boolean
+          locale: string
+          push_enabled: boolean
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          email_enabled?: boolean
+          locale?: string
+          push_enabled?: boolean
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          email_enabled?: boolean
+          locale?: string
+          push_enabled?: boolean
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "notification_settings_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: true
+            referencedRelation: "users"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      notifications: {
+        Row: {
+          created_at: string
+          id: string
+          kind: string
+          link: string | null
+          params: Json
+          read_at: string | null
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          kind: string
+          link?: string | null
+          params?: Json
+          read_at?: string | null
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          kind?: string
+          link?: string | null
+          params?: Json
+          read_at?: string | null
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "notifications_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "users"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       owner_org_members: {
         Row: {
           created_at: string
@@ -602,6 +672,35 @@ export type Database = {
             foreignKeyName: "payment_preferences_user_id_fkey"
             columns: ["user_id"]
             isOneToOne: true
+            referencedRelation: "users"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      push_tokens: {
+        Row: {
+          platform: string | null
+          token: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          platform?: string | null
+          token: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          platform?: string | null
+          token?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "push_tokens_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
             referencedRelation: "users"
             referencedColumns: ["id"]
           },
@@ -882,6 +981,19 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      admin_verification_queue: {
+        Args: never
+        Returns: {
+          account_role: string
+          display_name: string
+          doc_path: string
+          email: string
+          kyc_status: string
+          notes: string
+          submitted_at: string
+          user_id: string
+        }[]
+      }
       can_message: { Args: { p_other: string }; Returns: boolean }
       create_owner_org: {
         Args: { p_name: string; p_type?: string }
@@ -904,10 +1016,32 @@ export type Database = {
         Args: never
         Returns: Database["public"]["Enums"]["role"]
       }
+      has_applied: { Args: { p_job: string }; Returns: boolean }
+      is_admin: { Args: never; Returns: boolean }
       is_end_user: { Args: never; Returns: boolean }
+      is_identity_verified: { Args: { p_user: string }; Returns: boolean }
       is_org_member: { Args: { p_org: string }; Returns: boolean }
       is_owner_role: { Args: never; Returns: boolean }
+      job_employer_names: {
+        Args: { p_jobs: string[] }
+        Returns: {
+          employer: string
+          job_id: string
+        }[]
+      }
       job_owner: { Args: { p_job: string }; Returns: string }
+      notify_user: {
+        Args: { p_kind: string; p_link: string; p_params: Json; p_user: string }
+        Returns: undefined
+      }
+      register_push_token: {
+        Args: { p_platform?: string; p_token: string }
+        Returns: undefined
+      }
+      review_verification: {
+        Args: { p_approve: boolean; p_note?: string; p_user: string }
+        Returns: undefined
+      }
       transition_application: {
         Args: {
           p_application: string

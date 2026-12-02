@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { Pressable, RefreshControl, ScrollView, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { FriendlyPage, PageHeader, SegmentedTabs } from '@/components/friendly';
+import { FriendlyPage, NotificationBell, PageHeader, SegmentedTabs } from '@/components/friendly';
 import { VoyageMap } from '@/components/voyage-map';
 import { Button, Card, Pill } from '@/components/ui';
 import { fetchCrewLocationPoints, type MapPoint } from '@/lib/locations';
@@ -75,13 +75,16 @@ export default function OwnerHome() {
       <PageHeader
         title={t('owner.voyageDesk')}
         right={
-          <Pressable
-            onPress={async () => {
-              await signOut();
-              router.replace('/');
-            }}>
-            <Text className="text-base text-[#5C6E7A]">{t('common.signOut')}</Text>
-          </Pressable>
+          <View className="flex-row items-center gap-4">
+            <Pressable
+              onPress={async () => {
+                await signOut();
+                router.replace('/');
+              }}>
+              <Text className="text-base text-[#5C6E7A]">{t('common.signOut')}</Text>
+            </Pressable>
+            <NotificationBell />
+          </View>
         }
       />
       <SegmentedTabs

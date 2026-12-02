@@ -6,6 +6,7 @@ import { useRouter } from 'expo-router';
 
 import { isEmployerRole, useAuth } from '@/lib/auth';
 import { countUnread } from '@/lib/conversations';
+import { useUnreadNotifications } from '@/lib/notifications';
 import { supabase } from '@/lib/supabase';
 import { useRoleTheme } from '@/lib/theme';
 
@@ -44,6 +45,27 @@ function useUnreadCount(): number {
     };
   }, [me]);
   return count;
+}
+
+/** Bell that opens the notifications list, with an unread count. */
+export function NotificationBell() {
+  const router = useRouter();
+  const { t } = useTranslation();
+  const unread = useUnreadNotifications();
+  return (
+    <Pressable
+      testID="notification-bell"
+      accessibilityLabel={t('notifications.title')}
+      onPress={() => router.push('/notifications')}
+      className="h-12 w-12 items-center justify-center rounded-full border border-[#E7DED1] bg-white">
+      <Text className="text-xl">🔔</Text>
+      {unread > 0 ? (
+        <View className="absolute -right-0.5 -top-0.5 h-5 min-w-5 items-center justify-center rounded-full bg-[#E66E3A] px-1">
+          <Text className="text-[11px] font-bold text-white">{unread > 9 ? '9+' : unread}</Text>
+        </View>
+      ) : null}
+    </Pressable>
+  );
 }
 
 export function FriendlyPage({

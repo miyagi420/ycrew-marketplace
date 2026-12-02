@@ -1,0 +1,76 @@
+/**
+ * Crew-side search and filters for the job board. Pure, so it is unit-tested.
+ * This filters jobs for a crew member; it never ranks crew for an employer.
+ */
+
+// Kept local (not imported from ./dates) so Node's test runner can load this file directly.
+const daysBetween = (from: string, to: string) =>
+  Math.round((Date.parse(`${to}T00:00:00Z`) - Date.parse(`${from}T00:00:00Z`)) / 86_400_000);
+
+export type ContractType = 'DAY' | 'SEASONAL' | 'PERMANENT';
+
+export type JobFilters = {
+  query: string;
+  contract: ContractType | null;
+  /** Only jobs starting within this many days from today. */
+  startWithinDays: number | null;
+  /** Only jobs paying at least this day rate. */
+  minDayRate: number | null;
+  /** Only jobs whose required certificates the crew member holds. */
+  qualifiedOnly: boolean;
+};
+
+export const EMPTY_FILTERS: JobFilters = {
+  query: '',
+  contract: null,
+  startWithinDays: null,
+  minDayRate: null,
+  qualifiedOnly: false,
+};
+
+export type FilterableJob = {
+  title: string;
+  role: string;
+  day_rate: number | null;
+  location?: string | null;
+  vessel?: string | null;
+  employer?: string | null;
+  contract_type?: string | null;
+  start_date?: string | null;
+  requires_cert_types?: string[] | null;
+};
+
+const fold = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+
+export function holdsAllCerts(required: string[] | null | undefined, held: string[]): boolean {
+  const have = new Set(held.map((c) => c.trim().toUpperCase()));
+  return (required ?? []).every((c) => have.has(c.trim().toUpperCase()));
+}
+
+export function filterJobs<T extends FilterableJob>(
+  jobs: T[],
+  f: JobFilters,
+  ctx: { today: string; certs: string[] },
+): T[] {
+  const words = fold(f.query).split(/\s+/).filter(Boolean);
+  return jobs.filter((j) => {
+    if (words.length) {
+      const haystack = fold([j.title, j.role, j.location, j.vessel, j.employer].filter(Boolean).join(' '));
+      if (!words.every((w) => haystack.includes(w))) return false;
+    }
+    if (f.contract && j.contract_type !== f.contract) return false;
+    if (f.startWithinDays != null) {
+      if (!j.start_date) return false;
+      if (daysBetween(ctx.today, j.start_date) > f.startWithinDays) return false;
+    }
+    if (f.minDayRate != null && (j.day_rate == null || j.day_rate < f.minDayRate)) return false;
+    if (f.qualifiedOnly && !holdsAllCerts(j.requires_cert_types, ctx.certs)) return false;
+    return true;
+  });
+}
+
+/** How many filters (besides the search text) are switched on. */
+export function activeFilterCount(f: JobFilters): number {
+  return [f.contract != null, f.startWithinDays != null, f.minDayRate != null, f.qualifiedOnly].filter(Boolean)
+    .length;
+}

@@ -94,15 +94,20 @@ export default function CrewApplications() {
         {visible.map((a) => (
           <Card key={a.id}>
             <View className="flex-row items-center justify-between">
-              <View className="flex-1 pr-3">
+              <Pressable testID="application-open" className="flex-1 pr-3" onPress={() => router.push(`/listing/${a.job_id}`)}>
                 <Text className="text-2xl font-medium text-slate-950">{a.job?.title ?? '-'}</Text>
                 <Text className="mt-1 text-base text-slate-500">{a.job?.role ?? ''}</Text>
-              </View>
+              </Pressable>
               <Pill tone={tone(a.status)}>{statusLabel(t, a.status)}</Pill>
             </View>
-            <Pressable onPress={() => message(a.job_id)} className="mt-3 self-start">
-              <Text className="text-base text-blue-800">{t('common.message')} {'>'}</Text>
-            </Pressable>
+            <View className="mt-3 flex-row gap-5">
+              <Pressable onPress={() => router.push(`/listing/${a.job_id}`)}>
+                <Text className="text-base font-semibold text-blue-800">{t('job.details')} {'>'}</Text>
+              </Pressable>
+              <Pressable onPress={() => message(a.job_id)}>
+                <Text className="text-base text-blue-800">{t('common.message')} {'>'}</Text>
+              </Pressable>
+            </View>
           </Card>
         ))}
       </ScrollView>

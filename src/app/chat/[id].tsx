@@ -14,6 +14,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { isEmployerRole, useAuth } from '@/lib/auth';
 import { type Counterpart, loadCounterparts, markThreadRead } from '@/lib/conversations';
+import { markMessageNotificationsRead } from '@/lib/notifications';
 import { supabase } from '@/lib/supabase';
 
 type Message = {
@@ -50,6 +51,7 @@ export default function Chat() {
     if (!me) return;
     let active = true;
     markThreadRead(me, threadId);
+    if (other) markMessageNotificationsRead(me, other);
     supabase
       .from('messages')
       .select('id, sender_id, receiver_id, body, sent_at')
@@ -67,7 +69,10 @@ export default function Chat() {
         (payload) => {
           const m = payload.new as Message;
           setMessages((prev) => (prev.some((x) => x.id === m.id) ? prev : [...prev, m]));
-          if (m.receiver_id === me) markThreadRead(me, threadId);
+          if (m.receiver_id === me) {
+            markThreadRead(me, threadId);
+            markMessageNotificationsRead(me, other);
+          }
         },
       )
       .subscribe();
@@ -76,7 +81,7 @@ export default function Chat() {
       active = false;
       supabase.removeChannel(channel);
     };
-  }, [threadId, me]);
+  }, [threadId, me, other]);
 
   const send = async () => {
     const body = text.trim();

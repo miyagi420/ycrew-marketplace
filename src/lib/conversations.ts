@@ -4,10 +4,11 @@
  * (for names); crew learn which job an employer belongs to through
  * `job_owner` on their own applications. No new grants needed.
  */
+import { employerNames } from './jobs';
 import { supabase } from './supabase';
 
 export type Counterpart = {
-  /** Crew name for employers; null for crew, who see the job title instead. */
+  /** Crew name (for employers) or the employer's company name (for crew). */
   name: string | null;
   /** Job title(s) the conversation is about, if known. */
   about: string | null;
@@ -80,16 +81,22 @@ export async function loadCounterparts(
     .select('job_id, job:jobs(title)')
     .eq('crew_user_id', me);
   const rows = (apps ?? []) as unknown as { job_id: string; job: { title: string } | null }[];
-  const owners = await Promise.all(
-    rows.map(async (a) => {
-      const { data: owner } = await supabase.rpc('job_owner', { p_job: a.job_id });
-      return { owner: owner as string | null, title: a.job?.title ?? null };
-    }),
-  );
-  for (const { owner, title } of owners) {
+  const [owners, names] = await Promise.all([
+    Promise.all(
+      rows.map(async (a) => {
+        const { data: owner } = await supabase.rpc('job_owner', { p_job: a.job_id });
+        return { owner: owner as string | null, jobId: a.job_id, title: a.job?.title ?? null };
+      }),
+    ),
+    employerNames(rows.map((a) => a.job_id)),
+  ]);
+  for (const { owner, jobId, title } of owners) {
     if (!owner || !title || !otherIds.includes(owner)) continue;
     const prev = out.get(owner);
-    out.set(owner, { name: null, about: prev?.about ? `${prev.about}, ${title}` : title });
+    out.set(owner, {
+      name: prev?.name ?? names.get(jobId) ?? null,
+      about: prev?.about ? `${prev.about}, ${title}` : title,
+    });
   }
   return out;
 }
