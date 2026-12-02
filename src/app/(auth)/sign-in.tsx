@@ -48,6 +48,8 @@ export default function SignIn() {
           value={password}
           onChangeText={setPassword}
           secureTextEntry
+          returnKeyType="go"
+          onSubmitEditing={onSubmit}
         />
 
         <ErrorText>{error}</ErrorText>

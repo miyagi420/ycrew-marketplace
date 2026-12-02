@@ -9,7 +9,9 @@
     "next": "Next →",
     "done": "DONE",
     "language": "Language",
-    "approxLocation": "Locations show an approximate area for privacy."
+    "approxLocation": "Locations show an approximate area for privacy.",
+    "saveFailed": "Couldn't save. Check your connection and try again.",
+    "badCoords": "Latitude must be between -90 and 90 and longitude between -180 and 180. Or leave both empty."
   },
   "map": {
     "loading": "Loading map…",
@@ -17,18 +19,21 @@
     "unavailable": "Map unavailable — showing chart view",
     "emptyCrew": "No job locations to show yet.",
     "emptyOwner": "No crew locations to show yet.",
-    "tapMarker": "Tap a marker for details"
+    "tapMarker": "Tap a marker for details",
+    "kindJob": "Job",
+    "kindVessel": "Vessel"
   },
   "nav": {
     "harbor": "Jobs",
     "voyages": "Applications",
     "comms": "Messages",
-    "more": "Profile"
+    "more": "Profile",
+    "hiring": "Hiring"
   },
   "landing": {
     "brand": "Yachtly",
     "tagline": "Where yachts and crew meet.",
-    "subtitle": "Verified crew. Vetted roles. The handshake, handled.",
+    "subtitle": "Structured crew profiles, clear job posts and a hiring pipeline you run yourself. Always free for crew.",
     "ctaCrew": "Find work",
     "ctaOwner": "Hire crew",
     "haveAccount": "Already have an account?",
@@ -97,7 +102,12 @@
     "tripsArchived": "Archived",
     "readyTitle": "Ready for your next position?",
     "readySub": "Browse open yacht roles, apply in one tap, and keep every request here.",
-    "browseTrips": "Browse jobs"
+    "browseTrips": "Browse jobs",
+    "badNumber": "Experience and minimum day rate must be numbers of 0 or more.",
+    "badDate": "Enter dates as YYYY-MM-DD, for example 2027-06-01.",
+    "endBeforeStart": "\"Available to\" must be after \"Available from\".",
+    "tabEmpty": "Nothing here yet.",
+    "removeCert": "Remove {{cert}}"
   },
   "owner": {
     "voyageDesk": "Hiring desk",
@@ -140,19 +150,28 @@
     "accept": "Accept",
     "reject": "Reject",
     "applicants": "Applicants",
-    "allCandidates": "All candidates"
+    "allCandidates": "All candidates",
+    "badDate": "Enter the start date as YYYY-MM-DD, today or later.",
+    "badNumber": "Experience and day rate must be numbers of 0 or more.",
+    "closeJob": "Close job",
+    "reopenJob": "Reopen",
+    "archivedEmpty": "Closed and filled jobs appear here."
   },
   "inbox": {
     "title": "Messages",
     "empty": "No messages yet",
     "emptyBody": "Conversations with employers and applicants appear here once an application has been made.",
-    "conversation": "Conversation"
+    "conversation": "Conversation",
+    "employer": "Employer",
+    "crewMember": "Crew member",
+    "you": "You"
   },
   "chat": {
     "title": "Messages",
     "placeholder": "Write a message…",
     "send": "Send",
-    "empty": "No messages yet. Say hello."
+    "empty": "No messages yet. Say hello.",
+    "sendFailed": "Message not sent. Messages work between an applicant and the employer of that job."
   },
   "account": {
     "title": "Profile",
@@ -235,5 +254,37 @@
     "valid": "Valid",
     "expiring": "Expiring soon",
     "expired": "Expired"
+  },
+  "match": {
+    "reason": {
+      "roleMatch": "Role matches your experience",
+      "certsHeld": "All required certificates held",
+      "experienceOk": "Experience meets requirements",
+      "vesselType": "Experience on a similar vessel type",
+      "available": "Available for the start date",
+      "location": "Located in the cruising area",
+      "multilingual": "Multilingual"
+    },
+    "tier": {
+      "excellent": "Excellent match",
+      "strong": "Strong match",
+      "good": "Good match",
+      "partial": "Partial match",
+      "weak": "Weak match"
+    }
+  },
+  "status": {
+    "DRAFT": "Draft",
+    "OPEN": "Open",
+    "CLOSED": "Closed",
+    "FILLED": "Filled",
+    "ARCHIVED": "Archived",
+    "APPLIED": "Applied",
+    "SHORTLISTED": "Shortlisted",
+    "INTERVIEW": "Interview",
+    "OFFER": "Offer",
+    "ACCEPTED": "Accepted",
+    "REJECTED": "Not selected",
+    "WITHDRAWN": "Withdrawn"
   }
 }

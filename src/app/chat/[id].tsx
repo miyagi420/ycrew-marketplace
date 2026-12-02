@@ -12,7 +12,8 @@ import {
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { useAuth } from '@/lib/auth';
+import { isEmployerRole, useAuth } from '@/lib/auth';
+import { type Counterpart, loadCounterparts, markThreadRead } from '@/lib/conversations';
 import { supabase } from '@/lib/supabase';
 
 type Message = {
@@ -27,7 +28,7 @@ export default function Chat() {
   const { t } = useTranslation();
   const router = useRouter();
   const insets = useSafeAreaInsets();
-  const { session } = useAuth();
+  const { session, role } = useAuth();
   // Optional-chain: session is null for a tick on deep-linked loads (top-level
   // route, no group auth guard), and session!.user would crash to a blank screen.
   const me = session?.user?.id ?? '';
@@ -36,10 +37,19 @@ export default function Chat() {
   const threadId = [me, other].sort().join('_');
   const [messages, setMessages] = useState<Message[]>([]);
   const [text, setText] = useState('');
+  const [who, setWho] = useState<Counterpart | null>(null);
+  const [sendFailed, setSendFailed] = useState(false);
   const scrollRef = useRef<ScrollView>(null);
 
   useEffect(() => {
+    if (!me || !other) return;
+    loadCounterparts(me, [other], isEmployerRole(role)).then((m) => setWho(m.get(other) ?? null));
+  }, [me, other, role]);
+
+  useEffect(() => {
+    if (!me) return;
     let active = true;
+    markThreadRead(me, threadId);
     supabase
       .from('messages')
       .select('id, sender_id, receiver_id, body, sent_at')
@@ -54,7 +64,11 @@ export default function Chat() {
       .on(
         'postgres_changes',
         { event: 'INSERT', schema: 'public', table: 'messages', filter: `thread_id=eq.${threadId}` },
-        (payload) => setMessages((prev) => [...prev, payload.new as Message]),
+        (payload) => {
+          const m = payload.new as Message;
+          setMessages((prev) => (prev.some((x) => x.id === m.id) ? prev : [...prev, m]));
+          if (m.receiver_id === me) markThreadRead(me, threadId);
+        },
       )
       .subscribe();
 
@@ -62,12 +76,13 @@ export default function Chat() {
       active = false;
       supabase.removeChannel(channel);
     };
-  }, [threadId]);
+  }, [threadId, me]);
 
   const send = async () => {
     const body = text.trim();
     if (!body) return;
     setText('');
+    setSendFailed(false);
     // The server only accepts messages between an applicant and the hiring
     // org (S6); if refused, give the user their text back.
     const { error } = await supabase.from('messages').insert({
@@ -76,7 +91,11 @@ export default function Chat() {
       receiver_id: other,
       body,
     });
-    if (error) setText(body);
+    if (error) {
+      console.warn('send failed', error.message);
+      setText(body);
+      setSendFailed(true);
+    }
   };
 
   return (
@@ -87,7 +106,14 @@ export default function Chat() {
         <Pressable onPress={() => router.back()} className="mb-2">
           <Text className="text-sm text-blue-800">‹ {t('common.back')}</Text>
         </Pressable>
-        <Text className="text-3xl font-normal text-slate-950">{t('chat.title')}</Text>
+        <Text className="text-3xl font-normal text-slate-950" numberOfLines={1}>
+          {who?.name ?? (isEmployerRole(role) ? t('inbox.crewMember') : t('inbox.employer'))}
+        </Text>
+        {who?.about ? (
+          <Text className="text-sm text-slate-500" numberOfLines={1}>
+            {who.about}
+          </Text>
+        ) : null}
       </View>
 
       <ScrollView
@@ -112,6 +138,9 @@ export default function Chat() {
         })}
       </ScrollView>
 
+      {sendFailed ? (
+        <Text className="px-4 pb-1 text-sm text-red-600">{t('chat.sendFailed')}</Text>
+      ) : null}
       <View
         style={{ paddingBottom: insets.bottom + 8 }}
         className="flex-row items-center gap-2 border-t border-slate-200 px-3 pt-3">

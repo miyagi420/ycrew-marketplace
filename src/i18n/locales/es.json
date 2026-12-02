@@ -9,7 +9,9 @@
     "next": "Siguiente →",
     "done": "LISTO",
     "language": "Idioma",
-    "approxLocation": "Las ubicaciones muestran un área aproximada por privacidad."
+    "approxLocation": "Las ubicaciones muestran un área aproximada por privacidad.",
+    "saveFailed": "No se pudo guardar. Comprueba tu conexión e inténtalo de nuevo.",
+    "badCoords": "La latitud debe estar entre -90 y 90 y la longitud entre -180 y 180. O deja ambas vacías."
   },
   "map": {
     "loading": "Cargando mapa…",
@@ -17,18 +19,21 @@
     "unavailable": "Mapa no disponible — mostrando vista de carta",
     "emptyCrew": "Aún no hay ubicaciones de empleos.",
     "emptyOwner": "Aún no hay ubicaciones de tripulantes.",
-    "tapMarker": "Toca un marcador para ver detalles"
+    "tapMarker": "Toca un marcador para ver detalles",
+    "kindJob": "Oferta",
+    "kindVessel": "Embarcación"
   },
   "nav": {
     "harbor": "Empleos",
     "voyages": "Candidaturas",
     "comms": "Mensajes",
-    "more": "Más"
+    "more": "Más",
+    "hiring": "Contratación"
   },
   "landing": {
     "brand": "Yachtly",
     "tagline": "Donde se encuentran yates y tripulación.",
-    "subtitle": "Tripulación verificada. Puestos validados. El apretón de manos, resuelto.",
+    "subtitle": "Perfiles de tripulación estructurados, ofertas claras y un proceso de selección que gestionas tú. Siempre gratis para la tripulación.",
     "ctaCrew": "Buscar trabajo",
     "ctaOwner": "Contratar tripulación",
     "haveAccount": "¿Ya tienes una cuenta?",
@@ -97,7 +102,12 @@
     "tripsArchived": "Archivadas",
     "readyTitle": "¿Listo para tu próximo puesto?",
     "readySub": "Explora puestos de yate abiertos, postúlate con un toque y guarda aquí cada solicitud.",
-    "browseTrips": "Ver empleos"
+    "browseTrips": "Ver empleos",
+    "badNumber": "La experiencia y la tarifa diaria mínima deben ser números iguales o mayores que 0.",
+    "badDate": "Introduce las fechas como AAAA-MM-DD, por ejemplo 2027-06-01.",
+    "endBeforeStart": "\"Disponible hasta\" debe ser posterior a \"Disponible desde\".",
+    "tabEmpty": "Aún no hay nada aquí.",
+    "removeCert": "Quitar {{cert}}"
   },
   "owner": {
     "voyageDesk": "Panel de contratación",
@@ -140,19 +150,28 @@
     "accept": "Aceptar",
     "reject": "Rechazar",
     "applicants": "Postulantes",
-    "allCandidates": "Todos los candidatos"
+    "allCandidates": "Todos los candidatos",
+    "badDate": "Introduce la fecha de inicio como AAAA-MM-DD, hoy o posterior.",
+    "badNumber": "La experiencia y la tarifa diaria deben ser números iguales o mayores que 0.",
+    "closeJob": "Cerrar oferta",
+    "reopenJob": "Reabrir",
+    "archivedEmpty": "Aquí aparecen las ofertas cerradas y cubiertas."
   },
   "inbox": {
     "title": "Mensajes",
     "empty": "Aún no hay mensajes",
     "emptyBody": "Las conversaciones con empleadores y candidatos aparecerán aquí cuando exista una candidatura.",
-    "conversation": "Conversación"
+    "conversation": "Conversación",
+    "employer": "Empleador",
+    "crewMember": "Tripulante",
+    "you": "Tú"
   },
   "chat": {
     "title": "Mensajes",
     "placeholder": "Escribe un mensaje…",
     "send": "Enviar",
-    "empty": "Aún no hay mensajes. Saluda."
+    "empty": "Aún no hay mensajes. Saluda.",
+    "sendFailed": "Mensaje no enviado. Los mensajes funcionan entre un candidato y el empleador de esa oferta."
   },
   "account": {
     "title": "Perfil",
@@ -235,5 +254,37 @@
     "valid": "Válida",
     "expiring": "Próxima a vencer",
     "expired": "Vencida"
+  },
+  "match": {
+    "reason": {
+      "roleMatch": "El puesto encaja con tu experiencia",
+      "certsHeld": "Tiene todos los certificados requeridos",
+      "experienceOk": "La experiencia cumple los requisitos",
+      "vesselType": "Experiencia en un tipo de embarcación similar",
+      "available": "Disponible para la fecha de inicio",
+      "location": "Ubicado en la zona de navegación",
+      "multilingual": "Multilingüe"
+    },
+    "tier": {
+      "excellent": "Encaje excelente",
+      "strong": "Buen encaje",
+      "good": "Encaje correcto",
+      "partial": "Encaje parcial",
+      "weak": "Encaje bajo"
+    }
+  },
+  "status": {
+    "DRAFT": "Borrador",
+    "OPEN": "Abierta",
+    "CLOSED": "Cerrada",
+    "FILLED": "Cubierta",
+    "ARCHIVED": "Archivada",
+    "APPLIED": "Enviada",
+    "SHORTLISTED": "Preseleccionado",
+    "INTERVIEW": "Entrevista",
+    "OFFER": "Oferta",
+    "ACCEPTED": "Aceptada",
+    "REJECTED": "No seleccionado",
+    "WITHDRAWN": "Retirada"
   }
 }

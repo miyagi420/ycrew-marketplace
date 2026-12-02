@@ -7,6 +7,7 @@ import { Button, ErrorText, Field, H1, Screen } from '@/components/ui';
 import { useAuth } from '@/lib/auth';
 import { buildLocationDraft, upsertJobLocation } from '@/lib/locations';
 import { supabase } from '@/lib/supabase';
+import { isIsoDate, parseAmount } from '@/lib/validate';
 
 const csv = (s: string) =>
   s
@@ -57,6 +58,22 @@ export default function PostJob() {
       setError(t('owner.requiredJob'));
       return;
     }
+    const today = new Date().toISOString().slice(0, 10);
+    if (!isIsoDate(startDate.trim()) || startDate.trim() < today) {
+      setError(t('owner.badDate'));
+      return;
+    }
+    const exp = parseAmount(minExp);
+    const rate = parseAmount(dayRate);
+    if (exp === 'invalid' || rate === 'invalid') {
+      setError(t('owner.badNumber'));
+      return;
+    }
+    const location = buildLocationDraft(locationLabel, locationLat, locationLng);
+    if (!location && (locationLat.trim() || locationLng.trim())) {
+      setError(t('common.badCoords'));
+      return;
+    }
     setBusy(true);
     const orgId = await ensureOrg();
     if (!orgId) {
@@ -69,21 +86,19 @@ export default function PostJob() {
       role: role.trim(),
       contract_type: 'SEASONAL',
       start_date: startDate.trim(),
-      min_exp_months: minExp ? parseInt(minExp, 10) : null,
-      day_rate: dayRate ? Number(dayRate) : null,
+      min_exp_months: exp == null ? null : Math.round(exp),
+      day_rate: rate,
       requires_cert_types: csv(certs),
       status: publish ? 'OPEN' : 'DRAFT',
       posted_at: publish ? new Date().toISOString() : null,
     }).select('id').single();
     setBusy(false);
     if (error) {
-      setError(error.message);
+      console.warn('post job failed', error.message);
+      setError(t('common.saveFailed'));
       return;
     }
-    if (job?.id) {
-      const draft = buildLocationDraft(locationLabel, locationLat, locationLng, title || role || uid);
-      await upsertJobLocation(job.id, draft);
-    }
+    if (job?.id && location) await upsertJobLocation(job.id, location);
     router.replace('/(owner)');
   };
 

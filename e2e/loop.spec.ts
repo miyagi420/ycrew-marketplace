@@ -34,7 +34,7 @@ test('owner posts a job and a crew member applies', async ({ page }) => {
   await txt('Post a job').click();
   await tid('job-title').fill(jobTitle);
   await tid('job-role').fill('Deckhand');
-  await tid('job-start').fill('2026-07-01');
+  await tid('job-start').fill('2030-07-01');
   await tid('publish').click();
   await expect(txt(jobTitle)).toBeVisible();
 
@@ -68,5 +68,5 @@ test('owner posts a job and a crew member applies', async ({ page }) => {
   await txt('View candidates').click();
   await expect(txt('E2E Crew')).toBeVisible();
   await txt('Shortlist').click();
-  await expect(txt('SHORTLISTED')).toBeVisible();
+  await expect(txt('Shortlisted')).toBeVisible();
 });

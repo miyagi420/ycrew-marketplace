@@ -42,7 +42,7 @@ Run on a device: `npm run ios` / `npm run android` (Expo).
 | `npm run typecheck` | `tsc --noEmit` |
 | `npm test` | Node contract tests (matching) |
 | `npm run test:security` | Security regression suite against local Supabase (RLS, RPCs, Edge Functions) |
-| `npm run e2e` | Playwright end-to-end (needs `dist/` + local Supabase) |
+| `npm run e2e` | Playwright end-to-end. Needs local Supabase and a `dist/` built with the **local** env (`set -a; . ./.env; set +a; npx expo export --platform web --clear`); a plain export uses `.env.production`, and the test refuses to run against it |
 | `npm run db:start` / `db:stop` / `db:reset` | Local Supabase stack |
 | `npm run seed` | Seed demo data + RLS checks |
 | `npm run web:build` | Export the web build to `dist/` |

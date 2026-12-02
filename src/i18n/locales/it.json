@@ -9,7 +9,9 @@
     "next": "Avanti →",
     "done": "FATTO",
     "language": "Lingua",
-    "approxLocation": "Le posizioni mostrano un'area approssimativa per la privacy."
+    "approxLocation": "Le posizioni mostrano un'area approssimativa per la privacy.",
+    "saveFailed": "Impossibile salvare. Controlla la connessione e riprova.",
+    "badCoords": "La latitudine deve essere tra -90 e 90 e la longitudine tra -180 e 180. Oppure lasciale vuote."
   },
   "map": {
     "loading": "Caricamento mappa…",
@@ -17,18 +19,21 @@
     "unavailable": "Mappa non disponibile — vista carta nautica",
     "emptyCrew": "Nessuna posizione di offerte da mostrare.",
     "emptyOwner": "Nessuna posizione di equipaggio da mostrare.",
-    "tapMarker": "Tocca un segnaposto per i dettagli"
+    "tapMarker": "Tocca un segnaposto per i dettagli",
+    "kindJob": "Offerta",
+    "kindVessel": "Imbarcazione"
   },
   "nav": {
     "harbor": "Offerte",
     "voyages": "Candidature",
     "comms": "Messaggi",
-    "more": "Altro"
+    "more": "Altro",
+    "hiring": "Selezione"
   },
   "landing": {
     "brand": "Yachtly",
     "tagline": "Dove yacht ed equipaggio si incontrano.",
-    "subtitle": "Equipaggio verificato. Ruoli selezionati. La stretta di mano, gestita.",
+    "subtitle": "Profili dell'equipaggio strutturati, offerte chiare e una selezione gestita da te. Sempre gratis per l'equipaggio.",
     "ctaCrew": "Trova lavoro",
     "ctaOwner": "Assumi equipaggio",
     "haveAccount": "Hai già un account?",
@@ -97,7 +102,12 @@
     "tripsArchived": "Archiviate",
     "readyTitle": "Pronto per la tua prossima posizione?",
     "readySub": "Sfoglia i ruoli aperti, candidati con un tocco e tieni qui ogni richiesta.",
-    "browseTrips": "Vedi le offerte"
+    "browseTrips": "Vedi le offerte",
+    "badNumber": "L'esperienza e la tariffa giornaliera minima devono essere numeri pari o superiori a 0.",
+    "badDate": "Inserisci le date come AAAA-MM-GG, ad esempio 2027-06-01.",
+    "endBeforeStart": "\"Disponibile fino al\" deve essere dopo \"Disponibile dal\".",
+    "tabEmpty": "Ancora niente qui.",
+    "removeCert": "Rimuovi {{cert}}"
   },
   "owner": {
     "voyageDesk": "Area assunzioni",
@@ -140,19 +150,28 @@
     "accept": "Accetta",
     "reject": "Rifiuta",
     "applicants": "Candidati",
-    "allCandidates": "Tutti i candidati"
+    "allCandidates": "Tutti i candidati",
+    "badDate": "Inserisci la data di inizio come AAAA-MM-GG, oggi o successiva.",
+    "badNumber": "L'esperienza e la tariffa giornaliera devono essere numeri pari o superiori a 0.",
+    "closeJob": "Chiudi offerta",
+    "reopenJob": "Riapri",
+    "archivedEmpty": "Qui compaiono le offerte chiuse e coperte."
   },
   "inbox": {
     "title": "Messaggi",
     "empty": "Ancora nessun messaggio",
     "emptyBody": "Le conversazioni con datori di lavoro e candidati appariranno qui dopo una candidatura.",
-    "conversation": "Conversazione"
+    "conversation": "Conversazione",
+    "employer": "Datore di lavoro",
+    "crewMember": "Membro dell'equipaggio",
+    "you": "Tu"
   },
   "chat": {
     "title": "Messaggi",
     "placeholder": "Scrivi un messaggio…",
     "send": "Invia",
-    "empty": "Ancora nessun messaggio. Saluta."
+    "empty": "Ancora nessun messaggio. Saluta.",
+    "sendFailed": "Messaggio non inviato. I messaggi funzionano tra un candidato e il datore di lavoro di quell'offerta."
   },
   "account": {
     "title": "Profilo",
@@ -235,5 +254,37 @@
     "valid": "Valida",
     "expiring": "In scadenza",
     "expired": "Scaduta"
+  },
+  "match": {
+    "reason": {
+      "roleMatch": "Il ruolo corrisponde alla tua esperienza",
+      "certsHeld": "Tutti i certificati richiesti posseduti",
+      "experienceOk": "L'esperienza soddisfa i requisiti",
+      "vesselType": "Esperienza su un tipo di imbarcazione simile",
+      "available": "Disponibile per la data di inizio",
+      "location": "Si trova nell'area di navigazione",
+      "multilingual": "Multilingue"
+    },
+    "tier": {
+      "excellent": "Corrispondenza eccellente",
+      "strong": "Ottima corrispondenza",
+      "good": "Buona corrispondenza",
+      "partial": "Corrispondenza parziale",
+      "weak": "Corrispondenza debole"
+    }
+  },
+  "status": {
+    "DRAFT": "Bozza",
+    "OPEN": "Aperta",
+    "CLOSED": "Chiusa",
+    "FILLED": "Coperta",
+    "ARCHIVED": "Archiviata",
+    "APPLIED": "Inviata",
+    "SHORTLISTED": "In shortlist",
+    "INTERVIEW": "Colloquio",
+    "OFFER": "Offerta",
+    "ACCEPTED": "Accettata",
+    "REJECTED": "Non selezionato",
+    "WITHDRAWN": "Ritirata"
   }
 }

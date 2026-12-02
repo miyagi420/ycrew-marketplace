@@ -1,3 +1,4 @@
+import { parseLatLng } from './geo';
 import { supabase } from './supabase';
 
 export type MapPointKind = 'job' | 'vessel' | 'crew';
@@ -36,33 +37,15 @@ export function toGeneralArea(lat: number, lng: number): { lat: number; lng: num
   return { lat: snap(lat), lng: snap(lng) };
 }
 
-const fallbackPorts: LocationDraft[] = [
-  { label: 'Marseille, France', country: 'France', lat: 43.2965, lng: 5.3698 },
-  { label: 'Palma, Spain', country: 'Spain', lat: 39.5696, lng: 2.6502 },
-  { label: 'Athens, Greece', country: 'Greece', lat: 37.9838, lng: 23.7275 },
-  { label: 'Tortola, BVI', country: 'British Virgin Islands', lat: 18.4207, lng: -64.64 },
-  { label: 'Fort Lauderdale, USA', country: 'United States', lat: 26.1224, lng: -80.1373 },
-  { label: 'Tahiti, French Polynesia', country: 'France', lat: -17.6509, lng: -149.426 },
-];
-
-export function parseCoordinate(value: string): number | null {
-  const n = Number(value.trim());
-  return Number.isFinite(n) ? n : null;
-}
-
-export function fallbackLocation(seed: string): LocationDraft {
-  const hash = Array.from(seed || 'voyage').reduce((acc, char) => acc + char.charCodeAt(0), 0);
-  return fallbackPorts[hash % fallbackPorts.length];
-}
-
-export function buildLocationDraft(label: string, latText: string, lngText: string, seed: string): LocationDraft {
-  const lat = parseCoordinate(latText);
-  const lng = parseCoordinate(lngText);
-  if (lat != null && lng != null) {
-    return { label: label.trim() || 'Shared position', lat, lng };
-  }
-  const fallback = fallbackLocation(seed);
-  return { ...fallback, label: label.trim() || fallback.label };
+/**
+ * A map location from the form, or null when there are no valid coordinates.
+ * We never invent a position: a job or crew member without coordinates simply
+ * isn't on the map (they still appear in lists).
+ */
+export function buildLocationDraft(label: string, latText: string, lngText: string): LocationDraft | null {
+  const coords = parseLatLng(latText, lngText);
+  if (!coords) return null;
+  return { label: label.trim() || 'Shared position', ...coords };
 }
 
 export async function fetchJobLocationPoints() {

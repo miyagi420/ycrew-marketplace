@@ -7,6 +7,7 @@ import { Button, Card, ErrorText, Field, H1, Pill, Screen } from '@/components/u
 import { useAuth } from '@/lib/auth';
 import { buildLocationDraft, upsertCrewLocation } from '@/lib/locations';
 import { supabase } from '@/lib/supabase';
+import { checkDateRange, parseAmount } from '@/lib/validate';
 
 const csv = (s: string) =>
   s
@@ -74,35 +75,57 @@ export default function CrewProfile() {
   const save = async () => {
     setError(null);
     setSaved(false);
+    const exp = parseAmount(experience);
+    const rate = parseAmount(minDayRate);
+    if (exp === 'invalid' || rate === 'invalid') {
+      setError(t('crew.badNumber'));
+      return;
+    }
+    const range = checkDateRange(availFrom, availTo);
+    if (range) {
+      setError(t(range === 'badDate' ? 'crew.badDate' : 'crew.endBeforeStart'));
+      return;
+    }
+    const location = buildLocationDraft(locationLabel, locationLat, locationLng);
+    if (!location && (locationLat.trim() || locationLng.trim())) {
+      setError(t('common.badCoords'));
+      return;
+    }
     setBusy(true);
     const completeness = [primaryRole, experience, homeport, languages, boatTypes].filter(Boolean).length;
     const { error } = await supabase
       .from('crew_profiles')
       .update({
         primary_role: primaryRole,
-        experience_months: experience ? parseInt(experience, 10) : 0,
+        experience_months: exp == null ? 0 : Math.round(exp),
         homeport: homeport || null,
         languages: csv(languages),
         boat_types: csv(boatTypes),
-        min_day_rate: minDayRate ? Number(minDayRate) : null,
-        availability_start: availFrom || null,
-        availability_end: availTo || null,
+        min_day_rate: rate,
+        availability_start: availFrom.trim() || null,
+        availability_end: availTo.trim() || null,
         profile_completeness: Math.round((completeness / 5) * 100),
       })
       .eq('user_id', uid);
-    if (!error && (locationLabel.trim() || locationLat.trim() || locationLng.trim())) {
-      const draft = buildLocationDraft(locationLabel, locationLat, locationLng, homeport || primaryRole || uid);
-      await upsertCrewLocation(uid, draft, shareLocation);
-    }
+    if (!error && location) await upsertCrewLocation(uid, location, shareLocation);
     setBusy(false);
-    if (error) setError(error.message);
-    else setSaved(true);
+    if (error) {
+      console.warn('save profile failed', error.message);
+      setError(t('common.saveFailed'));
+    } else setSaved(true);
   };
 
   const addCert = async () => {
-    if (!certType.trim()) return;
-    await supabase.from('certifications').insert({ crew_user_id: uid, type: certType.trim().toUpperCase() });
+    const type = certType.trim().toUpperCase();
+    if (!type) return;
     setCertType('');
+    if (certs.some((c) => c.type === type)) return;
+    await supabase.from('certifications').insert({ crew_user_id: uid, type });
+    await loadCerts();
+  };
+
+  const removeCert = async (id: string) => {
+    await supabase.from('certifications').delete().eq('id', id);
     await loadCerts();
   };
 
@@ -174,7 +197,12 @@ export default function CrewProfile() {
         ) : (
           <View className="flex-row flex-wrap gap-2">
             {certs.map((c) => (
-              <Pill key={c.id}>{c.type}</Pill>
+              <Pressable
+                key={c.id}
+                accessibilityLabel={t('crew.removeCert', { cert: c.type })}
+                onPress={() => removeCert(c.id)}>
+                <Pill>{`${c.type}  ×`}</Pill>
+              </Pressable>
             ))}
           </View>
         )}

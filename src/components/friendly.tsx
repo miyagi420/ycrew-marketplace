@@ -1,19 +1,50 @@
-import { ReactNode } from 'react';
+import { ReactNode, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 
+import { isEmployerRole, useAuth } from '@/lib/auth';
+import { countUnread } from '@/lib/conversations';
+import { supabase } from '@/lib/supabase';
 import { useRoleTheme } from '@/lib/theme';
 
 type TabKey = 'browse' | 'trips' | 'messages' | 'account';
 
-const nav = [
+const crewNav = [
   { key: 'browse', tkey: 'harbor', icon: '⌁', href: '/' },
   { key: 'trips', tkey: 'voyages', icon: '≋', href: '/trips' },
   { key: 'messages', tkey: 'comms', icon: '□', href: '/messages' },
   { key: 'account', tkey: 'more', icon: '◉', href: '/account' },
 ] as const;
+
+// Employers have one home (the hiring desk), so no separate "Jobs" tab.
+const ownerNav = [
+  { key: 'trips', tkey: 'hiring', icon: '≋', href: '/trips' },
+  { key: 'messages', tkey: 'comms', icon: '□', href: '/messages' },
+  { key: 'account', tkey: 'more', icon: '◉', href: '/account' },
+] as const;
+
+/** Unread messages for the signed-in user, kept live via Realtime. */
+function useUnreadCount(): number {
+  const { session } = useAuth();
+  const me = session?.user?.id;
+  const [count, setCount] = useState(0);
+  useEffect(() => {
+    if (!me) return;
+    const refresh = () => countUnread(me).then(setCount);
+    refresh();
+    // Screens stay mounted in the stack, so each nav needs its own channel.
+    const channel = supabase
+      .channel(`unread:${me}:${Math.random().toString(36).slice(2)}`)
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'messages', filter: `receiver_id=eq.${me}` }, refresh)
+      .subscribe();
+    return () => {
+      supabase.removeChannel(channel);
+    };
+  }, [me]);
+  return count;
+}
 
 export function FriendlyPage({
   children,
@@ -90,6 +121,9 @@ export function BottomNav({ active }: { active: TabKey }) {
   const insets = useSafeAreaInsets();
   const { t } = useTranslation();
   const theme = useRoleTheme();
+  const { role } = useAuth();
+  const nav = isEmployerRole(role) ? ownerNav : crewNav;
+  const unread = useUnreadCount();
 
   return (
     <View
@@ -108,6 +142,11 @@ export function BottomNav({ active }: { active: TabKey }) {
                 <Text className="text-3xl" style={{ color }}>
                   {item.icon}
                 </Text>
+                {item.key === 'messages' && unread > 0 ? (
+                  <View className="absolute -right-3 -top-1 h-5 min-w-5 items-center justify-center rounded-full bg-[#E66E3A] px-1">
+                    <Text className="text-[11px] font-bold text-white">{unread > 9 ? '9+' : unread}</Text>
+                  </View>
+                ) : null}
               </View>
               <Text className="mt-0.5 text-sm" style={{ color }}>
                 {t(`nav.${item.tkey}`)}

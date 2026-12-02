@@ -4,13 +4,14 @@ import { useTranslation } from 'react-i18next';
 import { Pressable, ScrollView, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { Card, Pill } from '@/components/ui';
+import { Card, ErrorText, Pill } from '@/components/ui';
+import { reasonLabel, statusLabel, tierLabel } from '@/lib/labels';
 import { type Candidate, getCandidatesForJob } from '@/lib/match-service';
-import { matchTier } from '@/lib/matching';
 import type { Database } from '@/lib/database.types';
 import { supabase } from '@/lib/supabase';
 
 type ApplicationStatus = Database['public']['Enums']['application_status'];
+type JobStatus = Database['public']['Enums']['job_status'];
 
 type Action = { labelKey: string; status: string };
 
@@ -48,21 +49,40 @@ export default function JobCandidates() {
   const { id } = useLocalSearchParams<{ id: string }>();
 
   const [jobTitle, setJobTitle] = useState('');
+  const [jobStatus, setJobStatus] = useState<JobStatus | null>(null);
+  const [jobError, setJobError] = useState(false);
   const [candidates, setCandidates] = useState<Candidate[]>([]);
   const [loading, setLoading] = useState(true);
+  const [failed, setFailed] = useState<string | null>(null);
 
   useEffect(() => {
     (async () => {
       setLoading(true);
       const [{ data: job }, cands] = await Promise.all([
-        supabase.from('jobs').select('title').eq('id', id).maybeSingle(),
+        supabase.from('jobs').select('title, status').eq('id', id).maybeSingle(),
         getCandidatesForJob(id),
       ]);
       setJobTitle(job?.title ?? '');
+      setJobStatus(job?.status ?? null);
       setCandidates(cands);
       setLoading(false);
     })();
   }, [id]);
+
+  // The employer controls whether their own job is listed (RLS: org members).
+  const setListing = async (status: JobStatus) => {
+    setJobError(false);
+    const patch = status === 'OPEN' && jobStatus === 'DRAFT'
+      ? { status, posted_at: new Date().toISOString() }
+      : { status };
+    const { error } = await supabase.from('jobs').update(patch).eq('id', id);
+    if (error) {
+      console.warn('job status change failed', error.message);
+      setJobError(true);
+      return;
+    }
+    setJobStatus(status);
+  };
 
   // Status changes go through the server-side state machine (S7).
   const setStatus = async (c: Candidate, status: string) => {
@@ -70,11 +90,15 @@ export default function JobCandidates() {
       p_application: c.applicationId,
       p_status: status as ApplicationStatus,
     });
-    if (!error) {
-      setCandidates((prev) =>
-        prev.map((x) => (x.applicationId === c.applicationId ? { ...x, appliedStatus: status } : x)),
-      );
+    if (error) {
+      console.warn('status change failed', error.message);
+      setFailed(c.applicationId);
+      return;
     }
+    setFailed(null);
+    setCandidates((prev) =>
+      prev.map((x) => (x.applicationId === c.applicationId ? { ...x, appliedStatus: status } : x)),
+    );
   };
 
   const applicants = candidates;
@@ -88,16 +112,17 @@ export default function JobCandidates() {
         </View>
         <View className="items-end gap-1">
           <Pill tone={c.score >= 75 ? 'green' : 'gold'}>
-            {c.score}% {matchTier(c.score)}
+            {c.score}% {tierLabel(t, c.score)}
           </Pill>
-          {c.appliedStatus ? <Pill tone="muted">{c.appliedStatus}</Pill> : null}
+          {c.appliedStatus ? <Pill tone="muted">{statusLabel(t, c.appliedStatus)}</Pill> : null}
         </View>
       </View>
       {c.reasons.slice(0, 3).map((r) => (
         <Text key={r} className="text-xs text-slate-600">
-          - {r}
+          • {reasonLabel(t, r)}
         </Text>
       ))}
+      {failed === c.applicationId ? <ErrorText>{t('common.saveFailed')}</ErrorText> : null}
       <Pressable onPress={() => router.push(`/chat/${c.userId}`)} className="mt-3 self-start">
         <Text className="text-sm text-blue-800">{t('common.message')} {'>'}</Text>
       </Pressable>
@@ -128,6 +153,19 @@ export default function JobCandidates() {
         </Pressable>
         <Text className="text-2xl font-semibold text-slate-950">{t('owner.candidates')}</Text>
         <Text className="text-sm text-slate-500">{jobTitle}</Text>
+        {jobStatus ? (
+          <View className="mt-3 flex-row items-center gap-3">
+            <Pill tone={jobStatus === 'OPEN' ? 'green' : 'muted'}>{statusLabel(t, jobStatus)}</Pill>
+            {jobStatus === 'DRAFT' ? (
+              <ListingButton label={t('owner.publishNow')} onPress={() => setListing('OPEN')} />
+            ) : jobStatus === 'OPEN' ? (
+              <ListingButton label={t('owner.closeJob')} onPress={() => setListing('CLOSED')} />
+            ) : (
+              <ListingButton label={t('owner.reopenJob')} onPress={() => setListing('OPEN')} />
+            )}
+          </View>
+        ) : null}
+        {jobError ? <ErrorText>{t('common.saveFailed')}</ErrorText> : null}
       </View>
 
       <ScrollView contentContainerStyle={{ paddingHorizontal: 20, paddingBottom: insets.bottom + 24 }}>
@@ -140,5 +178,13 @@ export default function JobCandidates() {
         {applicants.map((c) => renderCard(c, true))}
       </ScrollView>
     </View>
+  );
+}
+
+function ListingButton({ label, onPress }: { label: string; onPress: () => void }) {
+  return (
+    <Pressable onPress={onPress} className="rounded-xl border border-slate-300 px-3 py-1.5">
+      <Text className="text-sm font-semibold text-slate-700">{label}</Text>
+    </Pressable>
   );
 }

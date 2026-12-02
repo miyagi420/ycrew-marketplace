@@ -9,7 +9,9 @@
     "next": "Suivant →",
     "done": "TERMINÉ",
     "language": "Langue",
-    "approxLocation": "Les positions indiquent une zone approximative pour la confidentialité."
+    "approxLocation": "Les positions indiquent une zone approximative pour la confidentialité.",
+    "saveFailed": "Échec de l'enregistrement. Vérifiez votre connexion et réessayez.",
+    "badCoords": "La latitude doit être entre -90 et 90 et la longitude entre -180 et 180. Ou laissez les deux vides."
   },
   "map": {
     "loading": "Chargement de la carte…",
@@ -17,18 +19,21 @@
     "unavailable": "Carte indisponible — affichage de la vue carte marine",
     "emptyCrew": "Aucun emplacement d’offre pour l’instant.",
     "emptyOwner": "Aucun emplacement d’équipier pour l’instant.",
-    "tapMarker": "Touchez un marqueur pour voir les détails"
+    "tapMarker": "Touchez un marqueur pour voir les détails",
+    "kindJob": "Offre",
+    "kindVessel": "Navire"
   },
   "nav": {
     "harbor": "Offres",
     "voyages": "Candidatures",
     "comms": "Messages",
-    "more": "Plus"
+    "more": "Plus",
+    "hiring": "Recrutement"
   },
   "landing": {
     "brand": "Yachtly",
     "tagline": "Là où yachts et équipages se rencontrent.",
-    "subtitle": "Équipage vérifié. Postes contrôlés. La poignée de main, assurée.",
+    "subtitle": "Des profils d'équipage structurés, des offres claires et un recrutement que vous pilotez vous-même. Toujours gratuit pour l'équipage.",
     "ctaCrew": "Trouver un poste",
     "ctaOwner": "Recruter un équipage",
     "haveAccount": "Vous avez déjà un compte ?",
@@ -97,7 +102,12 @@
     "tripsArchived": "Archivées",
     "readyTitle": "Prêt pour votre prochain poste ?",
     "readySub": "Parcourez les postes ouverts, postulez en un geste et retrouvez chaque demande ici.",
-    "browseTrips": "Voir les offres"
+    "browseTrips": "Voir les offres",
+    "badNumber": "L'expérience et le tarif journalier minimum doivent être des nombres supérieurs ou égaux à 0.",
+    "badDate": "Saisissez les dates au format AAAA-MM-JJ, par exemple 2027-06-01.",
+    "endBeforeStart": "« Disponible jusqu’au » doit être après « Disponible à partir du ».",
+    "tabEmpty": "Rien ici pour l'instant.",
+    "removeCert": "Retirer {{cert}}"
   },
   "owner": {
     "voyageDesk": "Espace recrutement",
@@ -140,19 +150,28 @@
     "accept": "Accepter",
     "reject": "Refuser",
     "applicants": "Candidats",
-    "allCandidates": "Tous les candidats"
+    "allCandidates": "Tous les candidats",
+    "badDate": "Saisissez la date de début au format AAAA-MM-JJ, aujourd'hui ou plus tard.",
+    "badNumber": "L'expérience et le tarif journalier doivent être des nombres supérieurs ou égaux à 0.",
+    "closeJob": "Clôturer l'offre",
+    "reopenJob": "Rouvrir",
+    "archivedEmpty": "Les offres clôturées et pourvues apparaissent ici."
   },
   "inbox": {
     "title": "Messages",
     "empty": "Aucun message pour l'instant",
     "emptyBody": "Les conversations avec les employeurs et les candidats apparaîtront ici dès qu’une candidature existe.",
-    "conversation": "Conversation"
+    "conversation": "Conversation",
+    "employer": "Employeur",
+    "crewMember": "Membre d'équipage",
+    "you": "Vous"
   },
   "chat": {
     "title": "Messages",
     "placeholder": "Écrire un message…",
     "send": "Envoyer",
-    "empty": "Aucun message. Dites bonjour."
+    "empty": "Aucun message. Dites bonjour.",
+    "sendFailed": "Message non envoyé. Les messages fonctionnent entre un candidat et l'employeur de cette offre."
   },
   "account": {
     "title": "Profil",
@@ -235,5 +254,37 @@
     "valid": "Valide",
     "expiring": "Expire bientôt",
     "expired": "Expirée"
+  },
+  "match": {
+    "reason": {
+      "roleMatch": "Le poste correspond à votre expérience",
+      "certsHeld": "Tous les certificats requis sont détenus",
+      "experienceOk": "L'expérience répond aux exigences",
+      "vesselType": "Expérience sur un type de navire similaire",
+      "available": "Disponible à la date de début",
+      "location": "Situé dans la zone de navigation",
+      "multilingual": "Multilingue"
+    },
+    "tier": {
+      "excellent": "Excellente correspondance",
+      "strong": "Forte correspondance",
+      "good": "Bonne correspondance",
+      "partial": "Correspondance partielle",
+      "weak": "Faible correspondance"
+    }
+  },
+  "status": {
+    "DRAFT": "Brouillon",
+    "OPEN": "Ouverte",
+    "CLOSED": "Clôturée",
+    "FILLED": "Pourvue",
+    "ARCHIVED": "Archivée",
+    "APPLIED": "Envoyée",
+    "SHORTLISTED": "Présélectionné",
+    "INTERVIEW": "Entretien",
+    "OFFER": "Offre",
+    "ACCEPTED": "Acceptée",
+    "REJECTED": "Non retenu",
+    "WITHDRAWN": "Retirée"
   }
 }

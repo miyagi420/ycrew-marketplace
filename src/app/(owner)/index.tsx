@@ -9,6 +9,8 @@ import { VoyageMap } from '@/components/voyage-map';
 import { Button, Card, Pill } from '@/components/ui';
 import { fetchCrewLocationPoints, type MapPoint } from '@/lib/locations';
 import { useAuth } from '@/lib/auth';
+import { statusLabel } from '@/lib/labels';
+import { jobBucket } from '@/lib/status';
 import { supabase } from '@/lib/supabase';
 
 type OwnerJob = { id: string; title: string; role: string; status: string };
@@ -25,6 +27,8 @@ export default function OwnerHome() {
   const [selectedCrew, setSelectedCrew] = useState<MapPoint | null>(null);
   const [loading, setLoading] = useState(true);
   const [tab, setTab] = useState('Active');
+  const bucket = tab === 'Archived' ? 'archived' : 'active';
+  const visibleJobs = jobs.filter((j) => jobBucket(j.status) === bucket);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -111,7 +115,7 @@ export default function OwnerHome() {
           </View>
         ) : null}
 
-        {tab !== 'Crew Map' && jobs.length === 0 && !loading ? (
+        {tab === 'Active' && jobs.length === 0 && !loading ? (
           <View className="pt-16">
             <Text className="mb-6 text-4xl font-semibold leading-tight text-[#162B3A]">
               {t('owner.firstOffer')}
@@ -125,12 +129,18 @@ export default function OwnerHome() {
           </View>
         ) : null}
 
-        {tab !== 'Crew Map' && jobs.length > 0 ? (
+        {tab === 'Archived' && visibleJobs.length === 0 && !loading ? (
+          <Text className="text-lg text-[#5C6E7A]">{t('owner.archivedEmpty')}</Text>
+        ) : null}
+
+        {tab !== 'Crew Map' && visibleJobs.length > 0 ? (
           <View>
-            <View className="mb-4">
-              <Button title={t('owner.postJob')} onPress={() => router.push('/(owner)/post-job')} />
-            </View>
-            {jobs.map((j) => (
+            {tab === 'Active' ? (
+              <View className="mb-4">
+                <Button title={t('owner.postJob')} onPress={() => router.push('/(owner)/post-job')} />
+              </View>
+            ) : null}
+            {visibleJobs.map((j) => (
               <Pressable key={j.id} onPress={() => router.push(`/(owner)/job/${j.id}`)}>
                 <Card>
                   <View className="flex-row items-center justify-between">
@@ -138,7 +148,7 @@ export default function OwnerHome() {
                       <Text className="text-2xl font-semibold text-[#162B3A]">{j.title}</Text>
                       <Text className="mt-1 text-base text-[#5C6E7A]">{j.role}</Text>
                     </View>
-                    <Pill tone={j.status === 'OPEN' ? 'green' : 'muted'}>{j.status}</Pill>
+                    <Pill tone={j.status === 'OPEN' ? 'green' : 'muted'}>{statusLabel(t, j.status)}</Pill>
                   </View>
                   <Text className="mt-3 text-base font-semibold text-[#E66E3A]">{t('owner.viewCandidates')} {'>'}</Text>
                 </Card>

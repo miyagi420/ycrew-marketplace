@@ -6,16 +6,15 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { FriendlyPage } from '@/components/friendly';
 import { VoyageMap } from '@/components/voyage-map';
-import { Button, Card, Pill } from '@/components/ui';
+import { Button, Card, ErrorText, Pill } from '@/components/ui';
+import { reasonLabel, tierLabel } from '@/lib/labels';
 import { useAuth } from '@/lib/auth';
 import {
-  fallbackLocation,
   fetchJobLocationPoints,
   fetchVesselPositionPoints,
   type MapPoint,
 } from '@/lib/locations';
 import { getRankedJobsForCrew, type RankedJob } from '@/lib/match-service';
-import { matchTier } from '@/lib/matching';
 import { supabase } from '@/lib/supabase';
 
 export default function CrewHome() {
@@ -31,6 +30,7 @@ export default function CrewHome() {
   const [selectedPoint, setSelectedPoint] = useState<MapPoint | null>(null);
   const [loading, setLoading] = useState(true);
   const [view, setView] = useState<'map' | 'list'>('map');
+  const [applyFailed, setApplyFailed] = useState<string | null>(null);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -41,22 +41,9 @@ export default function CrewHome() {
       fetchVesselPositionPoints(),
     ]);
 
-    const locatedJobIds = new Set(jobPoints.map((point) => point.id));
-    const fallbackJobPoints = jobs
-      .filter((job) => !locatedJobIds.has(job.id))
-      .map<MapPoint>((job) => {
-        const loc = fallbackLocation(job.title);
-        return {
-          id: job.id,
-          kind: 'job',
-          title: job.title,
-          subtitle: `${job.role} - ${loc.label}`,
-          lat: loc.lat,
-          lng: loc.lng,
-          status: 'OPEN',
-        };
-      });
-    const nextPoints = [...jobPoints, ...fallbackJobPoints, ...vesselPoints];
+    // Only jobs whose employer gave a location are on the map; we never place
+    // a job at an invented port. Every open job is still in the list below.
+    const nextPoints = [...jobPoints, ...vesselPoints];
 
     setRanked(jobs);
     setApplied(new Set((apps ?? []).map((a) => a.job_id)));
@@ -82,8 +69,14 @@ export default function CrewHome() {
   }, [load]);
 
   const apply = async (jobId: string) => {
+    setApplyFailed(null);
     const { error } = await supabase.from('applications').insert({ job_id: jobId, crew_user_id: uid });
-    if (!error) setApplied((prev) => new Set(prev).add(jobId));
+    // 23505 = already applied (e.g. from another device): show it as applied.
+    if (!error || error.code === '23505') setApplied((prev) => new Set(prev).add(jobId));
+    else {
+      console.warn('apply failed', error.message);
+      setApplyFailed(jobId);
+    }
   };
 
   return (
@@ -95,16 +88,17 @@ export default function CrewHome() {
         <View className="bg-[#F7F4ED] px-4 pt-5">
           <View className="absolute left-6 right-6 top-8 z-10 flex-row justify-between">
             <MapButton title={view === 'map' ? t('crew.list') : t('crew.map')} icon="☰" onPress={() => setView(view === 'map' ? 'list' : 'map')} />
-            <MapButton title={t('crew.filter')} icon="⌄" onPress={() => router.push('/(crew)/profile')} />
           </View>
 
           {view === 'map' ? (
             <View className="pt-16">
               <VoyageMap points={mapPoints} selectedId={selectedPoint?.id} onSelect={setSelectedPoint} />
-              <TripPreview
-                point={selectedPoint ?? mapPoints[0]}
-                job={ranked.find((job) => job.id === selectedPoint?.id) ?? ranked[0]}
-              />
+              {selectedPoint ? (
+                <TripPreview
+                  point={selectedPoint}
+                  job={ranked.find((job) => job.id === selectedPoint.id)}
+                />
+              ) : null}
             </View>
           ) : (
             <View className="pt-24">
@@ -148,7 +142,7 @@ export default function CrewHome() {
                   <Text className="text-base text-[#5C6E7A]">{j.role}</Text>
                 </View>
                 <Pill tone={j.score >= 75 ? 'green' : 'gold'}>
-                  {j.score}% {matchTier(j.score)}
+                  {j.score}% {tierLabel(t, j.score)}
                 </Pill>
               </View>
               {j.day_rate ? (
@@ -158,7 +152,7 @@ export default function CrewHome() {
               ) : null}
               {j.reasons.slice(0, 3).map((r) => (
                 <Text key={r} className="text-sm leading-relaxed text-[#5C6E7A]">
-                  - {r}
+                  • {reasonLabel(t, r)}
                 </Text>
               ))}
               <View className="mt-4">
@@ -167,6 +161,7 @@ export default function CrewHome() {
                 ) : (
                   <Button testID="apply" title={t('crew.apply')} onPress={() => apply(j.id)} />
                 )}
+                {applyFailed === j.id ? <ErrorText>{t('common.saveFailed')}</ErrorText> : null}
               </View>
             </Card>
           ))}
@@ -185,27 +180,27 @@ function MapButton({ title, icon, onPress }: { title: string; icon: string; onPr
   );
 }
 
-function TripPreview({ point, job }: { point?: MapPoint; job?: RankedJob }) {
+function TripPreview({ point, job }: { point: MapPoint; job?: RankedJob }) {
   const { t } = useTranslation();
   return (
     <View className="-mt-28 mx-4 rounded-[28px] border border-white/70 bg-white p-5 shadow-lg">
       <View className="mb-4 flex-row items-center">
         <View className="mr-3 h-9 w-9 rounded-full bg-[#F5A55A]" />
-        <Text className="flex-1 text-xl font-semibold text-[#162B3A]">
-          {point?.title ?? job?.title ?? 'New voyage'}
-        </Text>
+        <Text className="flex-1 text-xl font-semibold text-[#162B3A]">{point.title}</Text>
       </View>
       <View className="h-px bg-slate-200" />
       <View className="flex-row items-center justify-between py-3">
-        <View className="flex-row items-center">
+        <View className="flex-1 flex-row items-center pr-3">
           <Text className="mr-4 text-2xl text-[#0F766E]">▶</Text>
-          <View>
-            <Text className="text-2xl text-[#162B3A]">{point?.subtitle ?? 'Open role'}</Text>
-            <Text className="text-lg text-[#5C6E7A]">{job?.role ?? point?.kind ?? 'Crew needed'}</Text>
+          <View className="flex-1">
+            {point.subtitle ? (
+              <Text className="text-xl text-[#162B3A]">{point.subtitle}</Text>
+            ) : null}
+            {job ? <Text className="text-lg text-[#5C6E7A]">{job.role}</Text> : null}
           </View>
         </View>
         <Text className="rounded-full bg-[#EAF5F3] px-3 py-1 text-sm font-semibold text-[#0F766E]">
-          {point?.kind === 'vessel' ? 'Vessel' : 'Offer'}
+          {point.kind === 'vessel' ? t('map.kindVessel') : t('map.kindJob')}
         </Text>
       </View>
       <Text className="text-center text-base text-slate-400">{t('map.tapMarker')}</Text>
