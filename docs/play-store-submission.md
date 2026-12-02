@@ -16,6 +16,21 @@ ever require committing a secret.
 | `eas.json` submit `production` | Play **closed testing** track (`alpha`), uploaded as a **draft** release |
 | `eas.json` submit `internal` | Play **internal testing** track, uploaded as a **draft** release |
 | Maps | Not used on Android (chart view); no Android Maps key needed |
+| EAS Update | `expo-updates` installed; builds on channel `production` (Play) or `preview`; `runtimeVersion` follows the app `version` |
+
+### Shipping a fix without a new store build (EAS Update)
+
+JavaScript-only fixes (screens, copy, logic) can go straight to installed apps:
+
+```bash
+npx eas-cli update --channel production --message "Fix ..."
+```
+
+Testers get it the next time they open the app twice (download, then apply).
+Anything native (new package with native code, `app.json` permissions or
+plugins, Expo SDK upgrade) needs a new `eas build` **and** a bump of
+`version` in `app.json`, because `runtimeVersion` follows that version: an
+update only reaches builds with the same runtime version.
 
 > ⚠️ **Any Android build made before 30 Nov 2026 points at the old, deleted
 > Supabase project** (`evkkaxqshyrfguhjqfpc`). It cannot sign anyone in. If such a

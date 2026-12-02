@@ -53,6 +53,12 @@
         "projectId": "ad14fb99-bdf9-416d-9d82-6c651b12dba0"
       }
     },
-    "owner": "yachtly-team"
+    "owner": "yachtly-team",
+    "runtimeVersion": {
+      "policy": "appVersion"
+    },
+    "updates": {
+      "url": "https://u.expo.dev/ad14fb99-bdf9-416d-9d82-6c651b12dba0"
+    }
   }
 }
