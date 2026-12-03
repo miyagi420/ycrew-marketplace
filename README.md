@@ -51,16 +51,14 @@ Run on a device: `npm run ios` / `npm run android` (Expo).
 
 ## Maps and locations
 
-On **web**, set `EXPO_PUBLIC_GOOGLE_MAPS_API_KEY` to draw Google map tiles
-(Maps JavaScript API). Without a key, on native, or if Google rejects the key,
-the app shows its built-in chart view instead. The key ships in the browser
-bundle, so restrict it to your domains and to the Maps JavaScript API; never
-commit it. Step-by-step Google Cloud setup and where to put the key (local,
-Vercel): [docs/GOOGLE_SETUP.md](docs/GOOGLE_SETUP.md).
+On **web**, the map is drawn with [MapLibre](https://maplibre.org) and free
+[OpenFreeMap](https://openfreemap.org) tiles (OpenStreetMap data): no API key,
+account or billing. If the browser can't draw it (no WebGL, tiles unreachable),
+and in the iOS/Android apps, the app shows its built-in chart view instead.
 
-Google Maps only renders the map. It does **not** provide vessel positions or
-AIS data: markers are positions saved in Supabase (coarsened to ~10 km). Live
-vessel tracking would need a separate AIS provider.
+The map only draws coastlines and place names. It does **not** provide vessel
+positions or AIS data: markers are positions saved in Supabase (coarsened to
+~10 km). Live vessel tracking would need a separate AIS provider.
 
 Location data is stored in Supabase:
 
