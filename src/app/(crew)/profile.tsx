@@ -3,9 +3,13 @@ import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, Text, View } from 'react-native';
 
+import { DateField, PortPicker, ToggleRow } from '@/components/inputs';
 import { Button, Card, ErrorText, Field, H1, Pill, Screen } from '@/components/ui';
 import { useAuth } from '@/lib/auth';
+import { buildLocationDraft, upsertCrewLocation } from '@/lib/locations';
 import { supabase } from '@/lib/supabase';
+import { formatDate } from '@/lib/dates';
+import { checkDateRange, isIsoDate, parseAmount } from '@/lib/validate';
 
 const csv = (s: string) =>
   s
@@ -14,11 +18,13 @@ const csv = (s: string) =>
     .filter(Boolean);
 
 export default function CrewProfile() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const router = useRouter();
   const { session } = useAuth();
   const uid = session!.user.id;
 
+  const [name, setName] = useState('');
+  const [bio, setBio] = useState('');
   const [primaryRole, setPrimaryRole] = useState('');
   const [experience, setExperience] = useState('');
   const [homeport, setHomeport] = useState('');
@@ -27,21 +33,38 @@ export default function CrewProfile() {
   const [minDayRate, setMinDayRate] = useState('');
   const [availFrom, setAvailFrom] = useState('');
   const [availTo, setAvailTo] = useState('');
+  const [locationLabel, setLocationLabel] = useState('');
+  const [locationLat, setLocationLat] = useState('');
+  const [locationLng, setLocationLng] = useState('');
+  const [shareLocation, setShareLocation] = useState(true);
   const [certType, setCertType] = useState('');
-  const [certs, setCerts] = useState<{ id: string; type: string }[]>([]);
+  const [certExpiry, setCertExpiry] = useState('');
+  const [certError, setCertError] = useState<string | null>(null);
+  const [certs, setCerts] = useState<{ id: string; type: string; expiry_date: string | null }[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [saved, setSaved] = useState(false);
   const [busy, setBusy] = useState(false);
 
   const loadCerts = async () => {
-    const { data } = await supabase.from('certifications').select('id, type').eq('crew_user_id', uid);
+    const { data } = await supabase
+      .from('certifications')
+      .select('id, type, expiry_date')
+      .eq('crew_user_id', uid)
+      .order('type');
     setCerts(data ?? []);
   };
 
   useEffect(() => {
     (async () => {
       const { data } = await supabase.from('crew_profiles').select('*').eq('user_id', uid).maybeSingle();
+      const { data: location } = await supabase
+        .from('crew_locations')
+        .select('label, lat, lng, share_with_owners')
+        .eq('crew_user_id', uid)
+        .maybeSingle();
       if (data) {
+        setName(data.name ?? '');
+        setBio(data.bio ?? '');
         setPrimaryRole(data.primary_role ?? '');
         setExperience(String(data.experience_months ?? ''));
         setHomeport(data.homeport ?? '');
@@ -51,6 +74,12 @@ export default function CrewProfile() {
         setAvailFrom(data.availability_start ?? '');
         setAvailTo(data.availability_end ?? '');
       }
+      if (location) {
+        setLocationLabel(location.label ?? '');
+        setLocationLat(String(location.lat ?? ''));
+        setLocationLng(String(location.lng ?? ''));
+        setShareLocation(Boolean(location.share_with_owners));
+      }
       await loadCerts();
     })();
   }, [uid]);
@@ -58,42 +87,84 @@ export default function CrewProfile() {
   const save = async () => {
     setError(null);
     setSaved(false);
+    const exp = parseAmount(experience);
+    const rate = parseAmount(minDayRate);
+    if (exp === 'invalid' || rate === 'invalid') {
+      setError(t('crew.badNumber'));
+      return;
+    }
+    const range = checkDateRange(availFrom, availTo);
+    if (range) {
+      setError(t(range === 'badDate' ? 'crew.badDate' : 'crew.endBeforeStart'));
+      return;
+    }
+    const location = buildLocationDraft(locationLabel, locationLat, locationLng);
+    if (!location && (locationLat.trim() || locationLng.trim())) {
+      setError(t('common.badCoords'));
+      return;
+    }
     setBusy(true);
-    const completeness = [primaryRole, experience, homeport, languages, boatTypes].filter(Boolean).length;
+    const completeness = [name, primaryRole, experience, homeport, languages, boatTypes, bio].filter((v) => v.trim()).length;
     const { error } = await supabase
       .from('crew_profiles')
       .update({
+        name: name.trim(),
+        bio: bio.trim() || null,
         primary_role: primaryRole,
-        experience_months: experience ? parseInt(experience, 10) : 0,
+        experience_months: exp == null ? 0 : Math.round(exp),
         homeport: homeport || null,
         languages: csv(languages),
         boat_types: csv(boatTypes),
-        min_day_rate: minDayRate ? Number(minDayRate) : null,
-        availability_start: availFrom || null,
-        availability_end: availTo || null,
-        profile_completeness: Math.round((completeness / 5) * 100),
+        min_day_rate: rate,
+        availability_start: availFrom.trim() || null,
+        availability_end: availTo.trim() || null,
+        profile_completeness: Math.round((completeness / 7) * 100),
       })
       .eq('user_id', uid);
+    if (!error && location) await upsertCrewLocation(uid, location, shareLocation);
     setBusy(false);
-    if (error) setError(error.message);
-    else setSaved(true);
+    if (error) {
+      console.warn('save profile failed', error.message);
+      setError(t('common.saveFailed'));
+    } else setSaved(true);
   };
 
   const addCert = async () => {
-    if (!certType.trim()) return;
-    await supabase.from('certifications').insert({ crew_user_id: uid, type: certType.trim().toUpperCase() });
+    setCertError(null);
+    const type = certType.trim().toUpperCase();
+    if (!type) return;
+    const expiry = certExpiry.trim();
+    if (expiry && !isIsoDate(expiry)) {
+      setCertError(t('crew.badDate'));
+      return;
+    }
     setCertType('');
+    setCertExpiry('');
+    if (certs.some((c) => c.type === type)) return;
+    const { error: err } = await supabase
+      .from('certifications')
+      .insert({ crew_user_id: uid, type, expiry_date: expiry || null });
+    if (err) {
+      console.warn('add cert failed', err.message);
+      setCertError(t('common.saveFailed'));
+    }
+    await loadCerts();
+  };
+
+  const removeCert = async (id: string) => {
+    await supabase.from('certifications').delete().eq('id', id);
     await loadCerts();
   };
 
   return (
     <Screen>
       <Pressable onPress={() => router.back()} className="mb-2 mt-2">
-        <Text className="text-sm text-gold-300">‹ {t('common.back')}</Text>
+        <Text className="text-sm text-blue-800">‹ {t('common.back')}</Text>
       </Pressable>
       <H1>{t('crew.profileTitle')}</H1>
       <View className="h-3" />
 
+      <Field testID="profile-name" label={t('crew.name')} value={name} onChangeText={setName} />
       <Field testID="primary-role" label={t('crew.primaryRole')} value={primaryRole} onChangeText={setPrimaryRole} />
       <Field
         testID="experience"
@@ -111,8 +182,37 @@ export default function CrewProfile() {
         onChangeText={setMinDayRate}
         keyboardType="decimal-pad"
       />
-      <Field label={t('crew.availFrom')} value={availFrom} onChangeText={setAvailFrom} autoCapitalize="none" />
-      <Field label={t('crew.availTo')} value={availTo} onChangeText={setAvailTo} autoCapitalize="none" />
+      <DateField label={t('crew.availFrom')} value={availFrom} onChange={setAvailFrom} />
+      <DateField label={t('crew.availTo')} value={availTo} onChange={setAvailTo} min={availFrom || undefined} />
+      <Field
+        testID="profile-bio"
+        label={t('crew.bio')}
+        value={bio}
+        onChangeText={setBio}
+        multiline
+        style={{ minHeight: 100, textAlignVertical: 'top' }}
+        placeholder={t('crew.bioHint')}
+        maxLength={1000}
+      />
+
+      <Text className="mb-2 mt-4 text-xs uppercase text-slate-600">{t('crew.locationSharing')}</Text>
+      <Card>
+        <Text className="mb-3 text-base leading-relaxed text-slate-600">
+          {t('crew.locationSharingDesc')}
+        </Text>
+        <PortPicker
+          label={t('crew.currentPort')}
+          place={locationLabel}
+          lat={locationLat}
+          lng={locationLng}
+          onChange={(n) => {
+            setLocationLabel(n.place);
+            setLocationLat(n.lat);
+            setLocationLng(n.lng);
+          }}
+        />
+        <ToggleRow label={t('crew.shareWithOwners')} value={shareLocation} onChange={setShareLocation} />
+      </Card>
 
       <ErrorText>{error}</ErrorText>
       {saved ? (
@@ -122,20 +222,30 @@ export default function CrewProfile() {
       ) : null}
       <Button testID="save-profile" title={t('crew.save')} onPress={save} loading={busy} />
 
-      <Text className="mb-2 mt-4 text-xs uppercase tracking-wide text-gold-300">{t('crew.certs')}</Text>
+      <Text className="mb-2 mt-4 text-xs uppercase text-slate-600">{t('crew.certs')}</Text>
       <Card>
         {certs.length === 0 ? (
-          <Text className="text-sm text-navy-100">—</Text>
+          <Text className="text-sm text-slate-500">—</Text>
         ) : (
           <View className="flex-row flex-wrap gap-2">
             {certs.map((c) => (
-              <Pill key={c.id}>{c.type}</Pill>
+              <Pressable
+                key={c.id}
+                accessibilityLabel={t('crew.removeCert', { cert: c.type })}
+                onPress={() => removeCert(c.id)}>
+                <Pill>
+                  {`${c.type}${c.expiry_date ? ` · ${formatDate(c.expiry_date, i18n.language)}` : ''}  ×`}
+                </Pill>
+              </Pressable>
             ))}
           </View>
         )}
       </Card>
       <Field label={t('crew.addCert')} value={certType} onChangeText={setCertType} autoCapitalize="characters" />
-      <Button title="+" variant="outline" onPress={addCert} />
+      <DateField label={t('crew.certExpiry')} value={certExpiry} onChange={setCertExpiry} />
+      <ErrorText>{certError}</ErrorText>
+      <Button testID="add-cert" title={t('crew.addCertButton')} variant="outline" onPress={addCert} />
+      <Text className="mb-6 text-center text-xs text-slate-400">{t('crew.removeCertHint')}</Text>
     </Screen>
   );
 }

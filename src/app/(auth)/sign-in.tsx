@@ -36,6 +36,7 @@ export default function SignIn() {
 
         <Field
           label={t('auth.email')}
+          testID="signin-email"
           value={email}
           onChangeText={setEmail}
           autoCapitalize="none"
@@ -43,15 +44,22 @@ export default function SignIn() {
         />
         <Field
           label={t('auth.password')}
+          testID="signin-password"
           value={password}
           onChangeText={setPassword}
           secureTextEntry
+          returnKeyType="go"
+          onSubmitEditing={onSubmit}
         />
 
-        <ErrorText>{error}</ErrorText>
-        <Button title={t('auth.doSignIn')} onPress={onSubmit} loading={busy} />
+        <Link href="/(auth)/forgot-password" testID="forgot-link" className="-mt-1 mb-4 self-end text-sm text-blue-800">
+          {t('auth.forgotLink')}
+        </Link>
 
-        <Link href="/(auth)/sign-up" className="mt-2 text-center text-sm text-gold-300">
+        <ErrorText>{error}</ErrorText>
+        <Button testID="signin-submit" title={t('auth.doSignIn')} onPress={onSubmit} loading={busy} />
+
+        <Link href="/(auth)/sign-up" className="mt-2 text-center text-sm text-blue-800">
           {t('auth.noAccount')}
         </Link>
       </View>

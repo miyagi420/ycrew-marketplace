@@ -1,19 +1,19 @@
 {
   "expo": {
-    "name": "YachtCrew",
-    "slug": "yacht-crew-app",
+    "name": "Yachtly",
+    "slug": "yachtly",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
-    "scheme": "yachtcrew",
+    "scheme": "yachtly",
     "userInterfaceStyle": "automatic",
     "ios": {
       "icon": "./assets/expo.icon",
       "supportsTablet": true,
-      "bundleIdentifier": "com.ycrew.app"
+      "bundleIdentifier": "com.yachtly.app"
     },
     "android": {
-      "package": "com.ycrew.app",
+      "package": "com.yachtly.app",
       "adaptiveIcon": {
         "backgroundColor": "#E6F4FE",
         "foregroundImage": "./assets/images/android-icon-foreground.png",
@@ -39,11 +39,32 @@
           }
         }
       ],
-      "expo-secure-store"
+      "expo-secure-store",
+      "expo-image",
+      "expo-web-browser",
+      [
+        "expo-notifications",
+        {
+          "color": "#0F766E"
+        }
+      ]
     ],
     "experiments": {
       "typedRoutes": false,
       "reactCompiler": true
+    },
+    "extra": {
+      "router": {},
+      "eas": {
+        "projectId": "ad14fb99-bdf9-416d-9d82-6c651b12dba0"
+      }
+    },
+    "owner": "yachtly-team",
+    "runtimeVersion": {
+      "policy": "appVersion"
+    },
+    "updates": {
+      "url": "https://u.expo.dev/ad14fb99-bdf9-416d-9d82-6c651b12dba0"
     }
   }
 }

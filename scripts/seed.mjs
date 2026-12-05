@@ -59,7 +59,10 @@ async function main() {
   const crewId = await ensureUser('crew@demo.test', PW, { role: 'CREW', name: 'Alex Rivera' });
   const crew2Id = await ensureUser('crew2@demo.test', PW, { role: 'CREW', name: 'Sam Okafor' });
   const ownerId = await ensureUser('owner@demo.test', PW, { role: 'OWNER', name: 'Marina Hart' });
-  console.log('users:', { crewId, crew2Id, ownerId });
+  // Platform admin for the ID-review screen. ADMIN can only be set with the service role.
+  const adminId = await ensureUser('admin@demo.test', PW, { name: 'Yachtly Admin' });
+  await admin.from('users').update({ role: 'ADMIN' }).eq('id', adminId);
+  console.log('users:', { crewId, crew2Id, ownerId, adminId });
 
   // Trigger runs async-ish; give it a beat, then confirm rows exist.
   await new Promise((r) => setTimeout(r, 400));
@@ -129,6 +132,33 @@ async function main() {
   assert('owner created org via RPC', !!org?.id);
   assert('owner posted a job', !!job?.id);
 
+  // --- Demo map data (so the voyage map shows real points) ---
+  await owner.from('job_locations').upsert({
+    job_id: job.id,
+    label: 'Palma, Spain',
+    country: 'Spain',
+    lat: 39.5696,
+    lng: 2.6502,
+    source: 'owner-entry',
+  });
+  await owner.from('vessel_positions').upsert({
+    vessel_id: vessel.id,
+    job_id: job.id,
+    label: 'MY Serenity',
+    lat: 39.45,
+    lng: 2.7,
+    speed_knots: 0,
+    source: 'manual',
+  });
+  await crew.from('crew_locations').upsert({
+    crew_user_id: crewId,
+    label: 'Antibes, France',
+    country: 'France',
+    lat: 43.5808,
+    lng: 7.1251,
+    share_with_owners: true,
+  });
+
   // --- RLS assertions ---
   // Crew sees the OPEN job, not the DRAFT.
   const { data: crewJobs } = await crew.from('jobs').select('id, status');
@@ -164,6 +194,7 @@ async function main() {
   console.log('\nDemo logins (password for all: Passw0rd!):');
   console.log('  crew@demo.test   (CREW)');
   console.log('  owner@demo.test  (OWNER)');
+  console.log('  admin@demo.test  (ADMIN — reviews ID documents)');
 }
 
 main().catch((e) => {

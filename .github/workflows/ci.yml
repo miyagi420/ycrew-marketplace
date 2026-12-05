@@ -30,7 +30,9 @@ jobs:
 
   e2e:
     name: End-to-end (Supabase + Playwright)
-    runs-on: ubuntu-latest
+    # Pinned: ubuntu-latest moved to 26.04, which Playwright's bundled
+    # Chromium does not support yet ("Failed to install browsers").
+    runs-on: ubuntu-24.04
     env:
       EXPO_PUBLIC_SUPABASE_URL: http://127.0.0.1:54321
       EXPO_PUBLIC_SUPABASE_ANON_KEY: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZS1kZW1vIiwicm9sZSI6ImFub24iLCJleHAiOjE5ODM4MTI5OTZ9.CRXP1A7WOeoJeXxjNni43kdQwgnWNReilDMblYTn_I0
@@ -42,11 +44,18 @@ jobs:
           cache: npm
       - run: npm ci
 
+      # Only the services the tests use (db, auth, rest, realtime, storage,
+      # edge functions, gateway). Skipping the mail catcher, Studio, logging and
+      # image proxy avoids a runner port clash on 54324 and extra image pulls
+      # (registry rate limits).
       - name: Start Supabase (local stack)
-        run: npx supabase start
+        run: npx supabase start -x inbucket,studio,imgproxy,analytics,vector,meta
 
       - name: Seed demo data + RLS checks
         run: npm run seed
+
+      - name: Security regression suite (RLS + Edge Functions)
+        run: npm run test:security
 
       - name: Install Playwright Chromium
         run: npx playwright install --with-deps chromium

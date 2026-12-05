@@ -1,56 +1,103 @@
 import { useRouter } from 'expo-router';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Platform, Pressable, Text, View } from 'react-native';
+import { Modal, Platform, Pressable, ScrollView, Share, Text, View } from 'react-native';
 
-import { Button, Card, ErrorText, H1, Pill, Screen } from '@/components/ui';
+import { FriendlyPage, InfoRow, PageHeader } from '@/components/friendly';
+import { ToggleRow } from '@/components/inputs';
+import { ErrorText } from '@/components/ui';
+import { LANGUAGES, setLanguage } from '@/i18n';
 import { useAuth } from '@/lib/auth';
+import {
+  loadNotificationSettings,
+  type NotificationSettings,
+  saveNotificationSettings,
+  useUnreadNotifications,
+} from '@/lib/notifications';
 import { supabase } from '@/lib/supabase';
+import { useRoleTheme } from '@/lib/theme';
 
 export default function Account() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const router = useRouter();
-  const { signOut } = useAuth();
+  const { session, signOut, role } = useAuth();
+  const theme = useRoleTheme();
+  const isOwner = role === 'OWNER' || role === 'AGENCY';
+
+  const name =
+    (session?.user?.user_metadata?.name as string) ||
+    session?.user?.email?.split('@')[0] ||
+    '';
+  const email = session?.user?.email ?? '';
+  const roleLabel = isOwner ? t('account.roleOwner') : t('account.roleCrew');
 
   const [busy, setBusy] = useState(false);
-  const [exported, setExported] = useState(false);
-  const [confirming, setConfirming] = useState(false);
+  const [showDelete, setShowDelete] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [exported, setExported] = useState(false);
+  const [prefs, setPrefs] = useState<NotificationSettings | null>(null);
+  const unreadNotifications = useUnreadNotifications();
+  const uid = session?.user?.id ?? '';
+
+  useEffect(() => {
+    if (uid) loadNotificationSettings(uid).then(setPrefs);
+  }, [uid]);
+
+  const setPref = async (patch: Partial<NotificationSettings>) => {
+    if (!prefs || !uid) return;
+    const next = { ...prefs, ...patch };
+    setPrefs(next);
+    const { error: err } = await saveNotificationSettings(uid, { ...patch, locale: i18n.language });
+    if (err) {
+      setPrefs(prefs);
+      setError(t('common.saveFailed'));
+    }
+  };
 
   const exportData = async () => {
     setError(null);
-    setExported(false);
     setBusy(true);
-    const { data, error } = await supabase.functions.invoke('account', { body: { action: 'export' } });
+    const { data, error: err } = await supabase.functions.invoke('account', {
+      body: { action: 'export' },
+    });
     setBusy(false);
-    if (error) {
-      setError(error.message);
+    if (err) {
+      console.warn('export failed', err.message);
+      setError(t('account.exportFailed'));
       return;
     }
-    if (Platform.OS === 'web') {
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      const g = globalThis as any;
-      const blob = new g.Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
-      const href = g.URL.createObjectURL(blob);
-      const a = g.document.createElement('a');
-      a.href = href;
-      a.download = 'my-yachtcrew-data.json';
-      a.click();
-      g.URL.revokeObjectURL(href);
+    const text = JSON.stringify(data, null, 2);
+    if (Platform.OS !== 'web') {
+      // Native: hand the JSON to the system share sheet (save to Files, email, …).
+      await Share.share({ title: 'my-yachtly-data.json', message: text });
+      return;
     }
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const g = globalThis as any;
+    const blob = new g.Blob([text], { type: 'application/json' });
+    const href = g.URL.createObjectURL(blob);
+    const a = g.document.createElement('a');
+    a.href = href;
+    a.download = 'my-yachtly-data.json';
+    a.click();
+    g.URL.revokeObjectURL(href);
     setExported(true);
   };
 
-  const deleteAccount = async () => {
-    if (!confirming) {
-      setConfirming(true);
-      return;
-    }
+  const logout = async () => {
     setBusy(true);
-    const { error } = await supabase.functions.invoke('account', { body: { action: 'delete' } });
-    if (error) {
+    await signOut();
+    router.replace('/');
+  };
+
+  const doDelete = async () => {
+    setBusy(true);
+    const { error: err } = await supabase.functions.invoke('account', { body: { action: 'delete' } });
+    if (err) {
       setBusy(false);
-      setError(error.message);
+      setShowDelete(false);
+      console.warn('delete failed', err.message);
+      setError(t('account.deleteFailed'));
       return;
     }
     await signOut();
@@ -58,48 +105,173 @@ export default function Account() {
   };
 
   return (
-    <Screen>
-      <Pressable onPress={() => router.back()} className="mb-2 mt-2">
-        <Text className="text-sm text-gold-300">‹ {t('common.back')}</Text>
-      </Pressable>
-      <H1>{t('account.title')}</H1>
-      <View className="h-4" />
+    <FriendlyPage activeTab="account">
+      <PageHeader title={t('account.title')} />
+      <ScrollView className="flex-1 bg-white" contentContainerStyle={{ paddingBottom: 40 }}>
+        {/* Profile summary */}
+        <View className="flex-row items-center px-6 pb-5 pt-6">
+          <View
+            className="mr-4 h-16 w-16 items-center justify-center rounded-full"
+            style={{ backgroundColor: theme.accentSoft }}>
+            <Text className="text-2xl font-semibold" style={{ color: theme.accent }}>
+              {(name[0] || '?').toUpperCase()}
+            </Text>
+          </View>
+          <View className="flex-1">
+            <Text className="text-2xl font-semibold text-slate-950">{name}</Text>
+            {email ? <Text className="text-base text-slate-500">{email}</Text> : null}
+            <View
+              className="mt-1 self-start rounded-full px-2.5 py-0.5"
+              style={{ backgroundColor: theme.accentSoft }}>
+              <Text className="text-xs font-semibold uppercase" style={{ color: theme.accent }}>
+                {roleLabel}
+              </Text>
+            </View>
+          </View>
+        </View>
 
-      <Card>
-        <Text className="mb-1 text-base font-semibold text-white">{t('account.exportData')}</Text>
-        <Text className="mb-3 text-sm text-navy-100">{t('account.exportDesc')}</Text>
-        {exported ? (
-          <View className="mb-3">
-            <Pill tone="green">{t('account.exported')}</Pill>
+        <View className="h-px bg-slate-100" />
+
+        <InfoRow
+          icon="♙"
+          title={t('account.myProfile')}
+          subtitle={t('account.myProfileSub')}
+          onPress={() => router.push(isOwner ? '/company' : '/(crew)/profile')}
+        />
+        <InfoRow
+          icon="🔔"
+          title={t('notifications.title')}
+          subtitle={unreadNotifications ? t('notifications.unread', { count: unreadNotifications }) : t('notifications.allCaughtUp')}
+          badge={unreadNotifications > 0}
+          onPress={() => router.push('/notifications')}
+        />
+        <InfoRow
+          icon="♙"
+          title={t('account.idVerification')}
+          subtitle={t('account.idVerificationSub')}
+          onPress={() => router.push('/id-verification')}
+        />
+        {isOwner ? (
+          <InfoRow
+            icon="⛵"
+            title={t('account.myBoats')}
+            subtitle={t('account.myBoatsSub')}
+            onPress={() => router.push('/boats')}
+          />
+        ) : null}
+        <InfoRow
+          icon="✉"
+          title={t('account.contact')}
+          subtitle={t('account.contactSub')}
+          onPress={() => router.push('/contact')}
+        />
+        <InfoRow
+          icon="🔑"
+          title={t('account.changePassword')}
+          onPress={() => router.push('/reset-password')}
+        />
+        <InfoRow icon="i" title={t('account.terms')} onPress={() => router.push('/legal/terms')} />
+        <InfoRow icon="i" title={t('account.privacy')} onPress={() => router.push('/legal/privacy')} />
+        <InfoRow
+          icon="⇩"
+          title={t('account.dataExport')}
+          subtitle={t('account.dataExportSub')}
+          onPress={exportData}
+        />
+
+        {exported ? <Text className="px-6 text-sm text-emerald-700">{t('account.exported')}</Text> : null}
+
+        {prefs ? (
+          <View className="px-6 pt-5">
+            <Text className="pb-3 text-sm uppercase text-slate-400">{t('notifications.settings')}</Text>
+            <ToggleRow
+              testID="pref-push"
+              label={t('notifications.push')}
+              hint={t('notifications.pushHint')}
+              value={prefs.push_enabled}
+              onChange={(push_enabled) => setPref({ push_enabled })}
+            />
+            <ToggleRow
+              testID="pref-email"
+              label={t('notifications.email')}
+              hint={t('notifications.emailHint')}
+              value={prefs.email_enabled}
+              onChange={(email_enabled) => setPref({ email_enabled })}
+            />
           </View>
         ) : null}
-        <Button title={t('account.exportData')} variant="outline" onPress={exportData} loading={busy} />
-      </Card>
 
-      <Card>
-        <Text className="mb-1 text-base font-semibold text-white">{t('account.deleteAccount')}</Text>
-        <Text className="mb-3 text-sm text-navy-100">{t('account.deleteDesc')}</Text>
-        <ErrorText>{error}</ErrorText>
-        <Pressable
-          onPress={deleteAccount}
-          disabled={busy}
-          className={`items-center rounded-2xl border py-4 ${
-            confirming ? 'border-red-400 bg-red-500/15' : 'border-red-400/40'
-          }`}>
-          <Text className="text-base font-semibold text-red-300">
-            {confirming ? t('account.confirmDelete') : t('account.deleteAccount')}
-          </Text>
-        </Pressable>
-      </Card>
+        <Text className="px-6 pb-2 pt-5 text-sm uppercase text-slate-400">
+          {t('common.language')}
+        </Text>
+        <View className="flex-row flex-wrap gap-2 px-6">
+          {LANGUAGES.map((l) => {
+            const selected = i18n.language === l.code;
+            return (
+              <Pressable
+                key={l.code}
+                onPress={() => setLanguage(l.code)}
+                className="rounded-xl border px-4 py-2"
+                style={
+                  selected
+                    ? { borderColor: theme.accent, backgroundColor: theme.accentSoft }
+                    : { borderColor: '#CBD5E1' }
+                }>
+                <Text style={selected ? { color: theme.accent, fontWeight: '600' } : { color: '#334155' }}>
+                  {l.label}
+                </Text>
+              </Pressable>
+            );
+          })}
+        </View>
 
-      <View className="mt-4 flex-row justify-center gap-4">
-        <Pressable onPress={() => router.push('/legal/privacy')}>
-          <Text className="text-sm text-gold-300">{t('legal.privacy')}</Text>
-        </Pressable>
-        <Pressable onPress={() => router.push('/legal/terms')}>
-          <Text className="text-sm text-gold-300">{t('legal.terms')}</Text>
-        </Pressable>
-      </View>
-    </Screen>
+        <View className="mt-8 px-6">
+          <ErrorText>{error}</ErrorText>
+          <Pressable
+            testID="logout"
+            disabled={busy}
+            onPress={logout}
+            className="items-center rounded-2xl border border-slate-200 bg-slate-50 py-4 active:opacity-80">
+            <Text className="text-lg font-semibold text-slate-800">{t('account.logOut')}</Text>
+          </Pressable>
+          <Pressable
+            testID="delete-account"
+            disabled={busy}
+            onPress={() => setShowDelete(true)}
+            className="mt-4 items-center py-3">
+            <Text className="text-base font-medium text-red-600">{t('account.deleteAccount')}</Text>
+          </Pressable>
+        </View>
+      </ScrollView>
+
+      <Modal
+        visible={showDelete}
+        transparent
+        animationType="fade"
+        onRequestClose={() => setShowDelete(false)}>
+        <View className="flex-1 items-center justify-center bg-black/40 px-8">
+          <View className="w-full max-w-md rounded-3xl bg-white p-6">
+            <Text className="mb-2 text-2xl font-semibold text-slate-950">
+              {t('account.deleteTitle')}
+            </Text>
+            <Text className="mb-6 text-base leading-relaxed text-slate-600">
+              {t('account.deleteWarn')}
+            </Text>
+            <Pressable
+              testID="delete-confirm"
+              disabled={busy}
+              onPress={doDelete}
+              className="mb-3 items-center rounded-2xl bg-red-600 py-4 active:opacity-80">
+              <Text className="text-base font-semibold text-white">
+                {busy ? t('account.deleting') : t('account.deleteConfirm')}
+              </Text>
+            </Pressable>
+            <Pressable disabled={busy} onPress={() => setShowDelete(false)} className="items-center py-3">
+              <Text className="text-base text-slate-600">{t('account.cancel')}</Text>
+            </Pressable>
+          </View>
+        </View>
+      </Modal>
+    </FriendlyPage>
   );
 }

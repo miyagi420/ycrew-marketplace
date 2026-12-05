@@ -28,6 +28,11 @@ yarn-error.*
 .DS_Store
 *.pem
 
+# Google Play service account key for `eas submit` (secret: upload it to EAS,
+# never commit it)
+*service-account*.json
+google-play*.json
+
 # env files (never commit secrets)
 .env
 .env*.local
@@ -47,3 +52,10 @@ blob-report/
 
 # misc
 *.log
+
+# design reference screenshots (not app assets)
+sample images/
+.gstack/
+
+# EAS build artifacts
+build/

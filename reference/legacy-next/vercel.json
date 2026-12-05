@@ -1,0 +1,4 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "ignoreCommand": "echo 'reference/legacy-next is a historical design mockup (mock auth) and must never be deployed' && exit 0"
+}

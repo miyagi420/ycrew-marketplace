@@ -1,20 +1,23 @@
-# YachtCrew — Yacht Crew Marketplace
+# Yachtly — Yacht Crew Marketplace
 
-A two-sided marketplace connecting yacht/maritime employers with crew. Crew
-build verified profiles and apply to jobs; owners post jobs and review ranked
-candidates; both sides chat in realtime. Cross-platform: **iOS, Android, and
+A professional hiring platform for yacht crew. Crew keep a structured profile
+and apply to jobs; employers post jobs, rank their applicants and move them
+through a hiring pipeline; applicants and employers chat in realtime.
+Employers pay, crew never pay — see
+[ADR-0002](docs/adr/0002-employer-paid-self-service.md). Cross-platform: **iOS, Android, and
 web** from one Expo codebase, backed by Supabase.
 
-> `YachtCrew` is a working title — pick a trademark-clear brand before store
-> submission.
+> **Yachtly** is the app name. Run a trademark + App Store / Play Store name
+> check before publishing to confirm it's clear in your markets.
 
 ## Stack
 
 - **App**: Expo (React Native + Expo Router), NativeWind, i18n (EN/FR/IT/ES)
 - **Backend**: Supabase (Postgres + RLS, Auth, Realtime, Edge Functions)
 - **Matching**: deterministic scorer in a Supabase Edge Function (+ client fallback)
-- **Payments** (scaffolded): RevenueCat — Apple IAP / Google Play / Stripe web
-- **Tests**: Node contract tests + Playwright E2E, run in CI on every PR
+- **Payments**: not built yet — planned employer plans on the web via Stripe Billing (ADR-0002)
+- **Tests**: Node contract tests, a security suite that attacks a local Supabase
+  stack (RLS + Edge Functions), and Playwright E2E — all run in CI
 
 ## Quick start (local)
 
@@ -27,7 +30,7 @@ npm run seed                # demo data + 11 RLS assertions
 npm run web                 # open the app (http://localhost:8081)
 ```
 
-Demo logins (password `Passw0rd!`): `crew@demo.test`, `owner@demo.test`.
+Demo logins (password `Passw0rd!`): `crew@demo.test`, `owner@demo.test`, `admin@demo.test` (reviews ID documents).
 
 Run on a device: `npm run ios` / `npm run android` (Expo).
 
@@ -38,12 +41,33 @@ Run on a device: `npm run ios` / `npm run android` (Expo).
 | `npm run web` / `ios` / `android` | Run the app |
 | `npm run typecheck` | `tsc --noEmit` |
 | `npm test` | Node contract tests (matching) |
-| `npm run e2e` | Playwright end-to-end (needs `dist/` + local Supabase) |
+| `npm run test:security` | Security regression suite against local Supabase (RLS, RPCs, Edge Functions) |
+| `npm run e2e` | Playwright end-to-end. Needs local Supabase and a `dist/` built with the **local** env (`set -a; . ./.env; set +a; npx expo export --platform web --clear`); a plain export uses `.env.production`, and the test refuses to run against it |
 | `npm run db:start` / `db:stop` / `db:reset` | Local Supabase stack |
 | `npm run seed` | Seed demo data + RLS checks |
 | `npm run web:build` | Export the web build to `dist/` |
 | `npm run db:push` / `functions:deploy` | Push schema / deploy edge functions to cloud |
 | `npm run build:android` / `build:ios` | EAS native builds |
+
+## Maps and locations
+
+On **web**, the map is drawn with [MapLibre](https://maplibre.org) and free
+[OpenFreeMap](https://openfreemap.org) tiles (OpenStreetMap data): no API key,
+account or billing. If the browser can't draw it (no WebGL, tiles unreachable),
+and in the iOS/Android apps, the app shows its built-in chart view instead.
+
+The map only draws coastlines and place names. It does **not** provide vessel
+positions or AIS data: markers are positions saved in Supabase (coarsened to
+~10 km). Live vessel tracking would need a separate AIS provider.
+
+Location data is stored in Supabase:
+
+- `job_locations`: public coordinates for open crew offers.
+- `vessel_positions`: latest vessel positions for owned/open-job vessels.
+- `crew_locations`: crew opt-in locations; owners only see shared rows.
+
+Set `EXPO_PUBLIC_USE_MATCH_EDGE_FUNCTIONS=true` in production; local builds use
+the client scorer unless you also run the Supabase Edge Function runtime.
 
 ## Deploying / trying it beyond local
 

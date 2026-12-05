@@ -32,23 +32,64 @@ Deno.serve(async (req) => {
     const admin = createClient(url, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!);
     const { action } = await req.json().catch(() => ({ action: 'export' }));
 
+    // Private files live under `<uid>/` in these buckets.
+    const PRIVATE_BUCKETS = ['id-docs'];
+    const listOwnFiles = async (bucket: string) => {
+      const { data } = await admin.storage.from(bucket).list(uid, { limit: 1000 });
+      return (data ?? []).map((f) => `${uid}/${f.name}`);
+    };
+
     if (action === 'delete') {
+      // Remove stored documents first: deleting the auth user cascades table
+      // rows but NOT storage objects (GDPR erasure must cover both).
+      for (const bucket of PRIVATE_BUCKETS) {
+        const paths = await listOwnFiles(bucket);
+        if (paths.length) {
+          const { error: rmErr } = await admin.storage.from(bucket).remove(paths);
+          if (rmErr) return json({ error: 'could not delete stored documents' }, 500);
+        }
+      }
       const { error } = await admin.auth.admin.deleteUser(uid);
-      if (error) return json({ error: error.message }, 500);
+      if (error) return json({ error: 'could not delete account' }, 500);
       return json({ deleted: true });
     }
 
     // export (default)
-    const [appUser, crew, certs, applications, memberships, verifications, subscriptions] =
-      await Promise.all([
-        admin.from('users').select('*').eq('id', uid).maybeSingle(),
-        admin.from('crew_profiles').select('*').eq('user_id', uid).maybeSingle(),
-        admin.from('certifications').select('*').eq('crew_user_id', uid),
-        admin.from('applications').select('*').eq('crew_user_id', uid),
-        admin.from('owner_org_members').select('org_id, role').eq('user_id', uid),
-        admin.from('verifications').select('*').eq('user_id', uid),
-        admin.from('subscriptions').select('*').eq('user_id', uid),
-      ]);
+    const [
+      appUser,
+      crew,
+      certs,
+      applications,
+      memberships,
+      verifications,
+      subscriptions,
+      messages,
+      crewLocation,
+      availability,
+      support,
+      paymentPrefs,
+      notifications,
+      notificationSettings,
+      pushTokens,
+    ] = await Promise.all([
+      admin.from('users').select('*').eq('id', uid).maybeSingle(),
+      admin.from('crew_profiles').select('*').eq('user_id', uid).maybeSingle(),
+      admin.from('certifications').select('*').eq('crew_user_id', uid),
+      admin.from('applications').select('*').eq('crew_user_id', uid),
+      admin.from('owner_org_members').select('org_id, role').eq('user_id', uid),
+      admin.from('verifications').select('*').eq('user_id', uid),
+      admin.from('subscriptions').select('*').eq('user_id', uid),
+      admin.from('messages').select('*').or(`sender_id.eq.${uid},receiver_id.eq.${uid}`),
+      admin.from('crew_locations').select('*').eq('crew_user_id', uid).maybeSingle(),
+      admin.from('availability').select('*').eq('crew_user_id', uid),
+      admin.from('support_messages').select('*').eq('user_id', uid),
+      admin.from('payment_preferences').select('*').eq('user_id', uid).maybeSingle(),
+      admin.from('notifications').select('*').eq('user_id', uid),
+      admin.from('notification_settings').select('*').eq('user_id', uid).maybeSingle(),
+      admin.from('push_tokens').select('platform, updated_at').eq('user_id', uid),
+    ]);
+    const storedDocuments: Record<string, string[]> = {};
+    for (const bucket of PRIVATE_BUCKETS) storedDocuments[bucket] = await listOwnFiles(bucket);
 
     const orgIds = (memberships.data ?? []).map((m) => m.org_id);
     let orgs: unknown[] = [];
@@ -74,8 +115,18 @@ Deno.serve(async (req) => {
       jobs,
       verifications: verifications.data ?? [],
       subscriptions: subscriptions.data ?? [],
+      messages: messages.data ?? [],
+      crew_location: crewLocation.data,
+      availability: availability.data ?? [],
+      support_messages: support.data ?? [],
+      payment_preferences: paymentPrefs.data,
+      notifications: notifications.data ?? [],
+      notification_settings: notificationSettings.data,
+      push_devices: pushTokens.data ?? [],
+      stored_documents: storedDocuments,
     });
   } catch (e) {
-    return json({ error: String(e) }, 500);
+    console.error('account function failed', e);
+    return json({ error: 'internal error' }, 500);
   }
 });

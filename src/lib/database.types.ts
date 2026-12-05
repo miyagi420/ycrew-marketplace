@@ -1,4 +1,4 @@
-﻿export type Json =
+export type Json =
   | string
   | number
   | boolean
@@ -170,6 +170,47 @@ export type Database = {
           },
         ]
       }
+      crew_locations: {
+        Row: {
+          country: string | null
+          crew_user_id: string
+          label: string
+          lat: number
+          lng: number
+          place_id: string | null
+          share_with_owners: boolean
+          updated_at: string
+        }
+        Insert: {
+          country?: string | null
+          crew_user_id: string
+          label: string
+          lat: number
+          lng: number
+          place_id?: string | null
+          share_with_owners?: boolean
+          updated_at?: string
+        }
+        Update: {
+          country?: string | null
+          crew_user_id?: string
+          label?: string
+          lat?: number
+          lng?: number
+          place_id?: string | null
+          share_with_owners?: boolean
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "crew_locations_crew_user_id_fkey"
+            columns: ["crew_user_id"]
+            isOneToOne: true
+            referencedRelation: "crew_profiles"
+            referencedColumns: ["user_id"]
+          },
+        ]
+      }
       crew_profiles: {
         Row: {
           availability_end: string | null
@@ -252,6 +293,47 @@ export type Database = {
             columns: ["user_id"]
             isOneToOne: true
             referencedRelation: "users"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      job_locations: {
+        Row: {
+          country: string | null
+          job_id: string
+          label: string
+          lat: number
+          lng: number
+          place_id: string | null
+          source: string
+          updated_at: string
+        }
+        Insert: {
+          country?: string | null
+          job_id: string
+          label: string
+          lat: number
+          lng: number
+          place_id?: string | null
+          source?: string
+          updated_at?: string
+        }
+        Update: {
+          country?: string | null
+          job_id?: string
+          label?: string
+          lat?: number
+          lng?: number
+          place_id?: string | null
+          source?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "job_locations_job_id_fkey"
+            columns: ["job_id"]
+            isOneToOne: true
+            referencedRelation: "jobs"
             referencedColumns: ["id"]
           },
         ]
@@ -433,6 +515,76 @@ export type Database = {
           },
         ]
       }
+      notification_settings: {
+        Row: {
+          email_enabled: boolean
+          locale: string
+          push_enabled: boolean
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          email_enabled?: boolean
+          locale?: string
+          push_enabled?: boolean
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          email_enabled?: boolean
+          locale?: string
+          push_enabled?: boolean
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "notification_settings_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: true
+            referencedRelation: "users"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      notifications: {
+        Row: {
+          created_at: string
+          id: string
+          kind: string
+          link: string | null
+          params: Json
+          read_at: string | null
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          kind: string
+          link?: string | null
+          params?: Json
+          read_at?: string | null
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          kind?: string
+          link?: string | null
+          params?: Json
+          read_at?: string | null
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "notifications_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "users"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       owner_org_members: {
         Row: {
           created_at: string
@@ -499,6 +651,61 @@ export type Database = {
         }
         Relationships: []
       }
+      payment_preferences: {
+        Row: {
+          service_provider: string | null
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          service_provider?: string | null
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          service_provider?: string | null
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "payment_preferences_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: true
+            referencedRelation: "users"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      push_tokens: {
+        Row: {
+          platform: string | null
+          token: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          platform?: string | null
+          token: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          platform?: string | null
+          token?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "push_tokens_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "users"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       subscriptions: {
         Row: {
           created_at: string
@@ -550,6 +757,41 @@ export type Database = {
           },
         ]
       }
+      support_messages: {
+        Row: {
+          body: string
+          created_at: string
+          id: string
+          status: string
+          subject: string | null
+          user_id: string
+        }
+        Insert: {
+          body: string
+          created_at?: string
+          id?: string
+          status?: string
+          subject?: string | null
+          user_id: string
+        }
+        Update: {
+          body?: string
+          created_at?: string
+          id?: string
+          status?: string
+          subject?: string | null
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "support_messages_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "users"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       users: {
         Row: {
           created_at: string
@@ -580,6 +822,7 @@ export type Database = {
       verifications: {
         Row: {
           created_at: string
+          doc_path: string | null
           id: string
           kyc_provider: string | null
           kyc_provider_id: string | null
@@ -592,6 +835,7 @@ export type Database = {
         }
         Insert: {
           created_at?: string
+          doc_path?: string | null
           id?: string
           kyc_provider?: string | null
           kyc_provider_id?: string | null
@@ -604,6 +848,7 @@ export type Database = {
         }
         Update: {
           created_at?: string
+          doc_path?: string | null
           id?: string
           kyc_provider?: string | null
           kyc_provider_id?: string | null
@@ -620,6 +865,60 @@ export type Database = {
             columns: ["user_id"]
             isOneToOne: true
             referencedRelation: "users"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      vessel_positions: {
+        Row: {
+          heading: number | null
+          job_id: string | null
+          label: string | null
+          lat: number
+          lng: number
+          observed_at: string
+          source: string
+          speed_knots: number | null
+          updated_at: string
+          vessel_id: string
+        }
+        Insert: {
+          heading?: number | null
+          job_id?: string | null
+          label?: string | null
+          lat: number
+          lng: number
+          observed_at?: string
+          source?: string
+          speed_knots?: number | null
+          updated_at?: string
+          vessel_id: string
+        }
+        Update: {
+          heading?: number | null
+          job_id?: string | null
+          label?: string | null
+          lat?: number
+          lng?: number
+          observed_at?: string
+          source?: string
+          speed_knots?: number | null
+          updated_at?: string
+          vessel_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "vessel_positions_job_id_fkey"
+            columns: ["job_id"]
+            isOneToOne: false
+            referencedRelation: "jobs"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "vessel_positions_vessel_id_fkey"
+            columns: ["vessel_id"]
+            isOneToOne: true
+            referencedRelation: "vessels"
             referencedColumns: ["id"]
           },
         ]
@@ -682,6 +981,20 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      admin_verification_queue: {
+        Args: never
+        Returns: {
+          account_role: string
+          display_name: string
+          doc_path: string
+          email: string
+          kyc_status: string
+          notes: string
+          submitted_at: string
+          user_id: string
+        }[]
+      }
+      can_message: { Args: { p_other: string }; Returns: boolean }
       create_owner_org: {
         Args: { p_name: string; p_type?: string }
         Returns: {
@@ -703,9 +1016,54 @@ export type Database = {
         Args: never
         Returns: Database["public"]["Enums"]["role"]
       }
+      has_applied: { Args: { p_job: string }; Returns: boolean }
+      is_admin: { Args: never; Returns: boolean }
+      is_end_user: { Args: never; Returns: boolean }
+      is_identity_verified: { Args: { p_user: string }; Returns: boolean }
       is_org_member: { Args: { p_org: string }; Returns: boolean }
       is_owner_role: { Args: never; Returns: boolean }
+      job_employer_names: {
+        Args: { p_jobs: string[] }
+        Returns: {
+          employer: string
+          job_id: string
+        }[]
+      }
       job_owner: { Args: { p_job: string }; Returns: string }
+      notify_user: {
+        Args: { p_kind: string; p_link: string; p_params: Json; p_user: string }
+        Returns: undefined
+      }
+      register_push_token: {
+        Args: { p_platform?: string; p_token: string }
+        Returns: undefined
+      }
+      review_verification: {
+        Args: { p_approve: boolean; p_note?: string; p_user: string }
+        Returns: undefined
+      }
+      transition_application: {
+        Args: {
+          p_application: string
+          p_status: Database["public"]["Enums"]["application_status"]
+        }
+        Returns: {
+          cover_text: string | null
+          created_at: string
+          crew_user_id: string
+          expected_rate: number | null
+          id: string
+          job_id: string
+          status: Database["public"]["Enums"]["application_status"]
+          updated_at: string
+        }
+        SetofOptions: {
+          from: "*"
+          to: "applications"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
     }
     Enums: {
       application_status:

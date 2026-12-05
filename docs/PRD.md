@@ -1,8 +1,10 @@
 # PRD — Yacht Crew Marketplace (Cross-Platform)
 
-**Status:** Draft · **Owner:** founder · **Last updated:** 2026-06-02
+**Status:** Draft · **Owner:** founder · **Last updated:** 2026-11-30
 
-A two-sided marketplace that brokers the "handshake" between yacht/maritime employers (owners, captains, charter/management companies) and crew (deckhands, stews, engineers, chefs, skippers, etc.). Crew build verified profiles and apply to jobs; employers post jobs and review/recruit candidates. Full production target: native **iOS + Android** apps (App Store + Google Play) **and** web, premium/luxury UX. Functional peer: ycabin.com (independent implementation — no copied assets/code/brand).
+> **2026-11-30:** Business model and positioning are superseded by [ADR-0002](adr/0002-employer-paid-self-service.md): employer-paid, crew always free, self-service (not a recruitment agency). Rows changed below are marked *(ADR-0002)*.
+
+A professional hiring platform connecting yacht/maritime employers (owners, captains, charter/management companies) and crew (deckhands, stews, engineers, chefs, skippers, etc.). Crew build verified profiles and apply to jobs; employers post jobs and review/recruit candidates. Full production target: native **iOS + Android** apps (App Store + Google Play) **and** web, premium/luxury UX.
 
 ---
 
@@ -17,8 +19,8 @@ A two-sided marketplace that brokers the "handshake" between yacht/maritime empl
 | **Auth** | Supabase Auth — email/password + Google + Apple (Apple required by App Store rule 4.8 once Google present) |
 | **UI** | NativeWind + React Native Reusables; Reanimated + Moti for motion; luxury maritime palette (deep navy/charcoal + gold/brass) |
 | **i18n** | i18next + expo-localization; launch EN / FR / IT / ES; RTL-ready; strings externalized day one |
-| **Payments** | RevenueCat (Apple IAP + Google Play Billing + Stripe via Web Billing). Same price all platforms. Scaffold now, enforce later |
-| **Tiers (launch)** | Crew: Free / Pro (€9.99mo·€79yr) / Elite (€29.99mo). Owner: Free / Pro (€99mo). Defer Owner Agency/Enterprise |
+| **Payments** | *(ADR-0002)* Employer plans sold on the web via Stripe Billing; apps show no purchase UI. RevenueCat only as a fallback if app-store review requires in-app purchase parity |
+| **Tiers (launch)** | *(ADR-0002)* Crew: **always free** (no crew tiers). Employers: Free / paid plans; prices to be validated in interviews |
 | **Pipeline** | EAS Build + Submit + Update (OTA); web → Vercel; CI via GitHub (`miyagi420/ycrew-marketplace`) |
 | **Dev tooling** | graphify (codebase graph), /save + /resume, Supabase MCP + Context7 MCP |
 
