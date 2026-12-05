@@ -32,6 +32,10 @@ npm run web                 # open the app (http://localhost:8081)
 
 Demo logins (password `Passw0rd!`): `crew@demo.test`, `owner@demo.test`, `admin@demo.test` (reviews ID documents).
 
+The live site has the same `crew@demo.test` and `owner@demo.test` logins for trying the app (no admin
+account there). They are created by `scripts/seed-demo-live.mjs`, which needs the live service-role key in
+`SUPABASE_SERVICE_ROLE_KEY` (never commit it); its sample company, boat and job are labeled "Demo —".
+
 Run on a device: `npm run ios` / `npm run android` (Expo).
 
 ## Scripts
