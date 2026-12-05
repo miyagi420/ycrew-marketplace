@@ -304,7 +304,10 @@
   "certStatus": {
     "valid": "Valid",
     "expiring": "Expiring soon",
-    "expired": "Expired"
+    "expired": "Expired",
+    "banner_one": "{{count}} certification needs attention",
+    "banner_other": "{{count}} certifications need attention",
+    "review": "Review"
   },
   "match": {
     "reason": {

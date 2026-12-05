@@ -25,9 +25,7 @@ export function Screen({ children, scroll = true }: { children: ReactNode; scrol
     );
   }
   return (
-    <KeyboardAvoidingView
-      className="flex-1 bg-[#F7F4ED]"
-      behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+    <KeyboardAvoidingView className="flex-1 bg-[#F7F4ED]" behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
       <ScrollView
         className="flex-1 bg-[#F7F4ED]"
         contentContainerStyle={{ paddingHorizontal: 20, ...pad }}
@@ -90,9 +88,7 @@ export function Button({
           ? { backgroundColor: theme.primary }
           : { borderWidth: 1, borderColor: theme.primary, backgroundColor: '#FFFDF8' }
       }
-      className={`mb-3 items-center rounded-2xl py-4 active:opacity-80 ${
-        disabled || loading ? 'opacity-50' : ''
-      }`}>
+      className={`mb-3 items-center rounded-2xl py-4 active:opacity-80 ${disabled || loading ? 'opacity-50' : ''}`}>
       {loading ? (
         <ActivityIndicator color={primary ? theme.onPrimary : theme.primary} />
       ) : (
@@ -112,11 +108,12 @@ export function Card({ children, testID }: { children: ReactNode; testID?: strin
   );
 }
 
-export function Pill({ children, tone = 'gold' }: { children: ReactNode; tone?: 'gold' | 'green' | 'muted' }) {
+export function Pill({ children, tone = 'gold' }: { children: ReactNode; tone?: 'gold' | 'green' | 'muted' | 'red' }) {
   const tones = {
     gold: 'bg-[#FFE8D8] text-[#B45125]',
     green: 'bg-emerald-100 text-emerald-700',
     muted: 'bg-slate-100 text-slate-600',
+    red: 'bg-red-100 text-red-700',
   } as const;
   return (
     <View className={`self-start rounded-full px-2.5 py-1 ${tones[tone].split(' ')[0]}`}>

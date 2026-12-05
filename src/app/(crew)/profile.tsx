@@ -8,7 +8,8 @@ import { Button, Card, ErrorText, Field, H1, Pill, Screen } from '@/components/u
 import { useAuth } from '@/lib/auth';
 import { buildLocationDraft, upsertCrewLocation } from '@/lib/locations';
 import { supabase } from '@/lib/supabase';
-import { formatDate } from '@/lib/dates';
+import { certStatus } from '@/lib/certs';
+import { formatDate, todayIso } from '@/lib/dates';
 import { checkDateRange, isIsoDate, parseAmount } from '@/lib/validate';
 
 const csv = (s: string) =>
@@ -104,7 +105,9 @@ export default function CrewProfile() {
       return;
     }
     setBusy(true);
-    const completeness = [name, primaryRole, experience, homeport, languages, boatTypes, bio].filter((v) => v.trim()).length;
+    const completeness = [name, primaryRole, experience, homeport, languages, boatTypes, bio].filter((v) =>
+      v.trim(),
+    ).length;
     const { error } = await supabase
       .from('crew_profiles')
       .update({
@@ -176,12 +179,7 @@ export default function CrewProfile() {
       <Field label={t('crew.homeport')} value={homeport} onChangeText={setHomeport} />
       <Field label={t('crew.languagesCsv')} value={languages} onChangeText={setLanguages} />
       <Field label={t('crew.boatTypesCsv')} value={boatTypes} onChangeText={setBoatTypes} />
-      <Field
-        label={t('crew.minDayRate')}
-        value={minDayRate}
-        onChangeText={setMinDayRate}
-        keyboardType="decimal-pad"
-      />
+      <Field label={t('crew.minDayRate')} value={minDayRate} onChangeText={setMinDayRate} keyboardType="decimal-pad" />
       <DateField label={t('crew.availFrom')} value={availFrom} onChange={setAvailFrom} />
       <DateField label={t('crew.availTo')} value={availTo} onChange={setAvailTo} min={availFrom || undefined} />
       <Field
@@ -197,9 +195,7 @@ export default function CrewProfile() {
 
       <Text className="mb-2 mt-4 text-xs uppercase text-slate-600">{t('crew.locationSharing')}</Text>
       <Card>
-        <Text className="mb-3 text-base leading-relaxed text-slate-600">
-          {t('crew.locationSharingDesc')}
-        </Text>
+        <Text className="mb-3 text-base leading-relaxed text-slate-600">{t('crew.locationSharingDesc')}</Text>
         <PortPicker
           label={t('crew.currentPort')}
           place={locationLabel}
@@ -228,16 +224,30 @@ export default function CrewProfile() {
           <Text className="text-sm text-slate-500">—</Text>
         ) : (
           <View className="flex-row flex-wrap gap-2">
-            {certs.map((c) => (
-              <Pressable
-                key={c.id}
-                accessibilityLabel={t('crew.removeCert', { cert: c.type })}
-                onPress={() => removeCert(c.id)}>
-                <Pill>
-                  {`${c.type}${c.expiry_date ? ` · ${formatDate(c.expiry_date, i18n.language)}` : ''}  ×`}
-                </Pill>
-              </Pressable>
-            ))}
+            {certs.map((c) => {
+              const status = certStatus(c.expiry_date, todayIso());
+              const label = status === 'none' ? '' : ` · ${t(`certStatus.${status}`)}`;
+              return (
+                <Pressable
+                  key={c.id}
+                  testID="cert-pill"
+                  accessibilityLabel={t('crew.removeCert', { cert: c.type })}
+                  onPress={() => removeCert(c.id)}>
+                  <Pill
+                    tone={
+                      status === 'expired'
+                        ? 'red'
+                        : status === 'expiring'
+                          ? 'gold'
+                          : status === 'valid'
+                            ? 'green'
+                            : 'muted'
+                    }>
+                    {`${c.type}${c.expiry_date ? ` · ${formatDate(c.expiry_date, i18n.language)}` : ''}${label}  ×`}
+                  </Pill>
+                </Pressable>
+              );
+            })}
           </View>
         )}
       </Card>

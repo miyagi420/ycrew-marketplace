@@ -304,7 +304,11 @@
   "certStatus": {
     "valid": "Valida",
     "expiring": "In scadenza",
-    "expired": "Scaduta"
+    "expired": "Scaduta",
+    "banner_one": "{{count}} certificazione richiede attenzione",
+    "banner_many": "{{count}} certificazioni richiedono attenzione",
+    "banner_other": "{{count}} certificazioni richiedono attenzione",
+    "review": "Controlla"
   },
   "match": {
     "reason": {

@@ -304,7 +304,11 @@
   "certStatus": {
     "valid": "Válida",
     "expiring": "Próxima a vencer",
-    "expired": "Vencida"
+    "expired": "Vencida",
+    "banner_one": "{{count}} certificación necesita atención",
+    "banner_many": "{{count}} certificaciones necesitan atención",
+    "banner_other": "{{count}} certificaciones necesitan atención",
+    "review": "Revisar"
   },
   "match": {
     "reason": {
