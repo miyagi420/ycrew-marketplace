@@ -33,11 +33,14 @@
   "landing": {
     "brand": "Yachtly",
     "tagline": "Là où yachts et équipages se rencontrent.",
-    "subtitle": "Des profils d'équipage structurés, des offres claires et un recrutement que vous pilotez vous-même. Toujours gratuit pour l'équipage.",
-    "ctaCrew": "Trouver un poste",
-    "ctaOwner": "Recruter un équipage",
-    "haveAccount": "Vous avez déjà un compte ?",
-    "signIn": "Se connecter"
+    "signIn": "Se connecter",
+    "createAccount": "Créer un compte",
+    "point1": "Toujours gratuit pour l’équipage",
+    "point2": "Publiez des offres et examinez les candidatures au même endroit",
+    "point3": "Échangez directement avec capitaines et équipages",
+    "heroJobLabel": "Nouvelle offre",
+    "heroJob": "Matelot · Palma",
+    "heroProfile": "Profil complet"
   },
   "auth": {
     "signInTitle": "Bon retour",
@@ -80,7 +83,10 @@
     "whatFor": "Que recherchez-vous ?",
     "findCrew": "Recruter un équipage",
     "joinTrip": "Trouver un poste sur un yacht",
-    "aboutYou": "Créez votre compte."
+    "aboutYou": "Créez votre compte.",
+    "joinTripSub": "Membres d’équipage à la recherche de leur prochain poste. Toujours gratuit.",
+    "findCrewSub": "Capitaines, propriétaires et sociétés de gestion.",
+    "chooseRole": "Choisissez une option pour continuer."
   },
   "crew": {
     "map": "Carte",
@@ -298,7 +304,11 @@
   "certStatus": {
     "valid": "Valide",
     "expiring": "Expire bientôt",
-    "expired": "Expirée"
+    "expired": "Expirée",
+    "banner_one": "{{count}} certification demande votre attention",
+    "banner_many": "{{count}} certifications demandent votre attention",
+    "banner_other": "{{count}} certifications demandent votre attention",
+    "review": "Vérifier"
   },
   "match": {
     "reason": {

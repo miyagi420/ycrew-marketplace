@@ -1,7 +1,7 @@
 import { Link, useRouter } from 'expo-router';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { View } from 'react-native';
+import { Pressable, Text, View } from 'react-native';
 
 import { Button, ErrorText, Field, H1, Screen, Subtle } from '@/components/ui';
 import { useAuth } from '@/lib/auth';
@@ -30,7 +30,17 @@ export default function SignIn() {
 
   return (
     <Screen>
-      <View className="mt-10">
+      <View className="w-full max-w-[440px] self-center">
+        <Pressable
+          testID="signin-back"
+          accessibilityRole="button"
+          accessibilityLabel={t('common.back')}
+          onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))}
+          className="h-10 w-10 items-center justify-center">
+          <Text className="text-4xl text-[#122B49]">‹</Text>
+        </Pressable>
+      </View>
+      <View className="mt-6 w-full max-w-[440px] self-center">
         <H1>{t('auth.signInTitle')}</H1>
         <Subtle>{t('landing.brand')}</Subtle>
 

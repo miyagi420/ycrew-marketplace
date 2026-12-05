@@ -5,6 +5,7 @@ import { asLocale, isDigestKind, NOTIFICATION_KINDS, notificationText } from '..
 import { addMonths, daysBetween, formatDate, monthGrid, toIso, todayIso } from '../src/lib/dates.ts';
 import { activeFilterCount, EMPTY_FILTERS, filterJobs, holdsAllCerts } from '../src/lib/job-filter.ts';
 import { PORTS, searchPorts } from '../src/lib/ports.ts';
+import { certsNeedingAttention, certStatus } from '../src/lib/certs.ts';
 import { nextHiringActions } from '../src/lib/status.ts';
 
 // --- Calendar ---------------------------------------------------------------
@@ -109,4 +110,27 @@ test('notification text translates statuses and fills in missing names', () => {
   assert.equal(notificationText('nope', {}, 'en'), null);
   assert.equal(asLocale('de'), 'en');
   assert.ok(!isDigestKind('message') && isDigestKind('new_applicant'));
+});
+
+// --- Certification expiry ---------------------------------------------------
+
+test('cert status: none, valid, expiring within 90 days, expired', () => {
+  const today = '2030-01-01';
+  assert.equal(certStatus(null, today), 'none');
+  assert.equal(certStatus('not-a-date', today), 'none');
+  assert.equal(certStatus('2030-06-01', today), 'valid');
+  assert.equal(certStatus('2030-04-01', today), 'expiring'); // 90 days away
+  assert.equal(certStatus('2030-01-01', today), 'expiring'); // expires today
+  assert.equal(certStatus('2029-12-31', today), 'expired');
+});
+
+test('counts only expired or expiring certificates', () => {
+  const certs = [
+    { expiry_date: '2029-01-01' },
+    { expiry_date: '2030-02-01' },
+    { expiry_date: '2031-01-01' },
+    { expiry_date: null },
+  ];
+  assert.equal(certsNeedingAttention(certs, '2030-01-01'), 2);
+  assert.equal(certsNeedingAttention([], '2030-01-01'), 0);
 });

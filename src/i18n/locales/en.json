@@ -33,11 +33,14 @@
   "landing": {
     "brand": "Yachtly",
     "tagline": "Where yachts and crew meet.",
-    "subtitle": "Structured crew profiles, clear job posts and a hiring pipeline you run yourself. Always free for crew.",
-    "ctaCrew": "Find work",
-    "ctaOwner": "Hire crew",
-    "haveAccount": "Already have an account?",
-    "signIn": "Sign in"
+    "signIn": "Sign in",
+    "createAccount": "Create an account",
+    "point1": "Always free for crew",
+    "point2": "Post jobs and review applicants in one place",
+    "point3": "Message captains and crew directly",
+    "heroJobLabel": "New job",
+    "heroJob": "Deckhand · Palma",
+    "heroProfile": "Profile complete"
   },
   "auth": {
     "signInTitle": "Welcome back",
@@ -80,7 +83,10 @@
     "whatFor": "What are you here for?",
     "findCrew": "Hire yacht crew",
     "joinTrip": "Find work on a yacht",
-    "aboutYou": "Create your account."
+    "aboutYou": "Create your account.",
+    "joinTripSub": "Crew looking for their next job. Always free.",
+    "findCrewSub": "Captains, owners and management companies.",
+    "chooseRole": "Choose one to continue."
   },
   "crew": {
     "map": "Map",
@@ -298,7 +304,10 @@
   "certStatus": {
     "valid": "Valid",
     "expiring": "Expiring soon",
-    "expired": "Expired"
+    "expired": "Expired",
+    "banner_one": "{{count}} certification needs attention",
+    "banner_other": "{{count}} certifications need attention",
+    "review": "Review"
   },
   "match": {
     "reason": {

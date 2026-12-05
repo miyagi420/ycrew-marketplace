@@ -33,11 +33,14 @@
   "landing": {
     "brand": "Yachtly",
     "tagline": "Donde se encuentran yates y tripulación.",
-    "subtitle": "Perfiles de tripulación estructurados, ofertas claras y un proceso de selección que gestionas tú. Siempre gratis para la tripulación.",
-    "ctaCrew": "Buscar trabajo",
-    "ctaOwner": "Contratar tripulación",
-    "haveAccount": "¿Ya tienes una cuenta?",
-    "signIn": "Iniciar sesión"
+    "signIn": "Iniciar sesión",
+    "createAccount": "Crear una cuenta",
+    "point1": "Siempre gratis para la tripulación",
+    "point2": "Publica ofertas y revisa candidatos en un solo lugar",
+    "point3": "Habla directamente con capitanes y tripulantes",
+    "heroJobLabel": "Nueva oferta",
+    "heroJob": "Marinero · Palma",
+    "heroProfile": "Perfil completo"
   },
   "auth": {
     "signInTitle": "Bienvenido de nuevo",
@@ -80,7 +83,10 @@
     "whatFor": "¿Para qué estás aquí?",
     "findCrew": "Contratar tripulación",
     "joinTrip": "Encontrar trabajo en un yate",
-    "aboutYou": "Crea tu cuenta."
+    "aboutYou": "Crea tu cuenta.",
+    "joinTripSub": "Tripulantes que buscan su próximo trabajo. Siempre gratis.",
+    "findCrewSub": "Capitanes, armadores y empresas de gestión.",
+    "chooseRole": "Elige una opción para continuar."
   },
   "crew": {
     "map": "Mapa",
@@ -298,7 +304,11 @@
   "certStatus": {
     "valid": "Válida",
     "expiring": "Próxima a vencer",
-    "expired": "Vencida"
+    "expired": "Vencida",
+    "banner_one": "{{count}} certificación necesita atención",
+    "banner_many": "{{count}} certificaciones necesitan atención",
+    "banner_other": "{{count}} certificaciones necesitan atención",
+    "review": "Revisar"
   },
   "match": {
     "reason": {

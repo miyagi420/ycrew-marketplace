@@ -33,11 +33,14 @@
   "landing": {
     "brand": "Yachtly",
     "tagline": "Dove yacht ed equipaggio si incontrano.",
-    "subtitle": "Profili dell'equipaggio strutturati, offerte chiare e una selezione gestita da te. Sempre gratis per l'equipaggio.",
-    "ctaCrew": "Trova lavoro",
-    "ctaOwner": "Assumi equipaggio",
-    "haveAccount": "Hai già un account?",
-    "signIn": "Accedi"
+    "signIn": "Accedi",
+    "createAccount": "Crea un account",
+    "point1": "Sempre gratis per l’equipaggio",
+    "point2": "Pubblica offerte e valuta i candidati in un unico posto",
+    "point3": "Scrivi direttamente a comandanti ed equipaggi",
+    "heroJobLabel": "Nuova offerta",
+    "heroJob": "Marinaio · Palma",
+    "heroProfile": "Profilo completo"
   },
   "auth": {
     "signInTitle": "Bentornato",
@@ -80,7 +83,10 @@
     "whatFor": "Cosa cerchi qui?",
     "findCrew": "Assumere equipaggio",
     "joinTrip": "Trovare lavoro su uno yacht",
-    "aboutYou": "Crea il tuo account."
+    "aboutYou": "Crea il tuo account.",
+    "joinTripSub": "Membri d’equipaggio in cerca del prossimo lavoro. Sempre gratis.",
+    "findCrewSub": "Comandanti, armatori e società di gestione.",
+    "chooseRole": "Scegli un’opzione per continuare."
   },
   "crew": {
     "map": "Mappa",
@@ -298,7 +304,11 @@
   "certStatus": {
     "valid": "Valida",
     "expiring": "In scadenza",
-    "expired": "Scaduta"
+    "expired": "Scaduta",
+    "banner_one": "{{count}} certificazione richiede attenzione",
+    "banner_many": "{{count}} certificazioni richiedono attenzione",
+    "banner_other": "{{count}} certificazioni richiedono attenzione",
+    "review": "Controlla"
   },
   "match": {
     "reason": {

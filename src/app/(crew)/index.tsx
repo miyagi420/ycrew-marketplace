@@ -11,19 +11,10 @@ import { Button, Card, ErrorText, Field, Pill } from '@/components/ui';
 import { reasonLabel, tierLabel } from '@/lib/labels';
 import { useAuth } from '@/lib/auth';
 import { formatDate, todayIso } from '@/lib/dates';
-import {
-  activeFilterCount,
-  type ContractType,
-  EMPTY_FILTERS,
-  filterJobs,
-  type JobFilters,
-} from '@/lib/job-filter';
+import { certsNeedingAttention } from '@/lib/certs';
+import { activeFilterCount, type ContractType, EMPTY_FILTERS, filterJobs, type JobFilters } from '@/lib/job-filter';
 import { type JobExtras, loadJobExtras } from '@/lib/jobs';
-import {
-  fetchJobLocationPoints,
-  fetchVesselPositionPoints,
-  type MapPoint,
-} from '@/lib/locations';
+import { fetchJobLocationPoints, fetchVesselPositionPoints, type MapPoint } from '@/lib/locations';
 import { getRankedJobsForCrew, type RankedJob } from '@/lib/match-service';
 import { supabase } from '@/lib/supabase';
 import { parseAmount } from '@/lib/validate';
@@ -40,6 +31,7 @@ export default function CrewHome() {
   const [jobs, setJobs] = useState<BoardJob[]>([]);
   const [applied, setApplied] = useState<Set<string>>(new Set());
   const [myCerts, setMyCerts] = useState<string[]>([]);
+  const [certAttention, setCertAttention] = useState(0);
   const [mapPoints, setMapPoints] = useState<MapPoint[]>([]);
   const [selectedPoint, setSelectedPoint] = useState<MapPoint | null>(null);
   const [loading, setLoading] = useState(true);
@@ -53,7 +45,7 @@ export default function CrewHome() {
     const [ranked, { data: apps }, { data: certs }, jobPoints, vesselPoints] = await Promise.all([
       getRankedJobsForCrew(uid),
       supabase.from('applications').select('job_id').eq('crew_user_id', uid),
-      supabase.from('certifications').select('type').eq('crew_user_id', uid),
+      supabase.from('certifications').select('type, expiry_date').eq('crew_user_id', uid),
       fetchJobLocationPoints(),
       fetchVesselPositionPoints(),
     ]);
@@ -66,6 +58,7 @@ export default function CrewHome() {
     setJobs(ranked.map((j) => ({ ...j, ...extras.get(j.id) })));
     setApplied(new Set((apps ?? []).map((a) => a.job_id)));
     setMyCerts((certs ?? []).map((c) => c.type));
+    setCertAttention(certsNeedingAttention(certs ?? [], todayIso()));
     setMapPoints(nextPoints);
     setSelectedPoint((current) => current ?? nextPoints[0] ?? null);
     setLoading(false);
@@ -145,6 +138,20 @@ export default function CrewHome() {
             <NotificationBell />
           </View>
 
+          {certAttention > 0 ? (
+            <Pressable
+              testID="cert-attention"
+              accessibilityRole="button"
+              onPress={() => router.push('/profile')}
+              className="mb-3 flex-row items-center rounded-2xl border border-[#F2C9A8] bg-[#FFF1E6] px-4 py-3 active:opacity-80">
+              <Text className="mr-3 text-lg">⚠️</Text>
+              <Text className="flex-1 text-sm font-semibold text-[#8A3B12]">
+                {t('certStatus.banner', { count: certAttention })}
+              </Text>
+              <Text className="text-sm font-semibold text-[#B45125]">{t('certStatus.review')} ›</Text>
+            </Pressable>
+          ) : null}
+
           <View className="flex-row">
             <MapButton
               title={view === 'map' ? t('crew.list') : t('crew.map')}
@@ -197,9 +204,7 @@ export default function CrewHome() {
                 <View className="mb-2 flex-row items-start justify-between">
                   <View className="flex-1 pr-3">
                     <Text className="text-2xl font-semibold text-[#162B3A]">{j.title}</Text>
-                    <Text className="text-base text-[#5C6E7A]">
-                      {[j.role, j.employer].filter(Boolean).join(' · ')}
-                    </Text>
+                    <Text className="text-base text-[#5C6E7A]">{[j.role, j.employer].filter(Boolean).join(' · ')}</Text>
                   </View>
                   <Pill tone={j.score >= 75 ? 'green' : 'gold'}>
                     {j.score}% {tierLabel(t, j.score)}
@@ -376,9 +381,7 @@ function TripPreview({ point, job, onOpen }: { point: MapPoint; job?: BoardJob; 
           {point.kind === 'vessel' ? t('map.kindVessel') : t('map.kindJob')}
         </Text>
       </View>
-      <Text className="text-center text-base text-slate-400">
-        {job ? `${t('job.details')} ›` : t('map.tapMarker')}
-      </Text>
+      <Text className="text-center text-base text-slate-400">{job ? `${t('job.details')} ›` : t('map.tapMarker')}</Text>
     </View>
   );
   return job ? <Pressable onPress={() => onOpen(job.id)}>{body}</Pressable> : body;
