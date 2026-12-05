@@ -17,7 +17,7 @@ test('owner posts a job and a crew member applies', async ({ page }) => {
   const jobTitle = `E2E Deckhand ${stamp}`;
 
   const fillSignup = async (name: string, email: string) => {
-    // Step 1: role (pre-selected by the entry point) -> Step 2: account.
+    // Step 1: role (chosen by the caller) -> Step 2: account.
     await tid('onboarding-next').click();
     await tid('name').fill(name);
     await tid('email').fill(email);
@@ -28,7 +28,8 @@ test('owner posts a job and a crew member applies', async ({ page }) => {
 
   // --- Owner signs up and posts a job ---
   await page.goto('/');
-  await tid('cta-owner').click();
+  await tid('cta-signup').click();
+  await tid('role-OWNER').click();
   await fillSignup('E2E Owner', ownerEmail);
 
   await txt('Post a job').click();

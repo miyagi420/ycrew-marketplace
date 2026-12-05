@@ -27,7 +27,10 @@ export default function SignUp() {
   const { signUp } = useAuth();
 
   const [step, setStep] = useState(0);
-  const [role, setRole] = useState<AppRole>(params.role === 'OWNER' ? 'OWNER' : 'CREW');
+  // Preselected only when a link says so; otherwise the visitor picks.
+  const [role, setRole] = useState<AppRole | null>(
+    params.role === 'OWNER' ? 'OWNER' : params.role === 'CREW' ? 'CREW' : null,
+  );
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -42,7 +45,7 @@ export default function SignUp() {
       setError(t('auth.needAge'));
       return;
     }
-    if (!name.trim() || !email.trim() || !password) {
+    if (!role || !name.trim() || !email.trim() || !password) {
       setError(t('auth.requiredFields'));
       return;
     }
@@ -65,7 +68,7 @@ export default function SignUp() {
 
   if (checkEmail) {
     return (
-      <View className="flex-1 bg-white">
+      <View className="flex-1 bg-[#F7F4ED]">
         <BackHeader onBack={() => router.replace('/(auth)/sign-in')} />
         <View className="px-8 pt-16" testID="check-email">
           <Text className="mb-6 text-4xl font-normal leading-tight text-slate-950">{t('auth.checkEmailTitle')}</Text>
@@ -79,17 +82,29 @@ export default function SignUp() {
   }
   const next = () => {
     setError(null);
+    if (step === 0 && !role) {
+      setError(t('onboarding.chooseRole'));
+      return;
+    }
     if (!last) setStep((s) => s + 1);
     else onSubmit();
   };
 
   return (
-    <View className="flex-1 bg-white">
+    <View className="flex-1 bg-[#F7F4ED]">
       <BackHeader
-        onBack={() => (step === 0 ? router.back() : setStep((s) => s - 1))}
+        onBack={() => {
+          if (step > 0) setStep((s) => s - 1);
+          else if (router.canGoBack()) router.back();
+          else router.replace('/');
+        }}
         right={
-          <Pressable onPress={() => router.push('/(auth)/sign-in')} className="h-10 w-10 items-center justify-center">
-            <Text className="text-3xl text-slate-700">⇥</Text>
+          <Pressable
+            testID="signup-to-signin"
+            accessibilityRole="link"
+            onPress={() => router.push('/(auth)/sign-in')}
+            className="rounded-full border border-[#122B49]/30 px-4 py-2 active:opacity-70">
+            <Text className="text-sm font-semibold text-[#122B49]">{t('landing.signIn')}</Text>
           </Pressable>
         }
       />
@@ -100,22 +115,31 @@ export default function SignUp() {
         keyboardShouldPersistTaps="handled">
         {step === 0 ? (
           <View>
-            <Text className="mb-6 text-5xl font-normal leading-tight text-slate-950">
+            <Text className="mb-8 text-4xl font-semibold leading-tight tracking-tight text-[#122B49]">
               {t('onboarding.whatFor')}
             </Text>
 
-            <RoleRow
-              testID="role-OWNER"
-              title={t('onboarding.findCrew')}
-              selected={role === 'OWNER'}
-              onPress={() => setRole('OWNER')}
-            />
-            <RoleRow
+            <RoleCard
               testID="role-CREW"
               title={t('onboarding.joinTrip')}
+              subtitle={t('onboarding.joinTripSub')}
               selected={role === 'CREW'}
-              onPress={() => setRole('CREW')}
+              onPress={() => {
+                setRole('CREW');
+                setError(null);
+              }}
             />
+            <RoleCard
+              testID="role-OWNER"
+              title={t('onboarding.findCrew')}
+              subtitle={t('onboarding.findCrewSub')}
+              selected={role === 'OWNER'}
+              onPress={() => {
+                setRole('OWNER');
+                setError(null);
+              }}
+            />
+            <ErrorText>{error}</ErrorText>
           </View>
         ) : null}
 
@@ -168,7 +192,7 @@ export default function SignUp() {
         ) : null}
       </ScrollView>
 
-      <View className="bg-white px-8 pt-3" style={{ paddingBottom: insets.bottom + 18 }}>
+      <View className="bg-[#F7F4ED] px-8 pt-3" style={{ paddingBottom: insets.bottom + 18 }}>
         <ProgressBars step={step} total={STEPS} />
         <View className="h-8" />
         <FriendlyButton
@@ -182,25 +206,37 @@ export default function SignUp() {
   );
 }
 
-function RoleRow({
+function RoleCard({
   testID,
   title,
+  subtitle,
   selected,
   onPress,
 }: {
   testID: string;
   title: string;
+  subtitle: string;
   selected: boolean;
   onPress: () => void;
 }): ReactNode {
   return (
-    <Pressable testID={testID} onPress={onPress} className="mb-5 flex-row items-center justify-between">
-      <Text className="text-3xl text-slate-950">{title}</Text>
+    <Pressable
+      testID={testID}
+      accessibilityRole="radio"
+      accessibilityState={{ selected }}
+      onPress={onPress}
+      className={`mb-4 flex-row items-center gap-4 rounded-2xl border-2 bg-white p-5 active:opacity-80 ${
+        selected ? 'border-[#122B49]' : 'border-[#E7DED1]'
+      }`}>
+      <View className="flex-1">
+        <Text className="mb-1 text-xl font-semibold text-[#162B3A]">{title}</Text>
+        <Text className="text-sm leading-relaxed text-[#5C6E7A]">{subtitle}</Text>
+      </View>
       <View
-        className={`h-8 w-8 items-center justify-center rounded border-2 ${
-          selected ? 'border-blue-800 bg-blue-800' : 'border-slate-700'
+        className={`h-7 w-7 items-center justify-center rounded-full border-2 ${
+          selected ? 'border-[#122B49] bg-[#122B49]' : 'border-slate-400'
         }`}>
-        {selected ? <Text className="text-2xl leading-none text-white">✓</Text> : null}
+        {selected ? <Text className="text-sm font-bold text-white">✓</Text> : null}
       </View>
     </Pressable>
   );
