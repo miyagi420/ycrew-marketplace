@@ -344,6 +344,7 @@ export type Database = {
           closed_at: string | null
           contract_type: Database["public"]["Enums"]["contract_type"]
           created_at: string
+          crew_slot_id: string | null
           currency: string
           day_rate: number | null
           description: string | null
@@ -368,6 +369,7 @@ export type Database = {
           closed_at?: string | null
           contract_type?: Database["public"]["Enums"]["contract_type"]
           created_at?: string
+          crew_slot_id?: string | null
           currency?: string
           day_rate?: number | null
           description?: string | null
@@ -392,6 +394,7 @@ export type Database = {
           closed_at?: string | null
           contract_type?: Database["public"]["Enums"]["contract_type"]
           created_at?: string
+          crew_slot_id?: string | null
           currency?: string
           day_rate?: number | null
           description?: string | null
@@ -412,6 +415,13 @@ export type Database = {
           vessel_id?: string | null
         }
         Relationships: [
+          {
+            foreignKeyName: "jobs_crew_slot_id_fkey"
+            columns: ["crew_slot_id"]
+            isOneToOne: false
+            referencedRelation: "vessel_crew_slots"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "jobs_owner_org_id_fkey"
             columns: ["owner_org_id"]
@@ -869,6 +879,47 @@ export type Database = {
           },
         ]
       }
+      vessel_crew_slots: {
+        Row: {
+          created_at: string
+          custom_title: string | null
+          id: string
+          onboard: number
+          position: string
+          required: number
+          updated_at: string
+          vessel_id: string
+        }
+        Insert: {
+          created_at?: string
+          custom_title?: string | null
+          id?: string
+          onboard?: number
+          position: string
+          required: number
+          updated_at?: string
+          vessel_id: string
+        }
+        Update: {
+          created_at?: string
+          custom_title?: string | null
+          id?: string
+          onboard?: number
+          position?: string
+          required?: number
+          updated_at?: string
+          vessel_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "vessel_crew_slots_vessel_id_fkey"
+            columns: ["vessel_id"]
+            isOneToOne: false
+            referencedRelation: "vessels"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       vessel_positions: {
         Row: {
           heading: number | null
@@ -931,6 +982,7 @@ export type Database = {
           homeport: string | null
           id: string
           length_m: number | null
+          max_crew: number | null
           mmsi: string | null
           name: string
           notes: string | null
@@ -945,6 +997,7 @@ export type Database = {
           homeport?: string | null
           id?: string
           length_m?: number | null
+          max_crew?: number | null
           mmsi?: string | null
           name: string
           notes?: string | null
@@ -959,6 +1012,7 @@ export type Database = {
           homeport?: string | null
           id?: string
           length_m?: number | null
+          max_crew?: number | null
           mmsi?: string | null
           name?: string
           notes?: string | null
@@ -995,6 +1049,7 @@ export type Database = {
         }[]
       }
       can_message: { Args: { p_other: string }; Returns: boolean }
+      can_view_crew_cv: { Args: { p_crew: string }; Returns: boolean }
       create_owner_org: {
         Args: { p_name: string; p_type?: string }
         Returns: {

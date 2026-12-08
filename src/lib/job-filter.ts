@@ -18,6 +18,10 @@ export type JobFilters = {
   minDayRate: number | null;
   /** Only jobs whose required certificates the crew member holds. */
   qualifiedOnly: boolean;
+  /** Only this position (the job title stored in jobs.role, e.g. "Deckhand"). */
+  position: string | null;
+  /** Only jobs on this type of vessel (vessels.type, e.g. "Motor Yacht"). */
+  vesselType: string | null;
 };
 
 export const EMPTY_FILTERS: JobFilters = {
@@ -26,6 +30,8 @@ export const EMPTY_FILTERS: JobFilters = {
   startWithinDays: null,
   minDayRate: null,
   qualifiedOnly: false,
+  position: null,
+  vesselType: null,
 };
 
 export type FilterableJob = {
@@ -34,6 +40,7 @@ export type FilterableJob = {
   day_rate: number | null;
   location?: string | null;
   vessel?: string | null;
+  vessel_type?: string | null;
   employer?: string | null;
   contract_type?: string | null;
   start_date?: string | null;
@@ -65,12 +72,20 @@ export function filterJobs<T extends FilterableJob>(
     }
     if (f.minDayRate != null && (j.day_rate == null || j.day_rate < f.minDayRate)) return false;
     if (f.qualifiedOnly && !holdsAllCerts(j.requires_cert_types, ctx.certs)) return false;
+    if (f.position && j.role.trim().toLowerCase() !== f.position.trim().toLowerCase()) return false;
+    if (f.vesselType && (j.vessel_type ?? '').toLowerCase() !== f.vesselType.toLowerCase()) return false;
     return true;
   });
 }
 
 /** How many filters (besides the search text) are switched on. */
 export function activeFilterCount(f: JobFilters): number {
-  return [f.contract != null, f.startWithinDays != null, f.minDayRate != null, f.qualifiedOnly].filter(Boolean)
-    .length;
+  return [
+    f.contract != null,
+    f.startWithinDays != null,
+    f.minDayRate != null,
+    f.qualifiedOnly,
+    f.position != null,
+    f.vesselType != null,
+  ].filter(Boolean).length;
 }

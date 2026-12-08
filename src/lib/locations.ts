@@ -132,3 +132,15 @@ export async function upsertCrewLocation(crewUserId: string, location: LocationD
     share_with_owners: shareWithOwners,
   } as any);
 }
+
+/** The vessel's own location (shown to crew on the map only while it has an open vacancy). */
+export async function upsertVesselPosition(vesselId: string, location: LocationDraft) {
+  return supabase.from('vessel_positions').upsert({
+    vessel_id: vesselId,
+    label: location.label,
+    lat: location.lat,
+    lng: location.lng,
+    source: 'manual',
+    observed_at: new Date().toISOString(),
+  } as any);
+}

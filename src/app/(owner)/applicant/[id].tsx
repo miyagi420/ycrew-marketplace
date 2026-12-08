@@ -8,7 +8,8 @@ import { BackHeader } from '@/components/friendly';
 import { Button, Card, ErrorText, Pill } from '@/components/ui';
 import type { Database } from '@/lib/database.types';
 import { formatDate } from '@/lib/dates';
-import { reasonLabel, statusLabel, tierLabel } from '@/lib/labels';
+import { positionLabel, reasonLabel, statusLabel, tierLabel } from '@/lib/labels';
+import { openCv } from '@/lib/cv';
 import { calculateMatchScore, type CrewForMatch } from '@/lib/matching';
 import { nextHiringActions } from '@/lib/status';
 import { supabase } from '@/lib/supabase';
@@ -54,6 +55,7 @@ export default function Applicant() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [confirmReject, setConfirmReject] = useState(false);
+  const [cvError, setCvError] = useState(false);
 
   const load = useCallback(async () => {
     const { data } = await supabase
@@ -150,7 +152,7 @@ export default function Applicant() {
       ? [formatDate(profile.availability_start, i18n.language) || '…', formatDate(profile.availability_end, i18n.language) || '…'].join(' – ')
       : null;
   const facts: [string, string | null][] = [
-    [t('crew.primaryRole'), profile?.primary_role || null],
+    [t('crew.primaryRole'), profile?.primary_role ? positionLabel(t, profile.primary_role) : null],
     [t('applicant.otherRoles'), profile?.secondary_roles?.length ? profile.secondary_roles.join(', ') : null],
     [t('applicant.experience'), profile?.experience_months ? t('job.months', { count: profile.experience_months }) : null],
     [t('applicant.availability'), availability],
@@ -218,6 +220,25 @@ export default function Applicant() {
               </View>
             ))}
           {facts.every(([, v]) => !v) ? <Text className="text-base text-[#5C6E7A]">{t('applicant.emptyProfile')}</Text> : null}
+        </Card>
+
+        <Card testID="applicant-cv">
+          <View className="flex-row items-center justify-between">
+            <Text className="text-lg font-semibold text-[#0A1A2F]">{t('cv.title')}</Text>
+            {profile?.cv_url ? (
+              <Pressable
+                testID="open-applicant-cv"
+                onPress={async () => {
+                  setCvError(false);
+                  if (!(await openCv(app.crew_user_id))) setCvError(true);
+                }}>
+                <Text className="text-base font-semibold text-blue-800">{t('cv.open')} ›</Text>
+              </Pressable>
+            ) : (
+              <Text className="text-base text-[#5C6E7A]">{t('cv.notProvided')}</Text>
+            )}
+          </View>
+          {cvError ? <ErrorText>{t('cv.openFailed')}</ErrorText> : null}
         </Card>
 
         {profile?.bio ? (
