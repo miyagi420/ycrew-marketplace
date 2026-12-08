@@ -327,10 +327,16 @@ describe('GDPR — account export and erasure', () => {
       .from('id-docs')
       .upload(`${crew.id}/passport.jpg`, new Blob(['x']), { contentType: 'image/jpeg' });
     assert.equal(up.error, null);
+    const cv = await crew.client.storage
+      .from('crew-cvs')
+      .upload(`${crew.id}/cv.pdf`, new Blob(['%PDF-1.4'], { type: 'application/pdf' }), { contentType: 'application/pdf' });
+    assert.equal(cv.error, null);
     const res = await callAccount(crew, 'delete');
     assert.equal(res.status, 200);
     const { data: left } = await admin.storage.from('id-docs').list(crew.id);
     assert.equal(left.length, 0);
+    const { data: leftCv } = await admin.storage.from('crew-cvs').list(crew.id);
+    assert.equal(leftCv.length, 0);
   });
 });
 
@@ -529,5 +535,139 @@ describe('Notifications', () => {
       });
       assert.equal(res.status, 401);
     }
+  });
+});
+
+// ---------------------------------------------------------------------------
+// Vessel management, crew requirements and CVs (20261207000000)
+// ---------------------------------------------------------------------------
+
+/** An employer with a company and one vessel (max crew 10). */
+async function ownerWithVessel(tag) {
+  const owner = await ownerWithOpenJob(tag);
+  const { data: vessel, error } = await owner.client
+    .from('vessels')
+    .insert({ owner_org_id: owner.orgId, name: `Vessel ${tag}`, type: 'Motor Yacht', length_m: 40, max_crew: 10 })
+    .select('id')
+    .single();
+  if (error) throw error;
+  return { ...owner, vesselId: vessel.id };
+}
+
+describe('Vessels and crew requirements', () => {
+  test('only the vessel’s own company can see and change its crew requirements', async () => {
+    const owner = await ownerWithVessel('slotowner');
+    const rival = await ownerWithVessel('slotrival');
+    const crew = await signUp('slotcrew', { role: 'CREW', name: 'Alex' });
+
+    const mine = await owner.client
+      .from('vessel_crew_slots')
+      .insert({ vessel_id: owner.vesselId, position: 'deckhand', required: 2, onboard: 1 })
+      .select('id')
+      .single();
+    assert.equal(mine.error, null);
+
+    assert.deepEqual((await rival.client.from('vessel_crew_slots').select('id').eq('id', mine.data.id)).data, []);
+    assert.deepEqual((await crew.client.from('vessel_crew_slots').select('id').eq('id', mine.data.id)).data, []);
+    assert.ok(
+      (await rival.client.from('vessel_crew_slots').insert({ vessel_id: owner.vesselId, position: 'chef', required: 1 })).error,
+    );
+    await rival.client.from('vessel_crew_slots').update({ required: 0 }).eq('id', mine.data.id);
+    await rival.client.from('vessel_crew_slots').delete().eq('id', mine.data.id);
+    const { data } = await admin.from('vessel_crew_slots').select('required').eq('id', mine.data.id).single();
+    assert.equal(data.required, 2);
+  });
+
+  test('crew requirements cannot exceed the vessel’s maximum crew', async () => {
+    const owner = await ownerWithVessel('capowner');
+    assert.equal(
+      (await owner.client.from('vessel_crew_slots').insert({ vessel_id: owner.vesselId, position: 'deckhand', required: 8 })).error,
+      null,
+    );
+    assert.ok(
+      (await owner.client.from('vessel_crew_slots').insert({ vessel_id: owner.vesselId, position: 'chef', required: 3 })).error,
+    );
+    assert.ok((await owner.client.from('vessels').update({ max_crew: 5 }).eq('id', owner.vesselId)).error);
+    const { data } = await admin.from('vessels').select('max_crew').eq('id', owner.vesselId).single();
+    assert.equal(data.max_crew, 10);
+  });
+
+  test('an Other position needs a custom title, and a position is listed once per vessel', async () => {
+    const owner = await ownerWithVessel('otherowner');
+    const c = owner.client.from('vessel_crew_slots');
+    assert.ok((await c.insert({ vessel_id: owner.vesselId, position: 'other', required: 1 })).error);
+    assert.ok((await c.insert({ vessel_id: owner.vesselId, position: 'astronaut', required: 1 })).error);
+    assert.equal((await c.insert({ vessel_id: owner.vesselId, position: 'other', custom_title: 'Bosun', required: 1 })).error, null);
+    assert.ok((await c.insert({ vessel_id: owner.vesselId, position: 'other', custom_title: 'bosun', required: 1 })).error);
+  });
+
+  test('a vacancy cannot use another company’s vessel or another vessel’s position', async () => {
+    const owner = await ownerWithVessel('vacowner');
+    const rival = await ownerWithVessel('vacrival');
+    const { data: rivalSlot } = await rival.client
+      .from('vessel_crew_slots')
+      .insert({ vessel_id: rival.vesselId, position: 'chef', required: 1 })
+      .select('id')
+      .single();
+    const base = { owner_org_id: owner.orgId, title: 'Chef', role: 'Chef', start_date: '2030-01-01', status: 'DRAFT' };
+
+    assert.ok((await owner.client.from('jobs').insert({ ...base, vessel_id: rival.vesselId })).error);
+    assert.ok(
+      (await owner.client.from('jobs').insert({ ...base, vessel_id: owner.vesselId, crew_slot_id: rivalSlot.id })).error,
+    );
+    const { data: ownSlot } = await owner.client
+      .from('vessel_crew_slots')
+      .insert({ vessel_id: owner.vesselId, position: 'chef', required: 1 })
+      .select('id')
+      .single();
+    const ok = await owner.client
+      .from('jobs')
+      .insert({ ...base, vessel_id: owner.vesselId, crew_slot_id: ownSlot.id })
+      .select('id')
+      .single();
+    assert.equal(ok.error, null);
+    // Moving an existing vacancy onto a rival's vessel is refused too.
+    assert.ok((await owner.client.from('jobs').update({ vessel_id: rival.vesselId, crew_slot_id: null }).eq('id', ok.data.id)).error);
+  });
+});
+
+describe('Crew CVs', () => {
+  const pdf = () => new Blob(['%PDF-1.4\n% test cv\n'], { type: 'application/pdf' });
+
+  test('only the crew member and employers they applied to can open a CV', async () => {
+    const owner = await ownerWithOpenJob('cvowner');
+    const crew = await applicantOf(owner, 'cvcrew');
+    const otherOwner = await ownerWithOpenJob('cvother');
+    const otherCrew = await signUp('cvpeer', { role: 'CREW', name: 'Peer' });
+    const path = `${crew.id}/cv.pdf`;
+
+    const up = await crew.client.storage.from('crew-cvs').upload(path, pdf(), { contentType: 'application/pdf', upsert: true });
+    assert.equal(up.error, null);
+    assert.equal((await crew.client.from('crew_profiles').update({ cv_url: path }).eq('user_id', crew.id)).error, null);
+
+    assert.equal((await crew.client.storage.from('crew-cvs').createSignedUrl(path, 60)).error, null);
+    assert.equal((await owner.client.storage.from('crew-cvs').createSignedUrl(path, 60)).error, null);
+    assert.ok((await otherOwner.client.storage.from('crew-cvs').createSignedUrl(path, 60)).error);
+    assert.ok((await otherCrew.client.storage.from('crew-cvs').createSignedUrl(path, 60)).error);
+  });
+
+  test('crew cannot write into someone else’s CV folder or point their profile at it', async () => {
+    const victim = await signUp('cvvictim', { role: 'CREW', name: 'Victim' });
+    const attacker = await signUp('cvattacker', { role: 'CREW', name: 'Attacker' });
+    const up = await attacker.client.storage
+      .from('crew-cvs')
+      .upload(`${victim.id}/cv.pdf`, pdf(), { contentType: 'application/pdf', upsert: true });
+    assert.ok(up.error);
+    assert.ok(
+      (await attacker.client.from('crew_profiles').update({ cv_url: `${victim.id}/cv.pdf` }).eq('user_id', attacker.id)).error,
+    );
+  });
+
+  test('only PDFs are accepted as CVs', async () => {
+    const crew = await signUp('cvtype', { role: 'CREW', name: 'Alex' });
+    const up = await crew.client.storage
+      .from('crew-cvs')
+      .upload(`${crew.id}/cv.pdf`, new Blob(['<html>'], { type: 'text/html' }), { contentType: 'text/html' });
+    assert.ok(up.error);
   });
 });

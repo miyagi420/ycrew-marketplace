@@ -9,6 +9,7 @@ import { useAuth } from '@/lib/auth';
 import { todayIso } from '@/lib/dates';
 import type { ContractType } from '@/lib/job-filter';
 import { buildLocationDraft, upsertJobLocation } from '@/lib/locations';
+import { MAX_CUSTOM_TITLE, POSITION_CODES, type PositionCode, positionFromTitle, positionTitle, samePosition } from '@/lib/positions';
 import { supabase } from '@/lib/supabase';
 import { isIsoDate, parseAmount } from '@/lib/validate';
 
@@ -25,11 +26,16 @@ export default function PostJob() {
   const router = useRouter();
   const { session } = useAuth();
   const uid = session!.user.id;
-  const { id: editId } = useLocalSearchParams<{ id?: string }>();
+  const { id: editId, vessel: vesselParam, slot: slotParam } = useLocalSearchParams<{
+    id?: string;
+    vessel?: string;
+    slot?: string;
+  }>();
   const editing = !!editId;
 
   const [title, setTitle] = useState('');
-  const [role, setRole] = useState('');
+  const [positionCode, setPositionCode] = useState<PositionCode | null>(null);
+  const [customPosition, setCustomPosition] = useState('');
   const [contract, setContract] = useState<ContractType>('SEASONAL');
   const [startDate, setStartDate] = useState('');
   const [originalStart, setOriginalStart] = useState('');
@@ -38,8 +44,9 @@ export default function PostJob() {
   const [dayRate, setDayRate] = useState('');
   const [monthlyRate, setMonthlyRate] = useState('');
   const [certs, setCerts] = useState('');
-  const [vesselId, setVesselId] = useState<string | null>(null);
+  const [vesselId, setVesselId] = useState<string | null>(vesselParam ?? null);
   const [boats, setBoats] = useState<{ id: string; name: string }[]>([]);
+  const [vesselSlots, setVesselSlots] = useState<{ id: string; position: string; custom_title: string | null }[]>([]);
   const [description, setDescription] = useState('');
   const [itinerary, setItinerary] = useState('');
   const [accommodation, setAccommodation] = useState('');
@@ -59,14 +66,42 @@ export default function PostJob() {
         const { data } = await supabase.from('vessels').select('id, name').in('owner_org_id', orgIds).order('name');
         setBoats(data ?? []);
       }
-      if (!editId) return;
+      if (!editId) {
+        // Opened from a vessel: start from its open position and its location.
+        if (slotParam) {
+          const { data: slot } = await supabase
+            .from('vessel_crew_slots')
+            .select('position, custom_title')
+            .eq('id', slotParam)
+            .maybeSingle();
+          if (slot) {
+            setPositionCode(slot.position as PositionCode);
+            setCustomPosition(slot.custom_title ?? '');
+          }
+        }
+        if (vesselParam) {
+          const { data: pos } = await supabase
+            .from('vessel_positions')
+            .select('label, lat, lng')
+            .eq('vessel_id', vesselParam)
+            .maybeSingle();
+          if (pos) {
+            setPlace(pos.label ?? '');
+            setLat(String(pos.lat));
+            setLng(String(pos.lng));
+          }
+        }
+        return;
+      }
       const [{ data: job }, { data: loc }] = await Promise.all([
         supabase.from('jobs').select('*').eq('id', editId).maybeSingle(),
         supabase.from('job_locations').select('label, lat, lng').eq('job_id', editId).maybeSingle(),
       ]);
       if (!job) return;
       setTitle(job.title);
-      setRole(job.role);
+      const pos = positionFromTitle(job.role);
+      setPositionCode(pos.code);
+      setCustomPosition(pos.custom);
       setContract(job.contract_type as ContractType);
       setStartDate(job.start_date);
       setOriginalStart(job.start_date);
@@ -87,7 +122,20 @@ export default function PostJob() {
         setHadLocation(true);
       }
     })();
-  }, [uid, editId]);
+  }, [uid, editId, vesselParam, slotParam]);
+
+  // The chosen vessel's crew requirements, so the vacancy links to its position.
+  useEffect(() => {
+    if (!vesselId) {
+      setVesselSlots([]);
+      return;
+    }
+    supabase
+      .from('vessel_crew_slots')
+      .select('id, position, custom_title')
+      .eq('vessel_id', vesselId)
+      .then(({ data }) => setVesselSlots(data ?? []));
+  }, [vesselId]);
 
   const ensureOrg = async (): Promise<string | null> => {
     const { data: members } = await supabase
@@ -113,10 +161,16 @@ export default function PostJob() {
   const submit = async (publish: boolean | null) => {
     setError(null);
     const start = startDate.trim();
-    if (!title.trim() || !role.trim() || !start) {
-      setError(t('owner.requiredJob'));
+    const role = positionCode ? positionTitle(positionCode, customPosition) : '';
+    if (!role || role.length > MAX_CUSTOM_TITLE || !start) {
+      setError(t(positionCode === 'other' && !role ? 'owner.customPositionRequired' : 'owner.requiredJob'));
       return;
     }
+    const vesselName = boats.find((b) => b.id === vesselId)?.name;
+    const jobTitle = title.trim() || (vesselName ? `${role} · ${vesselName}` : role);
+    const slot = positionCode
+      ? vesselSlots.find((s) => samePosition(s, { position: positionCode, custom_title: customPosition }))
+      : undefined;
     // A new or moved start date must be today or later; an unchanged one may have passed.
     if (!isIsoDate(start) || (start !== originalStart && start < todayIso())) {
       setError(t('owner.badDate'));
@@ -138,8 +192,8 @@ export default function PostJob() {
     setBusy(true);
 
     const fields = {
-      title: title.trim(),
-      role: role.trim(),
+      title: jobTitle,
+      role,
       contract_type: contract,
       start_date: start,
       duration_days: days == null ? null : Math.round(days as number),
@@ -148,6 +202,7 @@ export default function PostJob() {
       monthly_rate: monthly as number | null,
       requires_cert_types: csv(certs),
       vessel_id: vesselId,
+      crew_slot_id: slot?.id ?? null,
       description: description.trim() || null,
       itinerary: itinerary.trim() || null,
       accommodation: accommodation.trim() || null,
@@ -192,6 +247,7 @@ export default function PostJob() {
     else if (jobId && hadLocation && !location) await supabase.from('job_locations').delete().eq('job_id', jobId);
     setBusy(false);
     if (editing) router.back();
+    else if (vesselParam) router.replace(`/vessel/${vesselParam}`);
     else router.replace('/(owner)');
   };
 
@@ -203,8 +259,32 @@ export default function PostJob() {
       <H1>{editing ? t('owner.editJob') : t('owner.postJob')}</H1>
       <Text className="mb-5 text-sm text-slate-600">{t('owner.postJobSub')}</Text>
 
-      <Field testID="job-title" label={t('owner.jobTitle')} value={title} onChangeText={setTitle} />
-      <Field testID="job-role" label={t('owner.role')} value={role} onChangeText={setRole} />
+      <ChipSelect<PositionCode>
+        label={t('owner.position')}
+        value={positionCode}
+        onChange={setPositionCode}
+        options={[
+          ...POSITION_CODES.map((c) => ({ value: c as PositionCode, label: t(`positions.${c}`), testID: `position-${c}` })),
+          { value: 'other', label: t('positions.other'), testID: 'position-other' },
+        ]}
+      />
+      {positionCode === 'other' ? (
+        <Field
+          testID="job-custom-position"
+          label={t('owner.customPosition')}
+          placeholder={t('vessel.customTitleHint')}
+          value={customPosition}
+          onChangeText={setCustomPosition}
+          maxLength={MAX_CUSTOM_TITLE}
+        />
+      ) : null}
+      <Field
+        testID="job-title"
+        label={t('owner.jobTitleOptional')}
+        placeholder={t('owner.jobTitleHint')}
+        value={title}
+        onChangeText={setTitle}
+      />
       <ChipSelect<ContractType>
         label={t('job.contract')}
         value={contract}

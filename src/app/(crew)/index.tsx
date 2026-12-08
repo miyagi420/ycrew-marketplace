@@ -8,7 +8,8 @@ import { FriendlyPage, NotificationBell } from '@/components/friendly';
 import { ChipSelect, ToggleRow } from '@/components/inputs';
 import { VoyageMap } from '@/components/voyage-map';
 import { Button, Card, ErrorText, Field, Pill } from '@/components/ui';
-import { reasonLabel, tierLabel } from '@/lib/labels';
+import { positionLabel, reasonLabel, tierLabel, vesselTypeLabel } from '@/lib/labels';
+import { POSITION_CODES, POSITION_TITLES, VESSEL_TYPES } from '@/lib/positions';
 import { useAuth } from '@/lib/auth';
 import { formatDate, todayIso } from '@/lib/dates';
 import { certsNeedingAttention } from '@/lib/certs';
@@ -204,7 +205,14 @@ export default function CrewHome() {
                 <View className="mb-2 flex-row items-start justify-between">
                   <View className="flex-1 pr-3">
                     <Text className="text-2xl font-semibold text-[#162B3A]">{j.title}</Text>
-                    <Text className="text-base text-[#5C6E7A]">{[j.role, j.employer].filter(Boolean).join(' · ')}</Text>
+                    <Text className="text-base text-[#5C6E7A]">
+                      {[positionLabel(t, j.role), j.employer].filter(Boolean).join(' · ')}
+                    </Text>
+                    {j.vessel ? (
+                      <Text className="text-sm text-[#5C6E7A]">
+                        ⛵ {[j.vessel, j.vessel_type ? vesselTypeLabel(t, j.vessel_type) : null].filter(Boolean).join(' · ')}
+                      </Text>
+                    ) : null}
                   </View>
                   <Pill tone={j.score >= 75 ? 'green' : 'gold'}>
                     {j.score}% {tierLabel(t, j.score)}
@@ -303,6 +311,25 @@ function FiltersSheet({
               <Text className="text-base text-[#5C6E7A]">{t('picker.close')}</Text>
             </Pressable>
           </View>
+          <ScrollView style={{ maxHeight: 420 }} keyboardShouldPersistTaps="handled">
+          <ChipSelect<string>
+            label={t('search.position')}
+            allowNone
+            value={draft.position}
+            onChange={(position) => setDraft((d) => ({ ...d, position }))}
+            options={POSITION_CODES.map((c) => ({
+              value: POSITION_TITLES[c],
+              label: t(`positions.${c}`),
+              testID: `filter-position-${c}`,
+            }))}
+          />
+          <ChipSelect<string>
+            label={t('search.vesselType')}
+            allowNone
+            value={draft.vesselType}
+            onChange={(vesselType) => setDraft((d) => ({ ...d, vesselType }))}
+            options={VESSEL_TYPES.map((v) => ({ value: v, label: vesselTypeLabel(t, v), testID: `filter-vessel-${v}` }))}
+          />
           <ChipSelect<ContractType>
             label={t('job.contract')}
             allowNone
@@ -339,6 +366,7 @@ function FiltersSheet({
             value={draft.qualifiedOnly}
             onChange={(qualifiedOnly) => setDraft((d) => ({ ...d, qualifiedOnly }))}
           />
+          </ScrollView>
           <ErrorText>{error}</ErrorText>
           <Button testID="apply-filters" title={t('search.show')} onPress={done} />
           <Pressable

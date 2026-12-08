@@ -33,7 +33,7 @@ Deno.serve(async (req) => {
     const { action } = await req.json().catch(() => ({ action: 'export' }));
 
     // Private files live under `<uid>/` in these buckets.
-    const PRIVATE_BUCKETS = ['id-docs'];
+    const PRIVATE_BUCKETS = ['id-docs', 'crew-cvs'];
     const listOwnFiles = async (bucket: string) => {
       const { data } = await admin.storage.from(bucket).list(uid, { limit: 1000 });
       return (data ?? []).map((f) => `${uid}/${f.name}`);

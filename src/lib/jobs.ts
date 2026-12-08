@@ -14,6 +14,7 @@ export type JobExtras = {
   requires_cert_types: string[];
   location: string | null;
   vessel: string | null;
+  vessel_type: string | null;
   employer: string | null;
 };
 
@@ -49,10 +50,10 @@ export async function loadJobExtras(jobIds: string[]): Promise<Map<string, JobEx
   > & { job_locations: { label: string } | { label: string }[] | null })[];
 
   const vesselIds = rows.map((r) => r.vessel_id).filter((v): v is string => !!v);
-  const vessels = new Map<string, string>();
+  const vessels = new Map<string, { name: string; type: string }>();
   if (vesselIds.length) {
-    const { data } = await supabase.from('vessels').select('id, name').in('id', vesselIds);
-    (data ?? []).forEach((v) => vessels.set(v.id, v.name));
+    const { data } = await supabase.from('vessels').select('id, name, type').in('id', vesselIds);
+    (data ?? []).forEach((v) => vessels.set(v.id, { name: v.name, type: v.type }));
   }
 
   for (const r of rows) {
@@ -63,7 +64,8 @@ export async function loadJobExtras(jobIds: string[]): Promise<Map<string, JobEx
       duration_days: r.duration_days,
       requires_cert_types: r.requires_cert_types ?? [],
       location: loc?.label ?? null,
-      vessel: r.vessel_id ? (vessels.get(r.vessel_id) ?? null) : null,
+      vessel: r.vessel_id ? (vessels.get(r.vessel_id)?.name ?? null) : null,
+      vessel_type: r.vessel_id ? (vessels.get(r.vessel_id)?.type ?? null) : null,
       employer: names.get(r.id) ?? null,
     });
   }

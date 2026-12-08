@@ -126,8 +126,13 @@ export default function OwnerHome() {
             <Benefit label={t('owner.benefitBroadcast')} text={t('owner.benefitBroadcastText')} />
             <Benefit label={t('owner.benefitRealtime')} text={t('owner.benefitRealtimeText')} />
             <Benefit label={t('owner.benefitPrivacy')} text={t('owner.benefitPrivacyText')} />
-            <View className="mt-8 w-56">
-              <Button title={t('owner.postJob')} onPress={() => router.push('/(owner)/post-job')} />
+            <View className="mt-8 w-64">
+              <Button
+                testID="home-vessels"
+                title={t('owner.registerVessel')}
+                onPress={() => router.push('/vessel-edit')}
+              />
+              <Button title={t('owner.postJob')} variant="outline" onPress={() => router.push('/(owner)/post-job')} />
             </View>
           </View>
         ) : null}
@@ -139,8 +144,18 @@ export default function OwnerHome() {
         {tab !== 'Crew Map' && visibleJobs.length > 0 ? (
           <View>
             {tab === 'Active' ? (
-              <View className="mb-4">
-                <Button title={t('owner.postJob')} onPress={() => router.push('/(owner)/post-job')} />
+              <View className="mb-4 flex-row gap-3">
+                <View className="flex-1">
+                  <Button title={t('owner.postJob')} onPress={() => router.push('/(owner)/post-job')} />
+                </View>
+                <View className="flex-1">
+                  <Button
+                    testID="home-vessels"
+                    title={t('owner.myVessels')}
+                    variant="outline"
+                    onPress={() => router.push('/boats')}
+                  />
+                </View>
               </View>
             ) : null}
             {visibleJobs.map((j) => (

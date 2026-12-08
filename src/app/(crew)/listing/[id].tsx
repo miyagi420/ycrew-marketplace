@@ -1,7 +1,7 @@
 import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
 import { useCallback, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ActivityIndicator, ScrollView, Text, View } from 'react-native';
+import { ActivityIndicator, Pressable, ScrollView, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { BackHeader } from '@/components/friendly';
@@ -10,7 +10,8 @@ import { useAuth } from '@/lib/auth';
 import { formatDate } from '@/lib/dates';
 import { holdsAllCerts } from '@/lib/job-filter';
 import { type JobDetail, loadJobDetail } from '@/lib/jobs';
-import { reasonLabel, statusLabel, tierLabel } from '@/lib/labels';
+import { positionLabel, reasonLabel, statusLabel, tierLabel, vesselTypeLabel } from '@/lib/labels';
+import { formatLength } from '@/lib/positions';
 import { calculateMatchScore, type CrewForMatch } from '@/lib/matching';
 import { supabase } from '@/lib/supabase';
 
@@ -32,6 +33,7 @@ export default function JobListing() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [confirmWithdraw, setConfirmWithdraw] = useState(false);
+  const [hasCv, setHasCv] = useState(true);
 
   const load = useCallback(async () => {
     if (!uid || !id) return;
@@ -44,6 +46,7 @@ export default function JobListing() {
     setApplication(app ?? null);
     const certs = ((profile?.certifications ?? []) as { type: string }[]).map((c) => c.type);
     setMyCerts(certs);
+    setHasCv(!!profile?.cv_url);
     if (detail && profile) {
       setMatch(
         calculateMatchScore(profile as unknown as CrewForMatch, {
@@ -136,12 +139,12 @@ export default function JobListing() {
     .filter(Boolean)
     .join(' · ');
   const vessel = job.vesselInfo
-    ? [job.vesselInfo.name, job.vesselInfo.type, job.vesselInfo.length_m ? `${job.vesselInfo.length_m} m` : null, job.vesselInfo.flag_state]
+    ? [job.vesselInfo.name, vesselTypeLabel(t, job.vesselInfo.type), job.vesselInfo.length_m ? formatLength(job.vesselInfo.length_m) : null, job.vesselInfo.flag_state]
         .filter(Boolean)
         .join(' · ')
     : null;
   const facts: [string, string | null][] = [
-    [t('owner.role'), job.role],
+    [t('owner.position'), positionLabel(t, job.role)],
     [t('job.contract'), t(`job.contractType.${job.contract_type}`)],
     [t('job.starts'), formatDate(job.start_date, i18n.language)],
     [t('job.duration'), job.duration_days ? t('job.days', { count: job.duration_days }) : null],
@@ -233,7 +236,18 @@ export default function JobListing() {
         <View className="mt-3">
           <ErrorText>{error}</ErrorText>
           {!application && isOpen ? (
-            <Button testID="listing-apply" title={t('crew.apply')} onPress={apply} loading={busy} />
+            <>
+              <Text className="mb-3 text-sm text-[#5C6E7A]">{t('job.sharedOnApply')}</Text>
+              {!hasCv ? (
+                <Pressable
+                  testID="add-cv-hint"
+                  onPress={() => router.push('/profile')}
+                  className="mb-3 rounded-2xl border border-[#F2C9A8] bg-[#FFF1E6] px-4 py-3">
+                  <Text className="text-sm font-semibold text-[#8A3B12]">{t('job.noCvHint')} ›</Text>
+                </Pressable>
+              ) : null}
+              <Button testID="listing-apply" title={t('crew.apply')} onPress={apply} loading={busy} />
+            </>
           ) : null}
           {!application && !isOpen ? <Text className="mb-3 text-base text-[#5C6E7A]">{t('job.noLongerOpen')}</Text> : null}
           {application ? (

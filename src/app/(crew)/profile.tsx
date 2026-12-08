@@ -3,12 +3,14 @@ import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, Text, View } from 'react-native';
 
-import { DateField, PortPicker, ToggleRow } from '@/components/inputs';
+import { ChipSelect, DateField, PortPicker, ToggleRow } from '@/components/inputs';
 import { Button, Card, ErrorText, Field, H1, Pill, Screen } from '@/components/ui';
 import { useAuth } from '@/lib/auth';
 import { buildLocationDraft, upsertCrewLocation } from '@/lib/locations';
 import { supabase } from '@/lib/supabase';
 import { certStatus } from '@/lib/certs';
+import { openCv, pickAndUploadCv, removeCv } from '@/lib/cv';
+import { POSITION_CODES, POSITION_TITLES } from '@/lib/positions';
 import { formatDate, todayIso } from '@/lib/dates';
 import { checkDateRange, isIsoDate, parseAmount } from '@/lib/validate';
 
@@ -45,6 +47,9 @@ export default function CrewProfile() {
   const [error, setError] = useState<string | null>(null);
   const [saved, setSaved] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [hasCv, setHasCv] = useState(false);
+  const [cvBusy, setCvBusy] = useState(false);
+  const [cvMessage, setCvMessage] = useState<{ ok: boolean; text: string } | null>(null);
 
   const loadCerts = async () => {
     const { data } = await supabase
@@ -74,6 +79,7 @@ export default function CrewProfile() {
         setMinDayRate(data.min_day_rate != null ? String(data.min_day_rate) : '');
         setAvailFrom(data.availability_start ?? '');
         setAvailTo(data.availability_end ?? '');
+        setHasCv(!!data.cv_url);
       }
       if (location) {
         setLocationLabel(location.label ?? '');
@@ -132,6 +138,32 @@ export default function CrewProfile() {
     } else setSaved(true);
   };
 
+  const uploadCv = async () => {
+    setCvMessage(null);
+    setCvBusy(true);
+    const result = await pickAndUploadCv(uid);
+    setCvBusy(false);
+    if (result === 'cancelled') return;
+    if (result === 'ok') {
+      setHasCv(true);
+      setCvMessage({ ok: true, text: t('cv.uploaded') });
+    } else setCvMessage({ ok: false, text: t(`cv.error.${result}`) });
+  };
+
+  const deleteCv = async () => {
+    setCvMessage(null);
+    setCvBusy(true);
+    const ok = await removeCv(uid);
+    setCvBusy(false);
+    if (ok) setHasCv(false);
+    else setCvMessage({ ok: false, text: t('common.saveFailed') });
+  };
+
+  const viewCv = async () => {
+    setCvMessage(null);
+    if (!(await openCv(uid))) setCvMessage({ ok: false, text: t('cv.openFailed') });
+  };
+
   const addCert = async () => {
     setCertError(null);
     const type = certType.trim().toUpperCase();
@@ -169,6 +201,11 @@ export default function CrewProfile() {
 
       <Field testID="profile-name" label={t('crew.name')} value={name} onChangeText={setName} />
       <Field testID="primary-role" label={t('crew.primaryRole')} value={primaryRole} onChangeText={setPrimaryRole} />
+      <ChipSelect<string>
+        value={POSITION_CODES.map((c) => POSITION_TITLES[c]).find((p) => p.toLowerCase() === primaryRole.trim().toLowerCase()) ?? null}
+        onChange={(v) => v && setPrimaryRole(v)}
+        options={POSITION_CODES.map((c) => ({ value: POSITION_TITLES[c], label: t(`positions.${c}`) }))}
+      />
       <Field
         testID="experience"
         label={t('crew.experienceMonths')}
@@ -217,6 +254,38 @@ export default function CrewProfile() {
         </View>
       ) : null}
       <Button testID="save-profile" title={t('crew.save')} onPress={save} loading={busy} />
+
+      <Text className="mb-2 mt-4 text-xs uppercase text-slate-600">{t('cv.title')}</Text>
+      <Card testID="cv-card">
+        <Text className="mb-3 text-base leading-relaxed text-slate-600">{t('cv.sub')}</Text>
+        <View className="mb-3 flex-row">
+          <Pill tone={hasCv ? 'green' : 'muted'}>{hasCv ? t('cv.onFile') : t('cv.none')}</Pill>
+        </View>
+        {cvMessage ? (
+          cvMessage.ok ? (
+            <Text className="mb-2 text-sm text-[#0F766E]">{cvMessage.text}</Text>
+          ) : (
+            <ErrorText>{cvMessage.text}</ErrorText>
+          )
+        ) : null}
+        <Button
+          testID="upload-cv"
+          title={hasCv ? t('cv.replace') : t('cv.upload')}
+          variant={hasCv ? 'outline' : 'primary'}
+          onPress={uploadCv}
+          loading={cvBusy}
+        />
+        {hasCv ? (
+          <View className="flex-row justify-center gap-6">
+            <Pressable testID="view-cv" onPress={viewCv} className="py-2">
+              <Text className="text-base font-semibold text-blue-800">{t('cv.view')}</Text>
+            </Pressable>
+            <Pressable testID="remove-cv" onPress={deleteCv} className="py-2">
+              <Text className="text-base text-red-600">{t('cv.remove')}</Text>
+            </Pressable>
+          </View>
+        ) : null}
+      </Card>
 
       <Text className="mb-2 mt-4 text-xs uppercase text-slate-600">{t('crew.certs')}</Text>
       <Card>

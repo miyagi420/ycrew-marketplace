@@ -175,7 +175,7 @@ export function ChipSelect<T extends string>({
   allowNone = false,
 }: {
   label?: string;
-  options: { value: T; label: string }[];
+  options: { value: T; label: string; testID?: string }[];
   value: T | null;
   onChange: (v: T | null) => void;
   allowNone?: boolean;
@@ -190,6 +190,7 @@ export function ChipSelect<T extends string>({
           return (
             <Pressable
               key={o.value}
+              testID={o.testID}
               accessibilityRole="button"
               accessibilityState={{ selected }}
               onPress={() => onChange(selected && allowNone ? null : o.value)}
