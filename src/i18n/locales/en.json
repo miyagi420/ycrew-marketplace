@@ -11,7 +11,9 @@
     "language": "Language",
     "approxLocation": "Locations show an approximate area for privacy.",
     "saveFailed": "Couldn't save. Check your connection and try again.",
-    "badCoords": "Latitude must be between -90 and 90 and longitude between -180 and 180. Or leave both empty."
+    "badCoords": "Latitude must be between -90 and 90 and longitude between -180 and 180. Or leave both empty.",
+    "years_one": "{{count}} year",
+    "years_other": "{{count}} years"
   },
   "map": {
     "loading": "Loading map…",
@@ -114,14 +116,14 @@
     "minDayRate": "Minimum day rate",
     "availFrom": "Available from",
     "availTo": "Available to",
-    "addCert": "Certificate (e.g. STCW, ENG1)",
+    "addCert": "Certificate",
     "certs": "Certifications",
     "myApplications": "Applications",
     "applicationsTitle": "Your applications",
     "noApplications": "You haven't applied to any roles yet.",
     "locationSharing": "Location sharing",
-    "locationSharingDesc": "Add current port or preferred joining location. Owners see it only when sharing is on.",
-    "currentPort": "Current port",
+    "locationSharingDesc": "Pick the port nearest to where you live or want to join. Owners see the port, never your address, and only while sharing is on.",
+    "currentPort": "Nearest port to where you live",
     "shareWithOwners": "Share location with owners",
     "tripsTitle": "My applications",
     "tripsActive": "Active",
@@ -140,7 +142,8 @@
     "bioHint": "A few lines about your experience and what you are looking for.",
     "certExpiry": "Expiry date (optional)",
     "addCertButton": "Add certificate",
-    "removeCertHint": "Tap a certificate to remove it."
+    "removeCertHint": "Tap a certificate to remove it.",
+    "experienceYears": "Experience (years)"
   },
   "owner": {
     "voyageDesk": "Hiring desk",
@@ -166,7 +169,7 @@
     "startDate": "Joining date",
     "minExp": "Minimum experience (months)",
     "dayRate": "Day rate",
-    "requiresCerts": "Required certificates (comma separated)",
+    "requiresCerts": "Required certificates",
     "publishNow": "Publish now",
     "saveDraft": "Save as draft",
     "requiredJob": "Title, role and start date are required.",
@@ -204,7 +207,10 @@
     "jobTitleOptional": "Listing title (optional)",
     "jobTitleHint": "Leave empty to use the position and vessel name",
     "registerVessel": "Register your vessel",
-    "myVessels": "My vessels"
+    "myVessels": "My vessels",
+    "minExpYears": "Minimum experience (years)",
+    "minExpHint": "e.g. 2 or 1.5",
+    "requiresCertsHint": "Ask only for what the role needs. Crew see which ones they hold."
   },
   "inbox": {
     "title": "Messages",
@@ -489,7 +495,8 @@
     "show": "Show jobs",
     "reset": "Reset filters",
     "position": "Position",
-    "vesselType": "Vessel type"
+    "vesselType": "Vessel type",
+    "operation": "Type of work"
   },
   "positions": {
     "captain": "Captain",
@@ -501,7 +508,8 @@
     "chief_engineer": "Chief Engineer",
     "marine_engineer": "Marine Engineer",
     "electrician": "Electrician",
-    "other": "Other"
+    "other": "Other",
+    "skipper": "Skipper"
   },
   "vesselTypes": {
     "motor": "Motor Yacht",
@@ -554,7 +562,9 @@
       "buildYear": "Enter a valid year built.",
       "maxCrew": "Maximum crew must be a whole number from 1 to 500.",
       "capacityBelowPlan": "The crew plan needs more people than this. Lower the crew plan first."
-    }
+    },
+    "operation": "Type of work",
+    "operationHint": "Tells crew whether this is day trips, weekly charters or private cruising."
   },
   "vessel": {
     "notFound": "This vessel could not be found.",
@@ -616,5 +626,50 @@
       "notPdf": "Please choose a PDF file.",
       "failed": "The upload didn’t work. Please try again."
     }
+  },
+  "operations": {
+    "day_charter": "Day charter",
+    "term_charter": "Weekly charters",
+    "private": "Private (owner only)",
+    "private_charter": "Private and charter"
+  },
+  "certPicker": {
+    "more": "Show all certificates",
+    "fewer": "Show fewer",
+    "otherPlaceholder": "Another certificate",
+    "add": "Add",
+    "usualFor": "Usually asked for a {{position}}",
+    "usual": "Usually asked for",
+    "pickHint": "Pick a certificate"
+  },
+  "areas": {
+    "all": "All areas",
+    "crewIn_one": "{{count}} crew member in {{area}}",
+    "crewIn_other": "{{count}} crew members in {{area}}",
+    "crewAll_one": "{{count}} crew member sharing their port",
+    "crewAll_other": "{{count}} crew members sharing their port"
+  },
+  "certificates": {
+    "STCW": "STCW Basic Safety Training",
+    "ENG1": "ENG1 medical",
+    "PDSD": "PDSD (security duties)",
+    "MED_FIRST_AID": "Medical first aid",
+    "VHF_SRC": "VHF radio (SRC)",
+    "GMDSS_GOC": "GMDSS GOC radio",
+    "POWERBOAT_L2": "RYA Powerboat Level 2 (tender)",
+    "DAY_SKIPPER": "RYA Day Skipper",
+    "YM_COASTAL": "Yachtmaster Coastal",
+    "YM_OFFSHORE": "Yachtmaster Offshore",
+    "YM_OCEAN": "Yachtmaster Ocean",
+    "OOW_3000": "OOW (Yachts < 3000 GT)",
+    "MASTER_500": "Master (Yachts < 500 GT)",
+    "MASTER_3000": "Master (Yachts < 3000 GT)",
+    "AEC": "AEC (Approved Engine Course)",
+    "Y4": "Y4 engineer",
+    "Y3": "Y3 engineer",
+    "ETO": "ETO (electro-technical officer)",
+    "FOOD_HYGIENE_L2": "Food hygiene level 2",
+    "SHIP_COOK": "Ship's cook certificate",
+    "GUEST_INTERIOR": "GUEST interior (yacht service)"
   }
 }

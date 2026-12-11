@@ -11,7 +11,10 @@
     "language": "Idioma",
     "approxLocation": "Las ubicaciones muestran un área aproximada por privacidad.",
     "saveFailed": "No se pudo guardar. Comprueba tu conexión e inténtalo de nuevo.",
-    "badCoords": "La latitud debe estar entre -90 y 90 y la longitud entre -180 y 180. O deja ambas vacías."
+    "badCoords": "La latitud debe estar entre -90 y 90 y la longitud entre -180 y 180. O deja ambas vacías.",
+    "years_one": "{{count}} año",
+    "years_other": "{{count}} años",
+    "years_many": "{{count}} años"
   },
   "map": {
     "loading": "Cargando mapa…",
@@ -114,14 +117,14 @@
     "minDayRate": "Tarifa diaria mínima",
     "availFrom": "Disponible desde",
     "availTo": "Disponible hasta",
-    "addCert": "Certificado (p. ej. STCW, ENG1)",
+    "addCert": "Certificado",
     "certs": "Certificaciones",
     "myApplications": "Postulaciones",
     "applicationsTitle": "Tus postulaciones",
     "noApplications": "Aún no te has postulado a ningún puesto.",
     "locationSharing": "Compartir ubicación",
-    "locationSharingDesc": "Añade tu puerto actual o lugar preferido de embarque. Los armadores solo lo ven si activas el compartir.",
-    "currentPort": "Puerto actual",
+    "locationSharingDesc": "Elige el puerto más cercano a donde vives o quieres embarcar. Los armadores ven el puerto, nunca tu dirección, y solo si lo compartes.",
+    "currentPort": "Puerto más cercano a donde vives",
     "shareWithOwners": "Compartir ubicación con armadores",
     "tripsTitle": "Mis candidaturas",
     "tripsActive": "Activas",
@@ -140,7 +143,8 @@
     "bioHint": "Unas líneas sobre tu experiencia y lo que buscas.",
     "certExpiry": "Fecha de caducidad (opcional)",
     "addCertButton": "Añadir certificado",
-    "removeCertHint": "Toca un certificado para quitarlo."
+    "removeCertHint": "Toca un certificado para quitarlo.",
+    "experienceYears": "Experiencia (años)"
   },
   "owner": {
     "voyageDesk": "Panel de contratación",
@@ -166,7 +170,7 @@
     "startDate": "Fecha de incorporación",
     "minExp": "Experiencia mínima (meses)",
     "dayRate": "Tarifa diaria",
-    "requiresCerts": "Certificados requeridos (separados por comas)",
+    "requiresCerts": "Certificados requeridos",
     "publishNow": "Publicar ahora",
     "saveDraft": "Guardar como borrador",
     "requiredJob": "El título, el puesto y la fecha de inicio son obligatorios.",
@@ -204,7 +208,10 @@
     "jobTitleOptional": "Título del anuncio (opcional)",
     "jobTitleHint": "Déjalo vacío para usar el puesto y el nombre de la embarcación",
     "registerVessel": "Registra tu embarcación",
-    "myVessels": "Mis embarcaciones"
+    "myVessels": "Mis embarcaciones",
+    "minExpYears": "Experiencia mínima (años)",
+    "minExpHint": "p. ej. 2 o 1,5",
+    "requiresCertsHint": "Pide solo lo que el puesto necesita. La tripulación ve cuáles tiene."
   },
   "inbox": {
     "title": "Mensajes",
@@ -496,7 +503,8 @@
     "results_many": "{{count}} ofertas",
     "days_many": "{{count}} días",
     "position": "Puesto",
-    "vesselType": "Tipo de embarcación"
+    "vesselType": "Tipo de embarcación",
+    "operation": "Tipo de trabajo"
   },
   "positions": {
     "captain": "Capitán",
@@ -508,7 +516,8 @@
     "chief_engineer": "Jefe de máquinas",
     "marine_engineer": "Mecánico naval",
     "electrician": "Electricista",
-    "other": "Otro"
+    "other": "Otro",
+    "skipper": "Patrón"
   },
   "vesselTypes": {
     "motor": "Yate a motor",
@@ -564,7 +573,9 @@
       "buildYear": "Escribe un año de construcción válido.",
       "maxCrew": "La tripulación máxima debe ser un número entero entre 1 y 500.",
       "capacityBelowPlan": "El plan de tripulación necesita más personas. Reduce primero el plan."
-    }
+    },
+    "operation": "Tipo de trabajo",
+    "operationHint": "Indica a la tripulación si son salidas de un día, chárter semanales o navegación privada."
   },
   "vessel": {
     "notFound": "No se encontró esta embarcación.",
@@ -630,5 +641,52 @@
       "notPdf": "Elige un archivo PDF.",
       "failed": "No se pudo subir. Inténtalo de nuevo."
     }
+  },
+  "operations": {
+    "day_charter": "Chárter de día",
+    "term_charter": "Chárter semanal",
+    "private": "Privado (solo armador)",
+    "private_charter": "Privado y chárter"
+  },
+  "certPicker": {
+    "more": "Ver todos los certificados",
+    "fewer": "Ver menos",
+    "otherPlaceholder": "Otro certificado",
+    "add": "Añadir",
+    "usualFor": "Lo habitual para {{position}}",
+    "usual": "Lo más habitual",
+    "pickHint": "Elige un certificado"
+  },
+  "areas": {
+    "all": "Todas las zonas",
+    "crewIn_one": "{{count}} tripulante en {{area}}",
+    "crewIn_other": "{{count}} tripulantes en {{area}}",
+    "crewIn_many": "{{count}} tripulantes en {{area}}",
+    "crewAll_one": "{{count}} tripulante comparte su puerto",
+    "crewAll_other": "{{count}} tripulantes comparten su puerto",
+    "crewAll_many": "{{count}} tripulantes comparten su puerto"
+  },
+  "certificates": {
+    "STCW": "STCW Formación Básica en Seguridad",
+    "ENG1": "Certificado médico ENG1",
+    "PDSD": "PDSD (funciones de protección)",
+    "MED_FIRST_AID": "Primeros auxilios sanitarios",
+    "VHF_SRC": "Radio VHF (SRC)",
+    "GMDSS_GOC": "Radio GMDSS GOC",
+    "POWERBOAT_L2": "RYA Powerboat Nivel 2 (auxiliar)",
+    "DAY_SKIPPER": "RYA Day Skipper",
+    "YM_COASTAL": "Yachtmaster Coastal",
+    "YM_OFFSHORE": "Yachtmaster Offshore",
+    "YM_OCEAN": "Yachtmaster Ocean",
+    "OOW_3000": "OOW (yates < 3000 GT)",
+    "MASTER_500": "Capitán (yates < 500 GT)",
+    "MASTER_3000": "Capitán (yates < 3000 GT)",
+    "AEC": "AEC (curso de motores)",
+    "Y4": "Ingeniero Y4",
+    "Y3": "Ingeniero Y3",
+    "ETO": "ETO (oficial electrotécnico)",
+    "FOOD_HYGIENE_L2": "Higiene alimentaria nivel 2",
+    "SHIP_COOK": "Certificado de cocinero de buque",
+    "GUEST_INTERIOR": "GUEST interior (servicio a bordo)"
   }
 }

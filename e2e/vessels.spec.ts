@@ -30,6 +30,7 @@ test('employer plans a vessel crew, publishes a vacancy and receives an applicat
   await tid('home-vessels').click();
   await tid('vessel-name').fill(vesselName);
   await tid('vessel-type-Motor Yacht').click();
+  await tid('vessel-operation-day_charter').click();
   await tid('vessel-length').fill('45');
   await tid('vessel-max-crew').fill('8');
   await tid('save-vessel').click();
@@ -52,6 +53,10 @@ test('employer plans a vessel crew, publishes a vacancy and receives an applicat
   // --- Publish the deckhand vacancy from the vessel ---
   await page.getByTestId('open-position').filter({ visible: true }).filter({ hasText: 'Deckhand' }).getByTestId('publish-vacancy').click();
   await tid('job-start').fill('2030-07-01');
+  await tid('job-min-exp').fill('1');
+  // Suggested certificates for a deckhand are offered; ask for two of them.
+  await tid('cert-STCW').click();
+  await tid('cert-POWERBOAT_L2').click();
   await tid('publish').click();
   await expect(txt('Live · 0 applicants')).toBeVisible();
 
@@ -65,11 +70,16 @@ test('employer plans a vessel crew, publishes a vacancy and receives an applicat
   await tid('open-filters').click();
   await tid('filter-position-deckhand').click();
   await tid('filter-vessel-Motor Yacht').click();
+  await tid('filter-operation-day_charter').click();
   await tid('apply-filters').click();
   const card = page.getByTestId('job-card').filter({ visible: true }).filter({ hasText: vacancyTitle });
   await expect(card).toBeVisible();
-  await card.getByTestId('apply').click();
-  await expect(card.getByText('Applied')).toBeVisible();
+  await expect(card).toContainText('Day charter');
+  await card.getByText('Details').click();
+  await expect(txt('RYA Powerboat Level 2 (tender)')).toBeVisible();
+  await expect(txt('1 year')).toBeVisible();
+  await tid('listing-apply').click();
+  await expect(txt('Withdraw application')).toBeVisible();
 
   // --- Employer sees the application on the vessel and opens the applicant ---
   await page.goto('/account');

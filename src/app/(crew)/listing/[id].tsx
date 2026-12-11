@@ -10,7 +10,16 @@ import { useAuth } from '@/lib/auth';
 import { formatDate } from '@/lib/dates';
 import { holdsAllCerts } from '@/lib/job-filter';
 import { type JobDetail, loadJobDetail } from '@/lib/jobs';
-import { positionLabel, reasonLabel, statusLabel, tierLabel, vesselTypeLabel } from '@/lib/labels';
+import {
+  certLabel,
+  experienceLabel,
+  operationLabel,
+  positionLabel,
+  reasonLabel,
+  statusLabel,
+  tierLabel,
+  vesselTypeLabel,
+} from '@/lib/labels';
 import { formatLength } from '@/lib/positions';
 import { calculateMatchScore, type CrewForMatch } from '@/lib/matching';
 import { supabase } from '@/lib/supabase';
@@ -139,7 +148,13 @@ export default function JobListing() {
     .filter(Boolean)
     .join(' · ');
   const vessel = job.vesselInfo
-    ? [job.vesselInfo.name, vesselTypeLabel(t, job.vesselInfo.type), job.vesselInfo.length_m ? formatLength(job.vesselInfo.length_m) : null, job.vesselInfo.flag_state]
+    ? [
+        job.vesselInfo.name,
+        vesselTypeLabel(t, job.vesselInfo.type),
+        operationLabel(t, job.vesselInfo.operation),
+        job.vesselInfo.length_m ? formatLength(job.vesselInfo.length_m) : null,
+        job.vesselInfo.flag_state,
+      ]
         .filter(Boolean)
         .join(' · ')
     : null;
@@ -149,7 +164,7 @@ export default function JobListing() {
     [t('job.starts'), formatDate(job.start_date, i18n.language)],
     [t('job.duration'), job.duration_days ? t('job.days', { count: job.duration_days }) : null],
     [t('job.pay'), rate || null],
-    [t('job.minExperience'), job.min_exp_months ? t('job.months', { count: job.min_exp_months }) : null],
+    [t('job.minExperience'), experienceLabel(t, job.min_exp_months) || null],
     [t('job.vessel'), vessel],
     [t('job.location'), job.location],
   ];
@@ -211,7 +226,7 @@ export default function JobListing() {
                 const held = myCerts.some((m) => m.toUpperCase() === c.toUpperCase());
                 return (
                   <Pill key={c} tone={held ? 'green' : 'muted'}>
-                    {held ? `✓ ${c}` : c}
+                    {held ? `✓ ${certLabel(t, c)}` : certLabel(t, c)}
                   </Pill>
                 );
               })}

@@ -3,21 +3,26 @@ import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, Text } from 'react-native';
 
+import { CertPicker } from '@/components/cert-picker';
 import { ChipSelect, DateField, PortPicker } from '@/components/inputs';
 import { Button, ErrorText, Field, H1, Screen } from '@/components/ui';
 import { useAuth } from '@/lib/auth';
+import { normalizeCert, suggestedCerts } from '@/lib/certificates';
 import { todayIso } from '@/lib/dates';
 import type { ContractType } from '@/lib/job-filter';
 import { buildLocationDraft, upsertJobLocation } from '@/lib/locations';
-import { MAX_CUSTOM_TITLE, POSITION_CODES, type PositionCode, positionFromTitle, positionTitle, samePosition } from '@/lib/positions';
+import {
+  MAX_CUSTOM_TITLE,
+  monthsFromYears,
+  POSITION_CODES,
+  type PositionCode,
+  positionFromTitle,
+  positionTitle,
+  samePosition,
+  yearsText,
+} from '@/lib/positions';
 import { supabase } from '@/lib/supabase';
 import { isIsoDate, parseAmount } from '@/lib/validate';
-
-const csv = (s: string) =>
-  s
-    .split(',')
-    .map((x) => x.trim().toUpperCase())
-    .filter(Boolean);
 
 const numText = (n: number | null | undefined) => (n == null ? '' : String(n));
 
@@ -43,7 +48,7 @@ export default function PostJob() {
   const [minExp, setMinExp] = useState('');
   const [dayRate, setDayRate] = useState('');
   const [monthlyRate, setMonthlyRate] = useState('');
-  const [certs, setCerts] = useState('');
+  const [certs, setCerts] = useState<string[]>([]);
   const [vesselId, setVesselId] = useState<string | null>(vesselParam ?? null);
   const [boats, setBoats] = useState<{ id: string; name: string }[]>([]);
   const [vesselSlots, setVesselSlots] = useState<{ id: string; position: string; custom_title: string | null }[]>([]);
@@ -106,10 +111,10 @@ export default function PostJob() {
       setStartDate(job.start_date);
       setOriginalStart(job.start_date);
       setDuration(numText(job.duration_days));
-      setMinExp(numText(job.min_exp_months));
+      setMinExp(yearsText(job.min_exp_months));
       setDayRate(numText(job.day_rate));
       setMonthlyRate(numText(job.monthly_rate));
-      setCerts((job.requires_cert_types ?? []).join(', '));
+      setCerts([...new Set((job.requires_cert_types ?? []).map(normalizeCert).filter(Boolean))]);
       setVesselId(job.vessel_id);
       setDescription(job.description ?? '');
       setItinerary(job.itinerary ?? '');
@@ -197,10 +202,10 @@ export default function PostJob() {
       contract_type: contract,
       start_date: start,
       duration_days: days == null ? null : Math.round(days as number),
-      min_exp_months: exp == null ? null : Math.round(exp as number),
+      min_exp_months: exp == null ? null : monthsFromYears(exp as number),
       day_rate: rate as number | null,
       monthly_rate: monthly as number | null,
-      requires_cert_types: csv(certs),
+      requires_cert_types: certs,
       vessel_id: vesselId,
       crew_slot_id: slot?.id ?? null,
       description: description.trim() || null,
@@ -303,7 +308,14 @@ export default function PostJob() {
         min={editing && originalStart < todayIso() ? undefined : todayIso()}
       />
       <Field label={t('owner.durationDays')} value={duration} onChangeText={setDuration} keyboardType="number-pad" />
-      <Field label={t('owner.minExp')} value={minExp} onChangeText={setMinExp} keyboardType="number-pad" />
+      <Field
+        testID="job-min-exp"
+        label={t('owner.minExpYears')}
+        value={minExp}
+        onChangeText={setMinExp}
+        keyboardType="decimal-pad"
+        placeholder={t('owner.minExpHint')}
+      />
       <Field label={t('owner.dayRate')} value={dayRate} onChangeText={setDayRate} keyboardType="decimal-pad" />
       <Field
         label={t('owner.monthlyRate')}
@@ -311,12 +323,19 @@ export default function PostJob() {
         onChangeText={setMonthlyRate}
         keyboardType="decimal-pad"
       />
-      <Field
+      <CertPicker
         label={t('owner.requiresCerts')}
+        hint={t('owner.requiresCertsHint')}
+        suggestedTitle={
+          positionCode && (positionCode !== 'other' || customPosition.trim())
+            ? t('certPicker.usualFor', {
+                position: positionCode === 'other' ? customPosition.trim() : t(`positions.${positionCode}`),
+              })
+            : t('certPicker.usual')
+        }
+        suggested={suggestedCerts(positionCode)}
         value={certs}
-        onChangeText={setCerts}
-        autoCapitalize="characters"
-        placeholder="STCW, ENG1"
+        onChange={setCerts}
       />
       {boats.length ? (
         <ChipSelect<string>

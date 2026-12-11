@@ -1,15 +1,17 @@
 import { useFocusEffect, useRouter } from 'expo-router';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, RefreshControl, ScrollView, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { FriendlyPage, NotificationBell, PageHeader, SegmentedTabs } from '@/components/friendly';
+import { AreaChips } from '@/components/area-chips';
 import { VoyageMap } from '@/components/voyage-map';
 import { Button, Card, Pill } from '@/components/ui';
 import { fetchCrewLocationPoints, type MapPoint } from '@/lib/locations';
 import { useAuth } from '@/lib/auth';
-import { statusLabel } from '@/lib/labels';
+import { sameArea } from '@/lib/areas';
+import { positionLabel, statusLabel } from '@/lib/labels';
 import { jobBucket } from '@/lib/status';
 import { supabase } from '@/lib/supabase';
 
@@ -27,6 +29,14 @@ export default function OwnerHome() {
   const [selectedCrew, setSelectedCrew] = useState<MapPoint | null>(null);
   const [loading, setLoading] = useState(true);
   const [tab, setTab] = useState('Active');
+  const [area, setArea] = useState<string | null>(null);
+  const areaCrew = useMemo(
+    () => (area ? crewPoints.filter((p) => sameArea(p.area, area)) : crewPoints),
+    [crewPoints, area],
+  );
+  // Crew points fall back to the port as subtitle when no role is set; don't show it twice.
+  const roleOf = (p: MapPoint) => (p.subtitle && p.subtitle !== p.place ? positionLabel(t, p.subtitle) : '');
+  const shownCrew = areaCrew.find((p) => p.id === selectedCrew?.id) ?? areaCrew[0] ?? null;
   const bucket = tab === 'Archived' ? 'archived' : 'active';
   const visibleJobs = jobs.filter((j) => jobBucket(j.status) === bucket);
 
@@ -106,15 +116,42 @@ export default function OwnerHome() {
             <Text className="mb-4 text-base leading-relaxed text-[#5C6E7A]">
               {t('owner.sharedCrewSub')}
             </Text>
-            <VoyageMap points={crewPoints} selectedId={selectedCrew?.id} onSelect={setSelectedCrew} audience="owner" />
+            <AreaChips items={crewPoints} value={area} onChange={setArea} />
+            <VoyageMap points={areaCrew} selectedId={shownCrew?.id} onSelect={setSelectedCrew} audience="owner" />
             <View className="-mt-12 rounded-[28px] bg-white p-5 shadow">
               <Text className="text-xl font-semibold text-[#162B3A]">
-                {selectedCrew?.title ?? t('owner.noSharedCrew')}
+                {shownCrew?.title ?? t('owner.noSharedCrew')}
               </Text>
               <Text className="mt-1 text-base text-[#5C6E7A]">
-                {selectedCrew?.subtitle ?? t('owner.askCrew')}
+                {shownCrew
+                  ? [roleOf(shownCrew), shownCrew.place].filter(Boolean).join(' · ')
+                  : t('owner.askCrew')}
               </Text>
             </View>
+            {areaCrew.length > 1 ? (
+              <View className="mt-5">
+                <Text className="mb-2 text-xs uppercase text-[#5C6E7A]">
+                  {area ? t('areas.crewIn', { area, count: areaCrew.length }) : t('areas.crewAll', { count: areaCrew.length })}
+                </Text>
+                {areaCrew.map((p) => (
+                  <Pressable
+                    key={p.id}
+                    testID="area-crew"
+                    onPress={() => setSelectedCrew(p)}
+                    className="mb-2 flex-row items-center justify-between rounded-2xl border px-4 py-3"
+                    style={{
+                      borderColor: p.id === shownCrew?.id ? '#E66E3A' : '#E7DED1',
+                      backgroundColor: '#FFFDF8',
+                    }}>
+                    <View className="flex-1 pr-3">
+                      <Text className="text-base font-semibold text-[#162B3A]">{p.title}</Text>
+                      {roleOf(p) ? <Text className="text-sm text-[#5C6E7A]">{roleOf(p)}</Text> : null}
+                    </View>
+                    <Text className="text-sm text-[#5C6E7A]">{p.place}</Text>
+                  </Pressable>
+                ))}
+              </View>
+            ) : null}
           </View>
         ) : null}
 

@@ -5,7 +5,8 @@
  */
 import type { TFunction } from 'i18next';
 
-import { positionKeyForTitle, vesselTypeKey } from './positions';
+import { certKey } from './certificates';
+import { isVesselOperation, positionKeyForTitle, vesselTypeKey } from './positions';
 
 const REASON_KEYS: Record<string, string> = {
   'Role matches your experience': 'roleMatch',
@@ -45,4 +46,21 @@ export function positionLabel(t: TFunction, title: string | null | undefined): s
 export function vesselTypeLabel(t: TFunction, type: string | null | undefined): string {
   const key = vesselTypeKey(type);
   return key ? t(key) : (type ?? '');
+}
+
+/** A certificate in the current language (anything outside the catalogue as stored). */
+export function certLabel(t: TFunction, code: string): string {
+  const key = certKey(code);
+  return key ? t(key) : code;
+}
+
+/** A vessel's type of work ("Day charter", …), or '' when not stated. */
+export function operationLabel(t: TFunction, operation: string | null | undefined): string {
+  return isVesselOperation(operation) ? t(`operations.${operation}`) : '';
+}
+
+/** "2 years", "18 months", or '' for none. */
+export function experienceLabel(t: TFunction, months: number | null | undefined): string {
+  if (!months || months <= 0) return '';
+  return months % 12 === 0 ? t('common.years', { count: months / 12 }) : t('job.months', { count: months });
 }
