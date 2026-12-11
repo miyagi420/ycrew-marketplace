@@ -259,7 +259,7 @@ export default function VesselScreen() {
                 <Pressable
                   testID="add-position"
                   onPress={addPosition}
-                  className="self-start rounded-full border px-4 py-2"
+                  className="min-h-[44px] justify-center self-start rounded-full border px-4 py-2"
                   style={{ borderColor: theme.accent }}>
                   <Text className="font-semibold" style={{ color: theme.accent }}>
                     + {t('vessel.addThis', { position: addCode === 'other' ? addCustom || t('positions.other') : t(`positions.${addCode}`) })}

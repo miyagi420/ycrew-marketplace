@@ -29,7 +29,7 @@ export function Chip({
       accessibilityRole="button"
       accessibilityState={{ selected }}
       onPress={onPress}
-      className="rounded-full border px-4 py-2"
+      className="min-h-[44px] justify-center rounded-full border px-4 py-2"
       style={
         selected
           ? { borderColor: theme.accent, backgroundColor: theme.accentSoft }
