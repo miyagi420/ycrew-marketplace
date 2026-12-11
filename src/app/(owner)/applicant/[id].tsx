@@ -170,7 +170,7 @@ export default function Applicant() {
       <ScrollView contentContainerStyle={{ padding: 20, paddingBottom: insets.bottom + 32 }}>
         <View className="flex-row items-center">
           <View className="mr-4 h-16 w-16 items-center justify-center rounded-full bg-[#F3E9CF]">
-            <Text className="text-2xl font-semibold text-[#C5A059]">{name[0]?.toUpperCase() ?? '?'}</Text>
+            <Text className="text-2xl font-semibold text-[#80611A]">{name[0]?.toUpperCase() ?? '?'}</Text>
           </View>
           <View className="flex-1">
             <Text testID="applicant-name" className="text-3xl font-semibold text-[#0A1A2F]">
