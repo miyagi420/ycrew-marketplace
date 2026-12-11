@@ -11,7 +11,10 @@
     "language": "Langue",
     "approxLocation": "Les positions indiquent une zone approximative pour la confidentialité.",
     "saveFailed": "Échec de l'enregistrement. Vérifiez votre connexion et réessayez.",
-    "badCoords": "La latitude doit être entre -90 et 90 et la longitude entre -180 et 180. Ou laissez les deux vides."
+    "badCoords": "La latitude doit être entre -90 et 90 et la longitude entre -180 et 180. Ou laissez les deux vides.",
+    "years_one": "{{count}} an",
+    "years_other": "{{count}} ans",
+    "years_many": "{{count}} ans"
   },
   "map": {
     "loading": "Chargement de la carte…",
@@ -114,14 +117,14 @@
     "minDayRate": "Tarif journalier minimum",
     "availFrom": "Disponible à partir du",
     "availTo": "Disponible jusqu'au",
-    "addCert": "Certificat (ex. STCW, ENG1)",
+    "addCert": "Certificat",
     "certs": "Certifications",
     "myApplications": "Candidatures",
     "applicationsTitle": "Vos candidatures",
     "noApplications": "Vous n'avez postulé à aucun poste pour l'instant.",
     "locationSharing": "Partage de position",
-    "locationSharingDesc": "Ajoutez votre port actuel ou lieu d'embarquement préféré. Les propriétaires ne le voient que si le partage est activé.",
-    "currentPort": "Port actuel",
+    "locationSharingDesc": "Choisissez le port le plus proche de chez vous ou de votre lieu d’embarquement. Les propriétaires voient le port, jamais votre adresse, et seulement si le partage est activé.",
+    "currentPort": "Port le plus proche de chez vous",
     "shareWithOwners": "Partager la position avec les propriétaires",
     "tripsTitle": "Mes candidatures",
     "tripsActive": "Actives",
@@ -140,7 +143,8 @@
     "bioHint": "Quelques lignes sur votre expérience et ce que vous recherchez.",
     "certExpiry": "Date d'expiration (facultatif)",
     "addCertButton": "Ajouter le certificat",
-    "removeCertHint": "Touchez un certificat pour le retirer."
+    "removeCertHint": "Touchez un certificat pour le retirer.",
+    "experienceYears": "Expérience (années)"
   },
   "owner": {
     "voyageDesk": "Espace recrutement",
@@ -166,7 +170,7 @@
     "startDate": "Date d’embarquement",
     "minExp": "Expérience minimale (mois)",
     "dayRate": "Tarif journalier",
-    "requiresCerts": "Certificats requis (séparés par des virgules)",
+    "requiresCerts": "Certificats requis",
     "publishNow": "Publier maintenant",
     "saveDraft": "Enregistrer comme brouillon",
     "requiredJob": "L'intitulé, le poste et la date de début sont obligatoires.",
@@ -204,7 +208,10 @@
     "jobTitleOptional": "Titre de l’annonce (facultatif)",
     "jobTitleHint": "Laissez vide pour utiliser le poste et le nom du navire",
     "registerVessel": "Enregistrez votre navire",
-    "myVessels": "Mes navires"
+    "myVessels": "Mes navires",
+    "minExpYears": "Expérience minimale (années)",
+    "minExpHint": "ex. 2 ou 1,5",
+    "requiresCertsHint": "Ne demandez que ce dont le poste a besoin. L’équipage voit ceux qu’il possède."
   },
   "inbox": {
     "title": "Messages",
@@ -496,7 +503,8 @@
     "results_many": "{{count}} offres",
     "days_many": "{{count}} jours",
     "position": "Poste",
-    "vesselType": "Type de navire"
+    "vesselType": "Type de navire",
+    "operation": "Type d’activité"
   },
   "positions": {
     "captain": "Capitaine",
@@ -508,7 +516,8 @@
     "chief_engineer": "Chef mécanicien",
     "marine_engineer": "Mécanicien marine",
     "electrician": "Électricien",
-    "other": "Autre"
+    "other": "Autre",
+    "skipper": "Skipper"
   },
   "vesselTypes": {
     "motor": "Yacht à moteur",
@@ -564,7 +573,9 @@
       "buildYear": "Saisissez une année de construction valide.",
       "maxCrew": "L’équipage maximal doit être un nombre entier de 1 à 500.",
       "capacityBelowPlan": "Le plan d’équipage demande plus de personnes. Réduisez d’abord le plan."
-    }
+    },
+    "operation": "Type d’activité",
+    "operationHint": "Indique à l’équipage s’il s’agit de sorties à la journée, de charters à la semaine ou de croisières privées."
   },
   "vessel": {
     "notFound": "Ce navire est introuvable.",
@@ -630,5 +641,52 @@
       "notPdf": "Choisissez un fichier PDF.",
       "failed": "Le téléversement a échoué. Réessayez."
     }
+  },
+  "operations": {
+    "day_charter": "Charter à la journée",
+    "term_charter": "Charters à la semaine",
+    "private": "Privé (propriétaire)",
+    "private_charter": "Privé et charter"
+  },
+  "certPicker": {
+    "more": "Voir tous les certificats",
+    "fewer": "Voir moins",
+    "otherPlaceholder": "Autre certificat",
+    "add": "Ajouter",
+    "usualFor": "Habituellement demandé pour {{position}}",
+    "usual": "Les plus demandés",
+    "pickHint": "Choisissez un certificat"
+  },
+  "areas": {
+    "all": "Toutes les zones",
+    "crewIn_one": "{{count}} membre d’équipage en/au {{area}}",
+    "crewIn_other": "{{count}} membres d’équipage en/au {{area}}",
+    "crewIn_many": "{{count}} membres d’équipage en/au {{area}}",
+    "crewAll_one": "{{count}} membre d’équipage partage son port",
+    "crewAll_other": "{{count}} membres d’équipage partagent leur port",
+    "crewAll_many": "{{count}} membres d’équipage partagent leur port"
+  },
+  "certificates": {
+    "STCW": "STCW Formation de base à la sécurité",
+    "ENG1": "Certificat médical ENG1",
+    "PDSD": "PDSD (tâches de sûreté)",
+    "MED_FIRST_AID": "Premiers secours médicaux",
+    "VHF_SRC": "Radio VHF (SRC)",
+    "GMDSS_GOC": "Radio GMDSS GOC",
+    "POWERBOAT_L2": "RYA Powerboat niveau 2 (annexe)",
+    "DAY_SKIPPER": "RYA Day Skipper",
+    "YM_COASTAL": "Yachtmaster Coastal",
+    "YM_OFFSHORE": "Yachtmaster Offshore",
+    "YM_OCEAN": "Yachtmaster Ocean",
+    "OOW_3000": "OOW (yachts < 3000 GT)",
+    "MASTER_500": "Capitaine (yachts < 500 GT)",
+    "MASTER_3000": "Capitaine (yachts < 3000 GT)",
+    "AEC": "AEC (cours moteurs)",
+    "Y4": "Mécanicien Y4",
+    "Y3": "Mécanicien Y3",
+    "ETO": "ETO (officier électrotechnicien)",
+    "FOOD_HYGIENE_L2": "Hygiène alimentaire niveau 2",
+    "SHIP_COOK": "Certificat de cuisinier de navire",
+    "GUEST_INTERIOR": "GUEST intérieur (service à bord)"
   }
 }

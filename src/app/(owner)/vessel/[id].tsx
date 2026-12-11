@@ -7,7 +7,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { BackHeader, FriendlyButton } from '@/components/friendly';
 import { ChipSelect } from '@/components/inputs';
 import { Card, ErrorText, Field, Pill } from '@/components/ui';
-import { statusLabel, vesselTypeLabel } from '@/lib/labels';
+import { statusLabel, operationLabel, vesselTypeLabel } from '@/lib/labels';
 import {
   checkSlots,
   crewSummary,
@@ -163,6 +163,7 @@ export default function VesselScreen() {
           <Text className="text-base text-[#5C6E7A]">
             {[
               vesselTypeLabel(t, vessel.type),
+              operationLabel(t, vessel.operation),
               vessel.length_m ? formatLength(vessel.length_m) : null,
               vessel.build_year ? t('vessel.built', { year: vessel.build_year }) : null,
               vessel.homeport,
@@ -258,7 +259,7 @@ export default function VesselScreen() {
                 <Pressable
                   testID="add-position"
                   onPress={addPosition}
-                  className="self-start rounded-full border px-4 py-2"
+                  className="min-h-[44px] justify-center self-start rounded-full border px-4 py-2"
                   style={{ borderColor: theme.accent }}>
                   <Text className="font-semibold" style={{ color: theme.accent }}>
                     + {t('vessel.addThis', { position: addCode === 'other' ? addCustom || t('positions.other') : t(`positions.${addCode}`) })}

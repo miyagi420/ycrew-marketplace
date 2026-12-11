@@ -9,7 +9,16 @@ import { ChipSelect, PortPicker } from '@/components/inputs';
 import { ErrorText, Field } from '@/components/ui';
 import { useAuth } from '@/lib/auth';
 import { buildLocationDraft, upsertVesselPosition } from '@/lib/locations';
-import { feetFromMetres, isPresetVesselType, parseVessel, VESSEL_TYPES, vesselTypeKey } from '@/lib/positions';
+import {
+  feetFromMetres,
+  isPresetVesselType,
+  isVesselOperation,
+  parseVessel,
+  VESSEL_OPERATIONS,
+  VESSEL_TYPES,
+  type VesselOperation,
+  vesselTypeKey,
+} from '@/lib/positions';
 import { supabase } from '@/lib/supabase';
 import { ensureOwnerOrg, isCapacityError, loadVessel } from '@/lib/vessels';
 
@@ -32,6 +41,7 @@ export default function VesselEdit() {
   const [unit, setUnit] = useState<'m' | 'ft'>('m');
   const [buildYear, setBuildYear] = useState('');
   const [maxCrew, setMaxCrew] = useState('');
+  const [operation, setOperation] = useState<VesselOperation | null>(null);
   const [place, setPlace] = useState('');
   const [lat, setLat] = useState('');
   const [lng, setLng] = useState('');
@@ -54,6 +64,7 @@ export default function VesselEdit() {
       setLength(v.length_m != null ? String(v.length_m) : '');
       setBuildYear(v.build_year != null ? String(v.build_year) : '');
       setMaxCrew(v.max_crew != null ? String(v.max_crew) : '');
+      setOperation(isVesselOperation(v.operation) ? v.operation : null);
       setPlace(d.position?.label ?? v.homeport ?? '');
       if (d.position) {
         setLat(String(d.position.lat));
@@ -85,7 +96,7 @@ export default function VesselEdit() {
       return;
     }
     setBusy(true);
-    const fields = { ...parsed.ok, homeport: place.trim() || null };
+    const fields = { ...parsed.ok, operation, homeport: place.trim() || null };
     let vesselId = id ?? null;
     if (editing) {
       const { error: err } = await supabase.from('vessels').update(fields).eq('id', id!);
@@ -164,6 +175,14 @@ export default function VesselEdit() {
               placeholder={t('vesselForm.customTypeHint')}
             />
           ) : null}
+          <ChipSelect<VesselOperation>
+            label={t('vesselForm.operation')}
+            allowNone
+            value={operation}
+            onChange={setOperation}
+            options={VESSEL_OPERATIONS.map((o) => ({ value: o, label: t(`operations.${o}`), testID: `vessel-operation-${o}` }))}
+          />
+          <Text className="-mt-2 mb-4 text-sm text-[#5C6E7A]">{t('vesselForm.operationHint')}</Text>
           <View className="flex-row items-end gap-3">
             <View className="flex-1">
               <Field

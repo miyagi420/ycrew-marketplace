@@ -10,6 +10,7 @@
 
 export const POSITION_CODES = [
   'captain',
+  'skipper',
   'chief_officer',
   'deckhand',
   'stewardess',
@@ -24,6 +25,7 @@ export type PositionCode = (typeof POSITION_CODES)[number] | 'other';
 
 export const POSITION_TITLES: Record<Exclude<PositionCode, 'other'>, string> = {
   captain: 'Captain',
+  skipper: 'Skipper',
   chief_officer: 'Chief Officer',
   deckhand: 'Deckhand',
   stewardess: 'Stewardess',
@@ -97,6 +99,24 @@ export function vesselTypeKey(type: string | null | undefined): string | null {
 export function isPresetVesselType(type: string | null | undefined): boolean {
   return !!type && type in VESSEL_TYPE_KEYS;
 }
+
+// ---------------------------------------------------------------------------
+// Type of work on a vessel (vessels.operation)
+// ---------------------------------------------------------------------------
+export const VESSEL_OPERATIONS = ['day_charter', 'term_charter', 'private', 'private_charter'] as const;
+export type VesselOperation = (typeof VESSEL_OPERATIONS)[number];
+
+export const isVesselOperation = (v: unknown): v is VesselOperation =>
+  typeof v === 'string' && (VESSEL_OPERATIONS as readonly string[]).includes(v);
+
+// ---------------------------------------------------------------------------
+// Experience: entered in years, stored in months (jobs.min_exp_months,
+// crew_profiles.experience_months).
+// ---------------------------------------------------------------------------
+export const monthsFromYears = (years: number) => Math.round(years * 12);
+/** Years for an input field: whole years, or one decimal ("1.5"). */
+export const yearsText = (months: number | null | undefined) =>
+  months == null || months <= 0 ? '' : String(Math.round((months / 12) * 10) / 10);
 
 // ---------------------------------------------------------------------------
 // Length units

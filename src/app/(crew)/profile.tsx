@@ -10,7 +10,9 @@ import { buildLocationDraft, upsertCrewLocation } from '@/lib/locations';
 import { supabase } from '@/lib/supabase';
 import { certStatus } from '@/lib/certs';
 import { openCv, pickAndUploadCv, removeCv } from '@/lib/cv';
-import { POSITION_CODES, POSITION_TITLES } from '@/lib/positions';
+import { CERT_CODES, normalizeCert, suggestedCerts } from '@/lib/certificates';
+import { certLabel } from '@/lib/labels';
+import { monthsFromYears, POSITION_CODES, POSITION_TITLES, positionFromTitle, yearsText } from '@/lib/positions';
 import { formatDate, todayIso } from '@/lib/dates';
 import { checkDateRange, isIsoDate, parseAmount } from '@/lib/validate';
 
@@ -42,6 +44,7 @@ export default function CrewProfile() {
   const [shareLocation, setShareLocation] = useState(true);
   const [certType, setCertType] = useState('');
   const [certExpiry, setCertExpiry] = useState('');
+  const [showAllCerts, setShowAllCerts] = useState(false);
   const [certError, setCertError] = useState<string | null>(null);
   const [certs, setCerts] = useState<{ id: string; type: string; expiry_date: string | null }[]>([]);
   const [error, setError] = useState<string | null>(null);
@@ -72,7 +75,7 @@ export default function CrewProfile() {
         setName(data.name ?? '');
         setBio(data.bio ?? '');
         setPrimaryRole(data.primary_role ?? '');
-        setExperience(String(data.experience_months ?? ''));
+        setExperience(yearsText(data.experience_months));
         setHomeport(data.homeport ?? '');
         setLanguages((data.languages ?? []).join(', '));
         setBoatTypes((data.boat_types ?? []).join(', '));
@@ -120,7 +123,7 @@ export default function CrewProfile() {
         name: name.trim(),
         bio: bio.trim() || null,
         primary_role: primaryRole,
-        experience_months: exp == null ? 0 : Math.round(exp),
+        experience_months: exp == null ? 0 : monthsFromYears(exp),
         homeport: homeport || null,
         languages: csv(languages),
         boat_types: csv(boatTypes),
@@ -166,7 +169,7 @@ export default function CrewProfile() {
 
   const addCert = async () => {
     setCertError(null);
-    const type = certType.trim().toUpperCase();
+    const type = normalizeCert(certType);
     if (!type) return;
     const expiry = certExpiry.trim();
     if (expiry && !isIsoDate(expiry)) {
@@ -208,10 +211,11 @@ export default function CrewProfile() {
       />
       <Field
         testID="experience"
-        label={t('crew.experienceMonths')}
+        label={t('crew.experienceYears')}
         value={experience}
         onChangeText={setExperience}
-        keyboardType="number-pad"
+        keyboardType="decimal-pad"
+        placeholder={t('owner.minExpHint')}
       />
       <Field label={t('crew.homeport')} value={homeport} onChangeText={setHomeport} />
       <Field label={t('crew.languagesCsv')} value={languages} onChangeText={setLanguages} />
@@ -312,7 +316,7 @@ export default function CrewProfile() {
                             ? 'green'
                             : 'muted'
                     }>
-                    {`${c.type}${c.expiry_date ? ` · ${formatDate(c.expiry_date, i18n.language)}` : ''}${label}  ×`}
+                    {`${certLabel(t, c.type)}${c.expiry_date ? ` · ${formatDate(c.expiry_date, i18n.language)}` : ''}${label}  ×`}
                   </Pill>
                 </Pressable>
               );
@@ -320,7 +324,27 @@ export default function CrewProfile() {
           </View>
         )}
       </Card>
-      <Field label={t('crew.addCert')} value={certType} onChangeText={setCertType} autoCapitalize="characters" />
+      <ChipSelect<string>
+        label={t('certPicker.pickHint')}
+        value={normalizeCert(certType) || null}
+        onChange={(v) => setCertType(v ?? '')}
+        allowNone
+        options={(showAllCerts ? [...CERT_CODES] : suggestedCerts(positionFromTitle(primaryRole).code))
+          .filter((c) => !certs.some((h) => h.type === c))
+          .map((c) => ({ value: c, label: certLabel(t, c), testID: `pick-cert-${c}` }))}
+      />
+      <Pressable testID="cert-show-all" onPress={() => setShowAllCerts((v) => !v)} className="-mt-2 mb-4 self-start py-1">
+        <Text className="text-sm font-semibold text-[#0F766E]">
+          {showAllCerts ? t('certPicker.fewer') : t('certPicker.more')}
+        </Text>
+      </Pressable>
+      <Field
+        testID="cert-type"
+        label={t('crew.addCert')}
+        value={certLabel(t, certType) === certType ? certType : certLabel(t, certType)}
+        onChangeText={setCertType}
+        autoCapitalize="characters"
+      />
       <DateField label={t('crew.certExpiry')} value={certExpiry} onChange={setCertExpiry} />
       <ErrorText>{certError}</ErrorText>
       <Button testID="add-cert" title={t('crew.addCertButton')} variant="outline" onPress={addCert} />

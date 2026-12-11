@@ -14,6 +14,7 @@ export type Vessel = {
   build_year: number | null;
   homeport: string | null;
   max_crew: number | null;
+  operation: string | null;
 };
 
 export type SavedSlot = CrewSlot & { id: string; vessel_id: string };
@@ -28,7 +29,7 @@ export type VesselJob = {
   applicants: number;
 };
 
-const VESSEL_COLUMNS = 'id, owner_org_id, name, type, length_m, build_year, homeport, max_crew';
+const VESSEL_COLUMNS = 'id, owner_org_id, name, type, length_m, build_year, homeport, max_crew, operation';
 
 export async function myOrgIds(uid: string): Promise<string[]> {
   const { data } = await supabase.from('owner_org_members').select('org_id').eq('user_id', uid);

@@ -1,4 +1,6 @@
 import { parseLatLng } from './geo';
+import { areaOf } from './areas';
+import { PORTS } from './ports';
 import { supabase } from './supabase';
 
 export type MapPointKind = 'job' | 'vessel' | 'crew';
@@ -12,6 +14,10 @@ export type MapPoint = {
   lng: number;
   status?: string;
   updatedAt?: string;
+  /** Country, for the map's area filter. */
+  area?: string | null;
+  /** Port or place name as stored. */
+  place?: string | null;
 };
 
 export type LocationDraft = {
@@ -65,6 +71,8 @@ export async function fetchJobLocationPoints() {
       lng: area.lng,
       status: row.job?.status,
       updatedAt: row.updated_at,
+      area: areaOf(row, PORTS),
+      place: row.label,
     };
   });
 }
@@ -85,6 +93,8 @@ export async function fetchVesselPositionPoints() {
       lat: area.lat,
       lng: area.lng,
       updatedAt: row.observed_at,
+      area: areaOf(row, PORTS),
+      place: row.label,
     };
   });
 }
@@ -105,6 +115,8 @@ export async function fetchCrewLocationPoints() {
       lat: area.lat,
       lng: area.lng,
       updatedAt: row.updated_at,
+      area: areaOf(row, PORTS),
+      place: row.label,
     };
   });
 }

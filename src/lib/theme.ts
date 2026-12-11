@@ -28,7 +28,7 @@ export type RoleTheme = {
 
 export const ownerTheme: RoleTheme = {
   key: 'owner',
-  accent: '#C5A059', // gold
+  accent: '#80611A', // antique gold: 4.8:1 on accentSoft, 5.3:1 on the page (WCAG AA)
   accentSoft: '#F3E9CF',
   primary: '#122B49', // navy-700
   onPrimary: '#FFFFFF',
@@ -39,7 +39,7 @@ export const ownerTheme: RoleTheme = {
 export const crewTheme: RoleTheme = {
   key: 'crew',
   accent: '#0F766E', // teal
-  accentSoft: '#D6EAE7',
+  accentSoft: '#E2F1EE', // light enough for teal text to pass 4.5:1
   primary: '#0F766E',
   onPrimary: '#FFFFFF',
   headerTitle: '#162B3A',

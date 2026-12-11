@@ -8,7 +8,7 @@ import { BackHeader } from '@/components/friendly';
 import { Button, Card, ErrorText, Pill } from '@/components/ui';
 import type { Database } from '@/lib/database.types';
 import { formatDate } from '@/lib/dates';
-import { positionLabel, reasonLabel, statusLabel, tierLabel } from '@/lib/labels';
+import { certLabel, experienceLabel, positionLabel, reasonLabel, statusLabel, tierLabel } from '@/lib/labels';
 import { openCv } from '@/lib/cv';
 import { calculateMatchScore, type CrewForMatch } from '@/lib/matching';
 import { nextHiringActions } from '@/lib/status';
@@ -154,7 +154,7 @@ export default function Applicant() {
   const facts: [string, string | null][] = [
     [t('crew.primaryRole'), profile?.primary_role ? positionLabel(t, profile.primary_role) : null],
     [t('applicant.otherRoles'), profile?.secondary_roles?.length ? profile.secondary_roles.join(', ') : null],
-    [t('applicant.experience'), profile?.experience_months ? t('job.months', { count: profile.experience_months }) : null],
+    [t('applicant.experience'), experienceLabel(t, profile?.experience_months) || null],
     [t('applicant.availability'), availability],
     [t('crew.homeport'), profile?.homeport || null],
     [t('applicant.currentArea'), place],
@@ -170,7 +170,7 @@ export default function Applicant() {
       <ScrollView contentContainerStyle={{ padding: 20, paddingBottom: insets.bottom + 32 }}>
         <View className="flex-row items-center">
           <View className="mr-4 h-16 w-16 items-center justify-center rounded-full bg-[#F3E9CF]">
-            <Text className="text-2xl font-semibold text-[#C5A059]">{name[0]?.toUpperCase() ?? '?'}</Text>
+            <Text className="text-2xl font-semibold text-[#80611A]">{name[0]?.toUpperCase() ?? '?'}</Text>
           </View>
           <View className="flex-1">
             <Text testID="applicant-name" className="text-3xl font-semibold text-[#0A1A2F]">
@@ -257,7 +257,7 @@ export default function Applicant() {
               <View key={c.id} className="flex-row items-center justify-between border-b border-[#F0E9DD] py-2">
                 <View className="flex-1 pr-2">
                   <Text className="text-base font-semibold text-[#162B3A]">
-                    {c.type}
+                    {certLabel(t, c.type)}
                     {required.has(c.type.toUpperCase()) ? `  · ${t('applicant.required')}` : ''}
                   </Text>
                   {c.issuer || c.expiry_date ? (

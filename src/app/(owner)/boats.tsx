@@ -7,7 +7,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { BackHeader, FriendlyButton } from '@/components/friendly';
 import { Card, Pill } from '@/components/ui';
 import { useAuth } from '@/lib/auth';
-import { vesselTypeLabel } from '@/lib/labels';
+import { operationLabel, vesselTypeLabel } from '@/lib/labels';
 import { crewSummary, formatLength } from '@/lib/positions';
 import { useRoleTheme } from '@/lib/theme';
 import { type Fleet, loadFleet } from '@/lib/vessels';
@@ -56,6 +56,7 @@ export default function MyVessels() {
                 <Text className="mt-1 text-base text-[#5C6E7A]">
                   {[
                     vesselTypeLabel(t, v.type),
+                    operationLabel(t, v.operation),
                     v.length_m ? formatLength(v.length_m) : null,
                     v.homeport,
                   ]

@@ -5,11 +5,14 @@ import { Modal, Pressable, RefreshControl, ScrollView, Text, TextInput, View } f
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { FriendlyPage, NotificationBell } from '@/components/friendly';
+import { AreaChips } from '@/components/area-chips';
 import { ChipSelect, ToggleRow } from '@/components/inputs';
 import { VoyageMap } from '@/components/voyage-map';
 import { Button, Card, ErrorText, Field, Pill } from '@/components/ui';
-import { positionLabel, reasonLabel, tierLabel, vesselTypeLabel } from '@/lib/labels';
-import { POSITION_CODES, POSITION_TITLES, VESSEL_TYPES } from '@/lib/positions';
+import { operationLabel, positionLabel, reasonLabel, tierLabel, vesselTypeLabel } from '@/lib/labels';
+import { POSITION_CODES, POSITION_TITLES, VESSEL_OPERATIONS, VESSEL_TYPES } from '@/lib/positions';
+import { countryFromLabel, sameArea } from '@/lib/areas';
+import { PORTS } from '@/lib/ports';
 import { useAuth } from '@/lib/auth';
 import { formatDate, todayIso } from '@/lib/dates';
 import { certsNeedingAttention } from '@/lib/certs';
@@ -85,11 +88,23 @@ export default function CrewHome() {
   }, [load, uid]);
 
   const visible = useMemo(
-    () => filterJobs(jobs, filters, { today: todayIso(), certs: myCerts }),
+    () =>
+      filterJobs(jobs, filters, {
+        today: todayIso(),
+        certs: myCerts,
+        areaOf: (label) => countryFromLabel(label, PORTS),
+      }),
     [jobs, filters, myCerts],
   );
   const filterCount = activeFilterCount(filters);
-  const searching = filterCount > 0 || filters.query.trim() !== '';
+  const searching = filterCount > 0 || filters.query.trim() !== '' || filters.area != null;
+  // The country chips count jobs; the map shows only the chosen country.
+  const jobAreas = useMemo(() => jobs.map((j) => ({ area: countryFromLabel(j.location, PORTS) })), [jobs]);
+  const shownPoints = useMemo(
+    () => (filters.area ? mapPoints.filter((p) => sameArea(p.area, filters.area)) : mapPoints),
+    [mapPoints, filters.area],
+  );
+  const shownSelected = shownPoints.find((p) => p.id === selectedPoint?.id) ?? shownPoints[0] ?? null;
 
   const apply = async (jobId: string) => {
     setApplyFailed(null);
@@ -153,20 +168,21 @@ export default function CrewHome() {
             </Pressable>
           ) : null}
 
-          <View className="flex-row">
+          <View className="mb-3 flex-row">
             <MapButton
               title={view === 'map' ? t('crew.list') : t('crew.map')}
               onPress={() => setView(view === 'map' ? 'list' : 'map')}
             />
           </View>
+          <AreaChips items={jobAreas} value={filters.area} onChange={(area) => setFilters((f) => ({ ...f, area }))} />
 
           {view === 'map' ? (
-            <View className="pt-3">
-              <VoyageMap points={mapPoints} selectedId={selectedPoint?.id} onSelect={setSelectedPoint} />
-              {selectedPoint ? (
+            <View>
+              <VoyageMap points={shownPoints} selectedId={shownSelected?.id} onSelect={setSelectedPoint} />
+              {shownSelected ? (
                 <TripPreview
-                  point={selectedPoint}
-                  job={jobs.find((job) => job.id === selectedPoint.id)}
+                  point={shownSelected}
+                  job={jobs.find((job) => job.id === shownSelected.id)}
                   onOpen={openJob}
                 />
               ) : null}
@@ -210,7 +226,10 @@ export default function CrewHome() {
                     </Text>
                     {j.vessel ? (
                       <Text className="text-sm text-[#5C6E7A]">
-                        ⛵ {[j.vessel, j.vessel_type ? vesselTypeLabel(t, j.vessel_type) : null].filter(Boolean).join(' · ')}
+                        ⛵{' '}
+                        {[j.vessel, vesselTypeLabel(t, j.vessel_type), operationLabel(t, j.vessel_operation)]
+                          .filter(Boolean)
+                          .join(' · ')}
                       </Text>
                     ) : null}
                   </View>
@@ -330,6 +349,13 @@ function FiltersSheet({
             onChange={(vesselType) => setDraft((d) => ({ ...d, vesselType }))}
             options={VESSEL_TYPES.map((v) => ({ value: v, label: vesselTypeLabel(t, v), testID: `filter-vessel-${v}` }))}
           />
+          <ChipSelect<string>
+            label={t('search.operation')}
+            allowNone
+            value={draft.operation}
+            onChange={(operation) => setDraft((d) => ({ ...d, operation }))}
+            options={VESSEL_OPERATIONS.map((o) => ({ value: o, label: t(`operations.${o}`), testID: `filter-operation-${o}` }))}
+          />
           <ChipSelect<ContractType>
             label={t('job.contract')}
             allowNone
@@ -371,7 +397,7 @@ function FiltersSheet({
           <Button testID="apply-filters" title={t('search.show')} onPress={done} />
           <Pressable
             onPress={() => {
-              setDraft({ ...EMPTY_FILTERS, query: draft.query });
+              setDraft({ ...EMPTY_FILTERS, query: draft.query, area: draft.area });
               setRate('');
             }}
             className="items-center py-2">

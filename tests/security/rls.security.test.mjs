@@ -631,6 +631,38 @@ describe('Vessels and crew requirements', () => {
   });
 });
 
+describe('Type of work, Skipper and required certificates', () => {
+  test('only the vessel’s company sets its type of work, from the fixed list', async () => {
+    const owner = await ownerWithVessel('opowner');
+    const rival = await ownerWithVessel('oprival');
+    const v = () => owner.client.from('vessels');
+    assert.equal((await v().update({ operation: 'day_charter' }).eq('id', owner.vesselId)).error, null);
+    assert.ok((await v().update({ operation: 'party_boat' }).eq('id', owner.vesselId)).error);
+    await rival.client.from('vessels').update({ operation: 'private' }).eq('id', owner.vesselId);
+    const { data } = await admin.from('vessels').select('operation').eq('id', owner.vesselId).single();
+    assert.equal(data.operation, 'day_charter');
+  });
+
+  test('Skipper is a listed position in crew plans', async () => {
+    const owner = await ownerWithVessel('skipowner');
+    const c = owner.client.from('vessel_crew_slots');
+    assert.equal((await c.insert({ vessel_id: owner.vesselId, position: 'skipper', required: 1 })).error, null);
+    assert.ok((await c.insert({ vessel_id: owner.vesselId, position: 'skipper', required: 1 })).error);
+  });
+
+  test('a job’s required certificate list is bounded', async () => {
+    const owner = await ownerWithVessel('certowner');
+    const base = { owner_org_id: owner.orgId, title: 'Deckhand', role: 'Deckhand', start_date: '2030-01-01', status: 'DRAFT' };
+    assert.equal(
+      (await owner.client.from('jobs').insert({ ...base, requires_cert_types: ['STCW', 'ENG1', 'POWERBOAT_L2'] })).error,
+      null,
+    );
+    const tooMany = Array.from({ length: 26 }, (_, i) => `CERT_${i}`);
+    assert.ok((await owner.client.from('jobs').insert({ ...base, requires_cert_types: tooMany })).error);
+    assert.ok((await owner.client.from('jobs').insert({ ...base, requires_cert_types: ['X'.repeat(1600)] })).error);
+  });
+});
+
 describe('Crew CVs', () => {
   const pdf = () => new Blob(['%PDF-1.4\n% test cv\n'], { type: 'application/pdf' });
 

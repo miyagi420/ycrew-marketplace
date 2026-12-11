@@ -986,6 +986,7 @@ export type Database = {
           mmsi: string | null
           name: string
           notes: string | null
+          operation: string | null
           owner_org_id: string
           type: string
           updated_at: string
@@ -1001,6 +1002,7 @@ export type Database = {
           mmsi?: string | null
           name: string
           notes?: string | null
+          operation?: string | null
           owner_org_id: string
           type: string
           updated_at?: string
@@ -1016,6 +1018,7 @@ export type Database = {
           mmsi?: string | null
           name?: string
           notes?: string | null
+          operation?: string | null
           owner_org_id?: string
           type?: string
           updated_at?: string
