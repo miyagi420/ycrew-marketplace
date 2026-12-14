@@ -388,6 +388,16 @@ deno_version = 2
 # [edge_runtime.secrets]
 # secret_key = "env(SECRET_VALUE)"
 
+# Merging to develop deploys the functions listed here (Supabase GitHub
+# integration); a function that is not listed is not deployed.
+
+# Called by the app with the signed-in user's JWT.
+[functions.match-crew-to-job]
+verify_jwt = true
+
+[functions.account]
+verify_jwt = true
+
 # Called by the database (pg_net) with a shared secret, not a user JWT.
 [functions.notify]
 verify_jwt = false
