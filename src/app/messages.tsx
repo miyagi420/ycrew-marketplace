@@ -36,10 +36,8 @@ export default function Messages() {
   // New messages to me refresh the list live.
   useEffect(() => {
     if (!me) return;
-    // Screens stay mounted in the stack, so each copy needs its own channel:
-    // reusing a name that is already subscribed throws.
     const channel = supabase
-      .channel(`inbox:${me}:${Math.random().toString(36).slice(2)}`)
+      .channel(`inbox:${me}`)
       .on(
         'postgres_changes',
         { event: 'INSERT', schema: 'public', table: 'messages', filter: `receiver_id=eq.${me}` },

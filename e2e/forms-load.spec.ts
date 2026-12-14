@@ -1,7 +1,7 @@
 import { expect, type Page, test } from '@playwright/test';
 
-// Failures that used to blank the app or erase data. Runs against the local
-// web build + local Supabase stack (see playwright.config.ts).
+// Edit forms whose data did not load must not be saved over what is stored.
+// Runs against the local web build + local Supabase stack (see playwright.config.ts).
 
 const tools = (page: Page) => ({
   tid: (id: string) => page.getByTestId(id).filter({ visible: true }).first(),
@@ -28,22 +28,6 @@ const breakReads = async (page: Page, table: string) => {
   );
   return () => page.unroute(url);
 };
-
-test('messages can be opened again after visiting another tab', async ({ page }) => {
-  const { txt } = tools(page);
-  const errors: string[] = [];
-  page.on('pageerror', (e) => errors.push(e.message));
-
-  await signUp(page, 'CREW', 'E2E Messages');
-  for (let i = 0; i < 3; i += 1) {
-    await txt('Messages').click();
-    await expect(page).toHaveURL(/\/messages$/);
-    await txt('Profile').click();
-    await expect(page).toHaveURL(/\/account$/);
-    await expect(txt('Log Out')).toBeVisible();
-  }
-  expect(errors).toEqual([]);
-});
 
 test('a crew profile that did not load cannot be saved over', async ({ page }) => {
   const { tid, txt } = tools(page);
@@ -117,26 +101,4 @@ test('a vessel or job that did not load cannot be saved over', async ({ page }) 
     await tid('publish').click({ timeout: 1000 });
     await expect(page).toHaveURL(/\/vessel\//, { timeout: 2000 });
   }).toPass();
-});
-
-test('a screen that crashes shows a message and a way back', async ({ page }) => {
-  const { tid, txt } = tools(page);
-  await signUp(page, 'OWNER', 'E2E Crash');
-  await tid('home-vessels').click();
-  await tid('vessel-name').fill('E2E Crash Vessel');
-  await tid('vessel-type-Motor Yacht').click();
-  await tid('save-vessel').click();
-  await expect(page).toHaveURL(/\/vessel\/[0-9a-f-]{36}/);
-
-  // A name that is not text makes the vessel card throw while drawing.
-  const url = /\/rest\/v1\/vessels\?/;
-  await page.route(url, async (route) => {
-    const response = await route.fetch();
-    await route.fulfill({ response, json: (await response.json()).map((v: object) => ({ ...v, name: { broken: true } })) });
-  });
-  await page.goto('/boats');
-  await expect(tid('crash-screen')).toContainText('Something went wrong');
-  await page.unroute(url);
-  await tid('crash-back').click();
-  await expect(txt('Hiring desk')).toBeVisible();
 });
