@@ -16,6 +16,11 @@
     "years_other": "{{count}} años",
     "years_many": "{{count}} años"
   },
+  "error": {
+    "title": "Algo ha salido mal",
+    "body": "No se ha podido mostrar esta pantalla. Vuelve a la pantalla de inicio e inténtalo de nuevo.",
+    "home": "Ir al inicio"
+  },
   "map": {
     "loading": "Cargando mapa…",
     "chartView": "Vista de carta",

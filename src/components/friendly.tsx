@@ -13,15 +13,15 @@ import { useRoleTheme } from '@/lib/theme';
 type TabKey = 'browse' | 'trips' | 'messages' | 'account';
 
 const crewNav = [
-  { key: 'browse', tkey: 'harbor', icon: '⌁', href: '/' },
-  { key: 'trips', tkey: 'voyages', icon: '≋', href: '/trips' },
+  { key: 'browse', tkey: 'harbor', icon: '⌁', href: '/(crew)' },
+  { key: 'trips', tkey: 'voyages', icon: '≋', href: '/applications' },
   { key: 'messages', tkey: 'comms', icon: '□', href: '/messages' },
   { key: 'account', tkey: 'more', icon: '◉', href: '/account' },
 ] as const;
 
 // Employers have one home (the hiring desk), so no separate "Jobs" tab.
 const ownerNav = [
-  { key: 'trips', tkey: 'hiring', icon: '≋', href: '/trips' },
+  { key: 'trips', tkey: 'hiring', icon: '≋', href: '/(owner)' },
   { key: 'messages', tkey: 'comms', icon: '□', href: '/messages' },
   { key: 'account', tkey: 'more', icon: '◉', href: '/account' },
 ] as const;
@@ -147,6 +147,16 @@ export function BottomNav({ active }: { active: TabKey }) {
   const nav = isEmployerRole(role) ? ownerNav : crewNav;
   const unread = useUnreadCount();
 
+  // The home tab stays underneath, with at most one other tab on top of it.
+  // Pushing on every tap would keep each visited screen mounted (and live) forever.
+  const home = nav[0];
+  const open = (item: (typeof nav)[number]) => {
+    if (item.key === active) return;
+    if (item.key === home.key) router.dismissTo(home.href);
+    else if (active === home.key) router.push(item.href);
+    else router.replace(item.href);
+  };
+
   return (
     <View
       className="border-t border-[#E7DED1] bg-[#FFFDF8] px-2 pt-2"
@@ -158,7 +168,8 @@ export function BottomNav({ active }: { active: TabKey }) {
           return (
             <Pressable
               key={item.key}
-              onPress={() => router.push(item.href)}
+              testID={`tab-${item.key}`}
+              onPress={() => open(item)}
               className="min-w-0 flex-1 items-center py-1">
               <View className="relative">
                 <Text className="text-3xl" style={{ color }}>

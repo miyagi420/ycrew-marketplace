@@ -85,7 +85,7 @@ export default function CrewApplications() {
             <Text className="mb-5 text-2xl leading-snug text-slate-900">
               {t('crew.readySub')}
             </Text>
-            <Pressable onPress={() => router.push('/')} className="mt-6 self-start rounded-xl bg-blue-800 px-8 py-4">
+            <Pressable onPress={() => router.dismissTo('/(crew)')} className="mt-6 self-start rounded-xl bg-blue-800 px-8 py-4">
               <Text className="text-xl text-white">{t('crew.browseTrips')}</Text>
             </Pressable>
           </View>
