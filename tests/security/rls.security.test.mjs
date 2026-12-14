@@ -8,7 +8,7 @@
  * Local-only well-known keys; never point this at a cloud project.
  */
 import assert from 'node:assert/strict';
-import { before, describe, test } from 'node:test';
+import { after, before, describe, test } from 'node:test';
 
 import { createClient } from '@supabase/supabase-js';
 
@@ -280,6 +280,104 @@ describe('S5 — match function only answers authorised callers', () => {
     const own = await callMatch(bystander, { crew_user_id: bystander.id });
     assert.equal(own.status, 200);
     assert.ok(Array.isArray(own.json.jobs));
+  });
+});
+
+describe('Match function with more rows than one request can carry', () => {
+  // Over ~230 ids in one URL the gateway answers 414; over 1000 rows the API cuts the answer.
+  const APPLICANTS = 240;
+  const OPEN_JOBS = 1010;
+  let owner;
+  const crewIds = [];
+
+  const inserted = async (table, rows) => {
+    const { data, error } = await admin.from(table).insert(rows).select('id');
+    assert.equal(error, null);
+    return data.map((r) => r.id);
+  };
+  /** Run `work` on every item, ten at a time (auth has no bulk endpoint). */
+  const tenAtATime = async (items, work) => {
+    const out = [];
+    for (let i = 0; i < items.length; i += 10) out.push(...(await Promise.all(items.slice(i, i + 10).map(work))));
+    return out;
+  };
+
+  before(async () => {
+    owner = await ownerWithOpenJob('bulkowner');
+    await tenAtATime(Array.from({ length: APPLICANTS }), async (_, i) => {
+      const { data, error } = await admin.auth.admin.createUser({
+        email: email('bulkcrew'),
+        password: PW,
+        email_confirm: true,
+        user_metadata: { role: 'CREW', name: `Applicant ${i}` },
+      });
+      assert.equal(error, null);
+      crewIds.push(data.user.id);
+    });
+    await inserted('applications', crewIds.map((id) => ({ job_id: owner.jobId, crew_user_id: id })));
+  });
+
+  // These rows are many, so unlike the other tests this one cleans up. The
+  // company, its vessels and its jobs go with its only member.
+  after(async () => {
+    const results = await tenAtATime([...crewIds, owner?.id].filter(Boolean), (id) => admin.auth.admin.deleteUser(id));
+    assert.deepEqual(results.filter((r) => r.error), []);
+  });
+
+  test('the hiring org sees every applicant of a popular job', async () => {
+    const res = await callMatch(owner, { job_id: owner.jobId });
+    assert.equal(res.status, 200);
+    assert.deepEqual(res.json.candidates.map((c) => c.crew_user_id).sort(), [...crewIds].sort());
+    const scores = res.json.candidates.map((c) => c.score);
+    assert.deepEqual(scores, [...scores].sort((a, b) => b - a));
+    const { count } = await admin.from('matches').select('*', { count: 'exact', head: true }).eq('job_id', owner.jobId);
+    assert.equal(count, APPLICANTS);
+  });
+
+  test('nobody else can list the applicants of a popular job', async () => {
+    const rival = await ownerWithOpenJob('bulkrival');
+    const bystander = await signUp('bulkby', { role: 'CREW', name: 'Bystander Bo' });
+    for (const other of [rival, bystander]) {
+      const res = await callMatch(other, { job_id: owner.jobId });
+      assert.equal(res.status, 403);
+      assert.deepEqual(res.json, { error: 'forbidden' });
+    }
+  });
+
+  test('crew get every open job, each scored with its own vessel', async () => {
+    const crew = await signUp('bulkjobs', { role: 'CREW', name: 'Alex' });
+    const { error } = await crew.client.from('crew_profiles').update({ boat_types: ['Ketch'] }).eq('user_id', crew.id);
+    assert.equal(error, null);
+    const vesselIds = await inserted(
+      'vessels',
+      Array.from({ length: APPLICANTS }, (_, i) => ({ owner_org_id: owner.orgId, name: `Bulk ${i}`, type: 'Ketch' })),
+    );
+    const jobIds = [];
+    for (let i = 0; i < OPEN_JOBS; i += 505) {
+      jobIds.push(
+        ...(await inserted(
+          'jobs',
+          Array.from({ length: 505 }, (_, k) => ({
+            owner_org_id: owner.orgId,
+            vessel_id: vesselIds[i + k] ?? null,
+            title: 'Deckhand',
+            role: 'Deckhand',
+            start_date: '2027-04-01',
+            status: 'OPEN',
+          })),
+        )),
+      );
+    }
+
+    const res = await callMatch(crew, { crew_user_id: crew.id });
+    assert.equal(res.status, 200);
+    const returned = res.json.jobs.map((j) => j.job_id);
+    assert.equal(new Set(returned).size, returned.length);
+    const mine = new Set(jobIds);
+    const ranked = res.json.jobs.filter((j) => mine.has(j.job_id));
+    assert.equal(ranked.length, OPEN_JOBS);
+    const onKetch = ranked.filter((j) => j.reasons.includes('Experience on similar vessel type'));
+    assert.equal(onKetch.length, vesselIds.length);
   });
 });
 
