@@ -249,7 +249,7 @@
     "deleteAccount": "Delete Account",
     "confirmDelete": "Tap again to delete",
     "deleteTitle": "Delete account?",
-    "deleteWarn": "This permanently deletes your account, profile, applications, messages, and any boats or jobs. This cannot be undone.",
+    "deleteWarn": "This permanently deletes your account, profile, applications, messages, and any company, boats or jobs. This cannot be undone.",
     "deleteConfirm": "Yes, delete my account",
     "deleting": "Deleting…",
     "cancel": "Cancel",
@@ -312,7 +312,285 @@
     "privacyTitle": "Privacy Policy",
     "termsTitle": "Terms of Service",
     "privacy": "Privacy Policy",
-    "terms": "Terms"
+    "terms": "Terms",
+    "draftNotice": "Draft: this text is waiting for review by a lawyer and may change.",
+    "updated": "Last updated: {{date}}",
+    "operatorPending": "its owner (name and address to be added before launch)",
+    "privacyDoc": {
+      "intro": "Yachtly is hiring software for yacht crew and their employers. This policy explains what we collect, why, who can see it, and how you stay in control. We do not sell your data and we do not show ads.",
+      "sections": [
+        {
+          "id": "who",
+          "title": "Who is responsible",
+          "body": [
+            "Yachtly is run by {{operator}}, who is responsible for your personal data (the \"controller\"). For any privacy question or request, write to {{email}} or use Contact Us in the app."
+          ]
+        },
+        {
+          "id": "collect",
+          "title": "What we collect",
+          "body": [
+            "We only hold what you give us and what the service needs to run."
+          ],
+          "list": [
+            "Account: your name, email, account type (crew or employer) and password. Passwords are stored in scrambled form; we cannot read them.",
+            "Crew profile: positions, experience, languages, home port, boat types, expected day rate, availability and anything you write about yourself.",
+            "Certificates: type, number, issuer and dates.",
+            "CV: the PDF you choose to upload.",
+            "ID document: a photo or PDF of your passport or ID card, only if you ask to be verified, and the result of the check.",
+            "Location: the port you enter. Yachtly does not read your device's GPS. The position on the map is rounded to about 11 km.",
+            "Employer details: company name and type, billing email, vessels, crew plans and job posts.",
+            "Activity: applications, messages, notifications and messages you send to our support.",
+            "Technical data: IP address, device or browser type and access times, which our hosting providers record to run and protect the service. If you turn on push notifications, we also store a device identifier."
+          ]
+        },
+        {
+          "id": "sensitive",
+          "title": "Health and other sensitive data",
+          "body": [
+            "Some jobs ask for a seafarer medical certificate, such as ENG1. Adding one is your choice. We only store that you hold it and its details, such as number and expiry date. Never upload medical reports or results.",
+            "We do not ask for your gender, date of birth, religion or marital status. Please leave these, and any health details, out of your CV and messages. An ID document does show some of this information; we use it only to check your identity."
+          ]
+        },
+        {
+          "id": "use",
+          "title": "Why we use it, and our legal basis",
+          "list": [
+            "To provide the service you signed up for: your account, profile, job posts, applications and messages. Basis: our contract with you.",
+            "To store your ID document, medical certificate and CV, and to share your location with employers. Basis: your consent, which you can withdraw at any time by removing the item, turning sharing off or writing to us.",
+            "To send updates about your applications and account. Basis: our contract with you. You can turn emails and push notifications off in your profile.",
+            "To keep Yachtly safe, prevent fraud and fix problems. Basis: our legitimate interest in running a secure service.",
+            "To meet legal duties and answer lawful requests. Basis: legal obligation."
+          ]
+        },
+        {
+          "id": "see",
+          "title": "Who can see your data",
+          "list": [
+            "Crew profiles and certificates: only employers whose jobs you have applied to. They keep access after an application is withdrawn or rejected, until you delete your account. Other crew members cannot see them.",
+            "CV: only employers whose jobs you have applied to. They keep access after an application is withdrawn or rejected, until you delete the CV or your account.",
+            "Location: every signed-in employer can see your area, name and position, only while sharing is on.",
+            "ID document: only you and the Yachtly reviewer. Employers and crew you are in contact with see only whether your identity was verified.",
+            "Messages: the two people in the conversation.",
+            "Email address: we do not show it to other users, unless you write it in your profile, CV or a message.",
+            "Open jobs and vessel details: everyone signed in to Yachtly. The employer's name is shown with each job. The billing email is not shown to crew."
+          ]
+        },
+        {
+          "id": "matching",
+          "title": "Match scores",
+          "body": [
+            "Yachtly compares a job with a profile (position, certificates, experience, vessel type, availability, home port and languages) and shows a score with its reasons. Crew see it on jobs. Employers see it for people who applied to their own job. The score never accepts or rejects anyone: a person always decides. Gender, age, nationality and religion are never used. You can ask us to explain a score."
+          ]
+        },
+        {
+          "id": "providers",
+          "title": "Companies that help us run Yachtly",
+          "body": [
+            "These providers handle data for us and only to provide their service:"
+          ],
+          "list": [
+            "Supabase: database, sign-in and file storage.",
+            "Vercel: hosting of the website.",
+            "Resend: sending email.",
+            "Expo, with Google and Apple: app updates and push notifications on phones.",
+            "OpenFreeMap: map images. It receives your IP address and the map area you are looking at, but not your account."
+          ],
+          "after": "We also share data if the law requires it. If Yachtly is ever transferred to another company, we will tell you before your data moves."
+        },
+        {
+          "id": "transfers",
+          "title": "Data outside your country",
+          "body": [
+            "Some of these providers are based in the United States or may reach data from there. When personal data leaves the European Economic Area or the United Kingdom, it must be protected by safeguards the law accepts, such as standard contractual clauses. Employers on Yachtly may also be in other countries. Write to us to learn more about these safeguards."
+          ]
+        },
+        {
+          "id": "retention",
+          "title": "How long we keep it",
+          "body": [
+            "We keep your data while your account is open. You can delete your CV and certificates, and stop sharing your location, at any time. An ID document is kept until you delete your account or ask us to remove it."
+          ]
+        },
+        {
+          "id": "deletion",
+          "title": "When you delete your account",
+          "body": [
+            "You can delete your account in the app. This removes your profile, certificates, CV, ID document, location, applications, notifications and messages, including from the other person's conversations. It cannot be undone. Copies in technical backups may remain for a short time until they are overwritten.",
+            "Employers: this also removes your company, its vessels and job posts, and the applications made to them. If someone else also manages the company on Yachtly, it stays with them."
+          ]
+        },
+        {
+          "id": "rights",
+          "title": "Your rights",
+          "body": [
+            "You can:"
+          ],
+          "list": [
+            "see and download your data, with Data Export in your profile;",
+            "correct it, by editing your profile or writing to us;",
+            "delete it, with Delete Account in your profile or by writing to us;",
+            "withdraw consent, object to a use of your data, or ask us to limit it;",
+            "complain to the data protection authority where you live or work."
+          ],
+          "after": "We answer requests within one month. Using your rights is free and never affects your access to jobs."
+        },
+        {
+          "id": "device",
+          "title": "Cookies and storage on your device",
+          "body": [
+            "We store two things on your device: your sign-in, so you stay signed in, and your language. Both are needed for the app to work as you asked. We use no advertising or analytics cookies."
+          ]
+        },
+        {
+          "id": "security",
+          "title": "Security",
+          "body": [
+            "Data is encrypted while it travels, files are kept in private storage, and access rules in the database limit who can read what. No system is perfectly safe. If a breach puts you at high risk, we will tell you and the authorities as the law requires."
+          ]
+        },
+        {
+          "id": "age",
+          "title": "Age",
+          "body": [
+            "Yachtly is only for people aged 18 or over. If we learn that an account belongs to someone younger, we delete it."
+          ]
+        },
+        {
+          "id": "changes",
+          "title": "Changes to this policy",
+          "body": [
+            "If we change something important, we will tell you in the app or by email before it applies. The date at the top shows the latest version."
+          ]
+        }
+      ]
+    },
+    "termsDoc": {
+      "intro": "These terms are the agreement between you and Yachtly. By creating an account you accept them. If you do not agree, please do not use Yachtly.",
+      "sections": [
+        {
+          "id": "who",
+          "title": "Who we are",
+          "body": [
+            "Yachtly is run by {{operator}}. You can reach us at {{email}} or with Contact Us in the app."
+          ]
+        },
+        {
+          "id": "service",
+          "title": "What Yachtly is, and is not",
+          "body": [
+            "Yachtly is self-service software. Employers publish jobs and manage applications themselves. Crew build a profile and decide where to apply.",
+            "Yachtly is not a recruitment or placement agency. We do not select, recommend or introduce candidates, and we do not represent crew or employers. We are not part of any employment contract, we do not hold wages or payments between users, and we do not guarantee a job or a hire."
+          ]
+        },
+        {
+          "id": "account",
+          "title": "Your account",
+          "list": [
+            "You must be 18 or over.",
+            "Give correct information and keep it up to date.",
+            "Keep your password to yourself. Tell us if you think someone else is using your account.",
+            "If you act for a company or vessel, you must have permission to do so."
+          ]
+        },
+        {
+          "id": "free",
+          "title": "Free for crew",
+          "body": [
+            "Crew never pay Yachtly for a profile, for applying, for visibility or for getting a job. No employer may ask crew for a fee in return for a job found here. If someone does, please report it to us."
+          ]
+        },
+        {
+          "id": "prices",
+          "title": "Prices for employers",
+          "body": [
+            "Yachtly is free for employers today. If we introduce paid plans, they will be a flat price, never a fee per hire. We will show you the price first, and you will only pay if you choose a plan."
+          ]
+        },
+        {
+          "id": "employers",
+          "title": "If you are an employer",
+          "list": [
+            "Publish only real jobs, with correct information about the position, dates, pay and vessel.",
+            "Follow the employment, maritime, immigration and equal treatment laws that apply to you. Do not discriminate.",
+            "Check certificates, identity, references and the right to work yourself before you hire.",
+            "Use crew data only to hire for your vessels. Keep it safe, do not pass it on, and delete it when you no longer need it. You are responsible for the data you take out of Yachtly.",
+            "Agree contracts and pay wages directly with crew."
+          ]
+        },
+        {
+          "id": "crew",
+          "title": "If you are crew",
+          "list": [
+            "Be truthful about your experience, certificates and availability.",
+            "Upload only documents that are yours and valid.",
+            "Check the employer, the vessel and the contract before you accept a job or travel.",
+            "Make sure you hold the certificates, visas and permits the job needs."
+          ]
+        },
+        {
+          "id": "checks",
+          "title": "What our checks mean",
+          "body": [
+            "\"ID verified\" means that Yachtly looked at an identity document and it appeared to match the account. It says nothing about a person's skills, experience or behaviour. Certificates are declared by crew, and we do not confirm them with the issuer.",
+            "A match score compares a profile with a job. It is an aid, not a recommendation."
+          ]
+        },
+        {
+          "id": "conduct",
+          "title": "What is not allowed",
+          "list": [
+            "False jobs, false identities or misleading information.",
+            "Harassment, threats, discrimination or illegal content.",
+            "Spam, or collecting other people's data for another purpose.",
+            "Trying to get around security, copying the service with automated tools or disturbing how it works."
+          ]
+        },
+        {
+          "id": "content",
+          "title": "Your content",
+          "body": [
+            "Your profile, documents, job posts and messages stay yours. You allow us to store and show them as needed to run Yachtly, as described in the Privacy Policy. This permission ends when the content is deleted."
+          ]
+        },
+        {
+          "id": "reports",
+          "title": "Reports and suspension",
+          "body": [
+            "Report a suspicious job, person or illegal content to {{email}} or with Contact Us. We can remove content or suspend an account that breaks these terms or the law. Unless the law or someone's safety prevents it, we will tell you why, and you can ask us to look at the decision again."
+          ]
+        },
+        {
+          "id": "ending",
+          "title": "Leaving Yachtly",
+          "body": [
+            "You can stop using Yachtly and delete your account at any time. The Privacy Policy explains what is deleted."
+          ]
+        },
+        {
+          "id": "availability",
+          "title": "Availability",
+          "body": [
+            "We work to keep Yachtly running, but it may sometimes be interrupted, change or contain mistakes. Keep your own copies of important documents. If we close the service, we will give you reasonable notice so you can export your data."
+          ]
+        },
+        {
+          "id": "liability",
+          "title": "Our responsibility",
+          "body": [
+            "Users are responsible for what they publish, agree and do. As far as the law allows, we are not responsible for the conduct of users, for employment agreements between them, or for losses we could not reasonably foresee.",
+            "Nothing in these terms limits responsibility that the law does not allow us to limit, such as for fraud, intent, or death or injury caused by our negligence. The rights that consumer and employment law gives you in your country always remain."
+          ]
+        },
+        {
+          "id": "changes",
+          "title": "Changes to these terms",
+          "body": [
+            "We may update these terms. If a change is important, we will tell you in the app or by email before it applies. If you do not agree, you can delete your account."
+          ]
+        }
+      ]
+    }
   },
   "certStatus": {
     "valid": "Valid",

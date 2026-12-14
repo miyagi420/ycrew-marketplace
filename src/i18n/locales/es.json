@@ -250,7 +250,7 @@
     "deleteAccount": "Eliminar cuenta",
     "confirmDelete": "Toca de nuevo para eliminar",
     "deleteTitle": "¿Eliminar cuenta?",
-    "deleteWarn": "Esto elimina permanentemente tu cuenta, perfil, candidaturas, mensajes y cualquier barco u oferta. No se puede deshacer.",
+    "deleteWarn": "Esto elimina permanentemente tu cuenta, perfil, candidaturas, mensajes y cualquier empresa, barco u oferta. No se puede deshacer.",
     "deleteConfirm": "Sí, eliminar mi cuenta",
     "deleting": "Eliminando…",
     "cancel": "Cancelar",
@@ -313,7 +313,285 @@
     "privacyTitle": "Política de privacidad",
     "termsTitle": "Términos del servicio",
     "privacy": "Política de privacidad",
-    "terms": "Términos"
+    "terms": "Términos",
+    "draftNotice": "Borrador: este texto está pendiente de revisión por un abogado y puede cambiar.",
+    "updated": "Última actualización: {{date}}",
+    "operatorPending": "su titular (nombre y dirección por añadir antes del lanzamiento)",
+    "privacyDoc": {
+      "intro": "Yachtly es un software de contratación para tripulantes de yates y sus empleadores. Esta política explica qué datos recogemos, para qué, quién puede verlos y cómo mantienes el control. No vendemos tus datos ni mostramos publicidad.",
+      "sections": [
+        {
+          "id": "who",
+          "title": "Quién es el responsable",
+          "body": [
+            "Yachtly está gestionado por {{operator}}, responsable de tus datos personales (el «responsable del tratamiento»). Para cualquier pregunta o solicitud de privacidad, escribe a {{email}} o usa Contáctanos en la aplicación."
+          ]
+        },
+        {
+          "id": "collect",
+          "title": "Qué datos recogemos",
+          "body": [
+            "Solo guardamos lo que tú nos das y lo que el servicio necesita para funcionar."
+          ],
+          "list": [
+            "Cuenta: tu nombre, correo electrónico, tipo de cuenta (tripulante o empleador) y contraseña. Las contraseñas se guardan cifradas de forma irreversible; no podemos leerlas.",
+            "Perfil de tripulante: puestos, experiencia, idiomas, puerto base, tipos de barco, tarifa diaria esperada, disponibilidad y lo que escribas sobre ti.",
+            "Certificados: tipo, número, emisor y fechas.",
+            "CV: el PDF que decidas subir.",
+            "Documento de identidad: una foto o un PDF de tu pasaporte o documento de identidad, solo si pides la verificación, y el resultado de la comprobación.",
+            "Ubicación: el puerto que indiques. Yachtly no lee el GPS de tu dispositivo. La posición en el mapa se redondea a unos 11 km.",
+            "Datos del empleador: nombre y tipo de empresa, correo de facturación, embarcaciones, planes de tripulación y ofertas de empleo.",
+            "Actividad: candidaturas, mensajes, notificaciones y los mensajes que envías a nuestro soporte.",
+            "Datos técnicos: dirección IP, tipo de dispositivo o navegador y horas de acceso, que nuestros proveedores de alojamiento registran para prestar y proteger el servicio. Si activas las notificaciones push, también guardamos un identificador del dispositivo."
+          ]
+        },
+        {
+          "id": "sensitive",
+          "title": "Datos de salud y otros datos sensibles",
+          "body": [
+            "Algunos empleos piden un certificado médico marítimo, como el ENG1. Añadirlo es decisión tuya. Solo guardamos que lo tienes y sus datos, como el número y la fecha de caducidad. No subas nunca informes ni resultados médicos.",
+            "No te pedimos tu género, fecha de nacimiento, religión ni estado civil. No los incluyas en tu CV ni en tus mensajes, y tampoco datos de salud. Un documento de identidad sí muestra parte de esta información; lo usamos solo para comprobar tu identidad."
+          ]
+        },
+        {
+          "id": "use",
+          "title": "Para qué los usamos y base legal",
+          "list": [
+            "Para prestarte el servicio en el que te registraste: cuenta, perfil, ofertas, candidaturas y mensajes. Base: nuestro contrato contigo.",
+            "Para guardar tu documento de identidad, certificado médico y CV, y para compartir tu ubicación con empleadores. Base: tu consentimiento, que puedes retirar en cualquier momento eliminando el elemento, desactivando la opción de compartir o escribiéndonos.",
+            "Para enviarte novedades sobre tus candidaturas y tu cuenta. Base: nuestro contrato contigo. Puedes desactivar los correos y las notificaciones push en tu perfil.",
+            "Para mantener Yachtly seguro, evitar fraudes y resolver problemas. Base: nuestro interés legítimo en ofrecer un servicio seguro.",
+            "Para cumplir obligaciones legales y responder a requerimientos legítimos. Base: obligación legal."
+          ]
+        },
+        {
+          "id": "see",
+          "title": "Quién puede ver tus datos",
+          "list": [
+            "Perfiles de tripulantes y certificados: solo los empleadores a cuyos empleos te has presentado. Conservan el acceso aunque la candidatura se retire o se rechace, hasta que elimines tu cuenta. Los demás tripulantes no pueden verlos.",
+            "CV: solo los empleadores a cuyos empleos te has presentado. Conservan el acceso aunque la candidatura se retire o se rechace, hasta que elimines el CV o tu cuenta.",
+            "Ubicación: todos los empleadores que han iniciado sesión pueden ver tu zona, tu nombre y tu puesto, solo mientras la compartes.",
+            "Documento de identidad: solo tú y la persona de Yachtly que lo revisa. Los empleadores y tripulantes con los que tienes contacto solo ven si tu identidad fue verificada.",
+            "Mensajes: las dos personas de la conversación.",
+            "Correo electrónico: no lo mostramos a otros usuarios, salvo que lo escribas en tu perfil, tu CV o un mensaje.",
+            "Ofertas abiertas y datos de las embarcaciones: todas las personas que han iniciado sesión en Yachtly. El nombre del empleador aparece en cada oferta. El correo de facturación no se muestra a los tripulantes."
+          ]
+        },
+        {
+          "id": "matching",
+          "title": "Puntuación de compatibilidad",
+          "body": [
+            "Yachtly compara un empleo con un perfil (puesto, certificados, experiencia, tipo de barco, disponibilidad, puerto base e idiomas) y muestra una puntuación con sus motivos. Los tripulantes la ven en las ofertas. Los empleadores la ven en las personas que se han presentado a su propio empleo. La puntuación nunca acepta ni rechaza a nadie: siempre decide una persona. Nunca se usan el género, la edad, la nacionalidad ni la religión. Puedes pedirnos que te expliquemos una puntuación."
+          ]
+        },
+        {
+          "id": "providers",
+          "title": "Empresas que nos ayudan a prestar el servicio",
+          "body": [
+            "Estos proveedores tratan datos por nosotros y solo para prestar su servicio:"
+          ],
+          "list": [
+            "Supabase: base de datos, inicio de sesión y almacenamiento de archivos.",
+            "Vercel: alojamiento del sitio web.",
+            "Resend: envío de correos.",
+            "Expo, junto con Google y Apple: actualizaciones de la aplicación y notificaciones push en teléfonos.",
+            "OpenFreeMap: imágenes del mapa. Recibe tu dirección IP y la zona del mapa que miras, pero no tu cuenta."
+          ],
+          "after": "También compartimos datos si la ley lo exige. Si algún día Yachtly se transfiere a otra empresa, te avisaremos antes de transferir tus datos."
+        },
+        {
+          "id": "transfers",
+          "title": "Datos fuera de tu país",
+          "body": [
+            "Algunos de estos proveedores están en Estados Unidos o pueden acceder a datos desde allí. Cuando los datos personales salen del Espacio Económico Europeo o del Reino Unido, deben estar protegidos por garantías que la ley acepte, como las cláusulas contractuales tipo. Los empleadores de Yachtly también pueden estar en otros países. Escríbenos si quieres saber más sobre estas garantías."
+          ]
+        },
+        {
+          "id": "retention",
+          "title": "Cuánto tiempo los guardamos",
+          "body": [
+            "Guardamos tus datos mientras tu cuenta esté abierta. Puedes eliminar tu CV y tus certificados, y dejar de compartir tu ubicación, en cualquier momento. El documento de identidad se guarda hasta que elimines tu cuenta o nos pidas que lo borremos."
+          ]
+        },
+        {
+          "id": "deletion",
+          "title": "Cuando eliminas tu cuenta",
+          "body": [
+            "Puedes eliminar tu cuenta en la aplicación. Se borran tu perfil, certificados, CV, documento de identidad, ubicación, candidaturas, notificaciones y mensajes, también de las conversaciones de la otra persona. No se puede deshacer. Pueden quedar copias en copias de seguridad técnicas durante un tiempo breve, hasta que se sobrescriban.",
+            "Empleadores: también se borran tu empresa, sus embarcaciones y ofertas, y las candidaturas recibidas. Si otra persona también gestiona la empresa en Yachtly, la empresa sigue a su cargo."
+          ]
+        },
+        {
+          "id": "rights",
+          "title": "Tus derechos",
+          "body": [
+            "Puedes:"
+          ],
+          "list": [
+            "ver y descargar tus datos, con Exportar datos en tu perfil;",
+            "corregirlos, editando tu perfil o escribiéndonos;",
+            "eliminarlos, con Eliminar cuenta en tu perfil o escribiéndonos;",
+            "retirar tu consentimiento, oponerte a un uso de tus datos o pedir que lo limitemos;",
+            "reclamar ante la autoridad de protección de datos del lugar donde vives o trabajas."
+          ],
+          "after": "Respondemos en el plazo de un mes. Ejercer tus derechos es gratis y nunca afecta a tu acceso a los empleos."
+        },
+        {
+          "id": "device",
+          "title": "Cookies y almacenamiento en tu dispositivo",
+          "body": [
+            "Guardamos dos cosas en tu dispositivo: tu inicio de sesión, para que no tengas que repetirlo, y tu idioma. Ambas son necesarias para que la aplicación funcione como has pedido. No usamos cookies publicitarias ni de análisis."
+          ]
+        },
+        {
+          "id": "security",
+          "title": "Seguridad",
+          "body": [
+            "Los datos viajan cifrados, los archivos se guardan en un almacenamiento privado y las reglas de acceso de la base de datos limitan quién puede leer cada cosa. Ningún sistema es totalmente seguro. Si una brecha supone un alto riesgo para ti, te avisaremos a ti y a las autoridades según exige la ley."
+          ]
+        },
+        {
+          "id": "age",
+          "title": "Edad",
+          "body": [
+            "Yachtly es solo para mayores de 18 años. Si sabemos que una cuenta pertenece a alguien más joven, la eliminamos."
+          ]
+        },
+        {
+          "id": "changes",
+          "title": "Cambios en esta política",
+          "body": [
+            "Si cambiamos algo importante, te avisaremos en la aplicación o por correo antes de que se aplique. La fecha de arriba indica la última versión."
+          ]
+        }
+      ]
+    },
+    "termsDoc": {
+      "intro": "Estos términos son el acuerdo entre tú y Yachtly. Al crear una cuenta, los aceptas. Si no estás de acuerdo, no uses Yachtly.",
+      "sections": [
+        {
+          "id": "who",
+          "title": "Quiénes somos",
+          "body": [
+            "Yachtly está gestionado por {{operator}}. Puedes escribirnos a {{email}} o usar Contáctanos en la aplicación."
+          ]
+        },
+        {
+          "id": "service",
+          "title": "Qué es Yachtly y qué no es",
+          "body": [
+            "Yachtly es un software de autoservicio. Los empleadores publican ofertas y gestionan las candidaturas por sí mismos. Los tripulantes crean un perfil y deciden a qué empleos presentarse.",
+            "Yachtly no es una agencia de contratación ni de colocación. No seleccionamos, recomendamos ni presentamos candidatos, y no representamos a tripulantes ni a empleadores. No somos parte de ningún contrato de trabajo, no retenemos salarios ni pagos entre usuarios y no garantizamos un empleo ni una contratación."
+          ]
+        },
+        {
+          "id": "account",
+          "title": "Tu cuenta",
+          "list": [
+            "Debes tener 18 años o más.",
+            "Da información correcta y mantenla al día.",
+            "No compartas tu contraseña. Avísanos si crees que otra persona usa tu cuenta.",
+            "Si actúas en nombre de una empresa o embarcación, debes tener permiso para hacerlo."
+          ]
+        },
+        {
+          "id": "free",
+          "title": "Gratis para tripulantes",
+          "body": [
+            "Los tripulantes nunca pagan a Yachtly por tener un perfil, presentarse a empleos, tener visibilidad o conseguir trabajo. Ningún empleador puede pedir dinero a un tripulante a cambio de un empleo encontrado aquí. Si alguien lo hace, avísanos."
+          ]
+        },
+        {
+          "id": "prices",
+          "title": "Precios para empleadores",
+          "body": [
+            "Hoy Yachtly es gratis para los empleadores. Si introducimos planes de pago, tendrán un precio fijo, nunca una comisión por contratación. Te mostraremos antes el precio y solo pagarás si eliges un plan."
+          ]
+        },
+        {
+          "id": "employers",
+          "title": "Si eres empleador",
+          "list": [
+            "Publica solo empleos reales, con información correcta sobre el puesto, las fechas, el salario y la embarcación.",
+            "Cumple las leyes laborales, marítimas, de inmigración y de igualdad de trato que te correspondan. No discrimines.",
+            "Comprueba tú mismo los certificados, la identidad, las referencias y el permiso de trabajo antes de contratar.",
+            "Usa los datos de los tripulantes solo para contratar para tus embarcaciones. Protégelos, no los cedas y elimínalos cuando ya no los necesites. Eres responsable de los datos que saques de Yachtly.",
+            "Acuerda los contratos y paga los salarios directamente con los tripulantes."
+          ]
+        },
+        {
+          "id": "crew",
+          "title": "Si eres tripulante",
+          "list": [
+            "Di la verdad sobre tu experiencia, tus certificados y tu disponibilidad.",
+            "Sube solo documentos tuyos y válidos.",
+            "Comprueba el empleador, la embarcación y el contrato antes de aceptar un empleo o viajar.",
+            "Asegúrate de tener los certificados, visados y permisos que exige el empleo."
+          ]
+        },
+        {
+          "id": "checks",
+          "title": "Qué significan nuestras comprobaciones",
+          "body": [
+            "«Identidad verificada» significa que Yachtly miró un documento de identidad y que parecía corresponder a la cuenta. No dice nada sobre las capacidades, la experiencia o la conducta de una persona. Los certificados los declaran los tripulantes y no los confirmamos con el emisor.",
+            "La puntuación de compatibilidad compara un perfil con un empleo. Es una ayuda, no una recomendación."
+          ]
+        },
+        {
+          "id": "conduct",
+          "title": "Qué no está permitido",
+          "list": [
+            "Empleos falsos, identidades falsas o información engañosa.",
+            "Acoso, amenazas, discriminación o contenido ilegal.",
+            "Spam o recopilar datos de otras personas para otros fines.",
+            "Intentar saltarse la seguridad, copiar el servicio con herramientas automáticas o alterar su funcionamiento."
+          ]
+        },
+        {
+          "id": "content",
+          "title": "Tu contenido",
+          "body": [
+            "Tu perfil, documentos, ofertas y mensajes siguen siendo tuyos. Nos permites guardarlos y mostrarlos en la medida necesaria para que Yachtly funcione, según la Política de privacidad. Este permiso termina cuando se elimina el contenido."
+          ]
+        },
+        {
+          "id": "reports",
+          "title": "Denuncias y suspensión",
+          "body": [
+            "Denuncia un empleo o una persona sospechosos, o un contenido ilegal, en {{email}} o con Contáctanos. Podemos retirar contenido o suspender una cuenta que incumpla estos términos o la ley. Salvo que la ley o la seguridad de alguien lo impida, te diremos el motivo y podrás pedirnos que revisemos la decisión."
+          ]
+        },
+        {
+          "id": "ending",
+          "title": "Dejar Yachtly",
+          "body": [
+            "Puedes dejar de usar Yachtly y eliminar tu cuenta en cualquier momento. La Política de privacidad explica qué se borra."
+          ]
+        },
+        {
+          "id": "availability",
+          "title": "Disponibilidad",
+          "body": [
+            "Trabajamos para que Yachtly funcione, pero a veces puede interrumpirse, cambiar o contener errores. Guarda tus propias copias de los documentos importantes. Si cerramos el servicio, te avisaremos con tiempo razonable para que puedas exportar tus datos."
+          ]
+        },
+        {
+          "id": "liability",
+          "title": "Nuestra responsabilidad",
+          "body": [
+            "Los usuarios son responsables de lo que publican, acuerdan y hacen. En la medida en que la ley lo permita, no respondemos de la conducta de los usuarios, de los acuerdos laborales entre ellos ni de pérdidas que no podíamos prever razonablemente.",
+            "Nada en estos términos limita una responsabilidad que la ley no permita limitar, como en caso de fraude, dolo, o muerte o lesiones causadas por nuestra negligencia. Siempre conservas los derechos que te dan las leyes laborales y de consumo de tu país."
+          ]
+        },
+        {
+          "id": "changes",
+          "title": "Cambios en estos términos",
+          "body": [
+            "Podemos actualizar estos términos. Si un cambio es importante, te avisaremos en la aplicación o por correo antes de que se aplique. Si no estás de acuerdo, puedes eliminar tu cuenta."
+          ]
+        }
+      ]
+    }
   },
   "certStatus": {
     "valid": "Válida",

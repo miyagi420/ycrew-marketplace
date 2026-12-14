@@ -1052,6 +1052,7 @@ export type Database = {
         }[]
       }
       can_message: { Args: { p_other: string }; Returns: boolean }
+      can_view_crew: { Args: { p_crew: string }; Returns: boolean }
       can_view_crew_cv: { Args: { p_crew: string }; Returns: boolean }
       create_owner_org: {
         Args: { p_name: string; p_type?: string }
@@ -1099,6 +1100,14 @@ export type Database = {
       review_verification: {
         Args: { p_approve: boolean; p_note?: string; p_user: string }
         Returns: undefined
+      }
+      shared_crew_cards: {
+        Args: { p_crew: string[] }
+        Returns: {
+          name: string
+          primary_role: string
+          user_id: string
+        }[]
       }
       transition_application: {
         Args: {
