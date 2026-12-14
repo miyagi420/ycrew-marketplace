@@ -102,16 +102,23 @@ export async function fetchVesselPositionPoints() {
 export async function fetchCrewLocationPoints() {
   const { data } = await supabase
     .from('crew_locations')
-    .select('crew_user_id, label, country, lat, lng, updated_at, crew:crew_profiles(name, primary_role)')
+    .select('crew_user_id, label, country, lat, lng, updated_at')
     .order('updated_at', { ascending: false });
+  const rows = data ?? [];
+  if (!rows.length) return [];
 
-  return ((data ?? []) as any[]).map<MapPoint>((row) => {
+  // Sharing a location shows a name and position, not the whole profile.
+  const { data: cards } = await supabase.rpc('shared_crew_cards', { p_crew: rows.map((r) => r.crew_user_id) });
+  const cardOf = new Map((cards ?? []).map((c) => [c.user_id, c]));
+
+  return rows.map<MapPoint>((row) => {
     const area = toGeneralArea(row.lat, row.lng);
+    const card = cardOf.get(row.crew_user_id);
     return {
       id: row.crew_user_id,
       kind: 'crew',
-      title: row.crew?.name || 'Available crew',
-      subtitle: row.crew?.primary_role || row.label,
+      title: card?.name || 'Available crew',
+      subtitle: card?.primary_role || row.label,
       lat: area.lat,
       lng: area.lng,
       updatedAt: row.updated_at,

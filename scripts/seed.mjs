@@ -174,12 +174,14 @@ async function main() {
   const { data: leaked } = await crew2.from('crew_profiles').select('user_id').eq('user_id', crewId);
   assert('crew2 cannot read another crew profile', (leaked?.length ?? 0) === 0);
 
-  // Owner CAN read crew profiles (candidate browsing).
-  const { data: ownerSeesCrew } = await owner.from('crew_profiles').select('user_id').eq('user_id', crewId);
-  assert('owner can read crew profile (candidates)', (ownerSeesCrew?.length ?? 0) === 1);
+  // An employer reads a crew profile only after that crew member applies.
+  const readByOwner = async (id) =>
+    (await owner.from('crew_profiles').select('user_id').eq('user_id', id)).data?.length ?? 0;
+  assert('owner cannot read crew who never applied', (await readByOwner(crew2Id)) === 0);
 
   // Crew applies; owner sees the applicant; crew2 cannot see crew1's application.
   await crew.from('applications').insert({ job_id: job.id, crew_user_id: crewId, cover_text: 'Available immediately.' });
+  assert('owner can read an applicant profile', (await readByOwner(crewId)) === 1);
   const { data: ownerApps } = await owner.from('applications').select('id, crew_user_id').eq('job_id', job.id);
   assert('owner sees applicant for own job', ownerApps?.some((a) => a.crew_user_id === crewId));
   const { data: crew2Apps } = await crew2.from('applications').select('id').eq('job_id', job.id);

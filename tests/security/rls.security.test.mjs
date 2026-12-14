@@ -703,3 +703,128 @@ describe('Crew CVs', () => {
     assert.ok(up.error);
   });
 });
+
+// ---------------------------------------------------------------------------
+// Privacy gaps (20261214000000): who can read crew, and what an employer's
+// deleted account leaves behind.
+// ---------------------------------------------------------------------------
+
+describe('Crew data is limited to employers the crew member applied to', () => {
+  let crew;
+  let hiring;
+  let stranger;
+
+  const visibleTo = async (who) => {
+    const [profiles, certs, dates] = await Promise.all([
+      who.client.from('crew_profiles').select('*').eq('user_id', crew.id),
+      who.client.from('certifications').select('*').eq('crew_user_id', crew.id),
+      who.client.from('availability').select('*').eq('crew_user_id', crew.id),
+    ]);
+    return [profiles, certs, dates].map((r) => {
+      assert.equal(r.error, null);
+      return r.data.length;
+    });
+  };
+
+  before(async () => {
+    hiring = await ownerWithOpenJob('crewhiring');
+    stranger = await ownerWithOpenJob('crewstranger');
+    crew = await applicantOf(hiring, 'crewpriv');
+    const own = crew.client;
+    const results = await Promise.all([
+      own.from('crew_profiles').update({ name: 'Priva Seas', primary_role: 'Chef', min_day_rate: 321 }).eq('user_id', crew.id),
+      own.from('certifications').insert({ crew_user_id: crew.id, type: 'ENG1' }),
+      own.from('availability').insert({ crew_user_id: crew.id, start_date: '2027-05-01', end_date: '2027-09-01' }),
+    ]);
+    results.forEach((r) => assert.equal(r.error, null));
+  });
+
+  test('an employer with no application from them reads nothing', async () => {
+    assert.deepEqual(await visibleTo(stranger), [0, 0, 0]);
+  });
+
+  test('an employer cannot list the crew database', async () => {
+    const { data } = await stranger.client.from('crew_profiles').select('user_id');
+    assert.deepEqual(data, []);
+    const { data: certs } = await stranger.client.from('certifications').select('id');
+    assert.deepEqual(certs, []);
+  });
+
+  test('the employer they applied to, and the crew member, still can', async () => {
+    assert.deepEqual(await visibleTo(hiring), [1, 1, 1]);
+    assert.deepEqual(await visibleTo(crew), [1, 1, 1]);
+  });
+
+  test('other crew members read nothing', async () => {
+    const peer = await signUp('crewpeer', { role: 'CREW', name: 'Peer' });
+    assert.deepEqual(await visibleTo(peer), [0, 0, 0]);
+  });
+
+  test('sharing a location shows employers a name and position, never the profile', async () => {
+    const cards = async (who) => {
+      const { data, error } = await who.client.rpc('shared_crew_cards', { p_crew: [crew.id] });
+      assert.equal(error, null);
+      return data;
+    };
+    const share = (on) =>
+      crew.client
+        .from('crew_locations')
+        .upsert({ crew_user_id: crew.id, label: 'Antibes', lat: 43.6, lng: 7.1, share_with_owners: on });
+
+    assert.equal((await share(false)).error, null);
+    assert.deepEqual(await cards(stranger), []);
+
+    assert.equal((await share(true)).error, null);
+    assert.deepEqual(await cards(stranger), [{ user_id: crew.id, name: 'Priva Seas', primary_role: 'Chef' }]);
+    assert.deepEqual(await visibleTo(stranger), [0, 0, 0]);
+
+    const peer = await signUp('cardpeer', { role: 'CREW', name: 'Peer' });
+    assert.deepEqual(await cards(peer), []);
+    const anon = createClient(URL, ANON, opts);
+    assert.ok((await anon.rpc('shared_crew_cards', { p_crew: [crew.id] })).error);
+  });
+});
+
+describe('Deleting an employer account removes what only they managed', () => {
+  const count = async (table, column, value) => {
+    const { count: total, error } = await admin.from(table).select('*', { count: 'exact', head: true }).eq(column, value);
+    assert.equal(error, null);
+    return total;
+  };
+  const leftovers = async (orgId) => [
+    await count('owner_orgs', 'id', orgId),
+    await count('vessels', 'owner_org_id', orgId),
+    await count('jobs', 'owner_org_id', orgId),
+  ];
+
+  test('the last member leaving takes the company, vessels and jobs along', async () => {
+    const owner = await ownerWithVessel('delowner');
+    const bystander = await ownerWithVessel('delbystander');
+    await applicantOf(owner, 'delcrew');
+    assert.deepEqual(await leftovers(owner.orgId), [1, 1, 1]);
+
+    const { data } = await owner.client.auth.getSession();
+    const res = await fetch(`${URL}/functions/v1/account`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', apikey: ANON, Authorization: `Bearer ${data.session.access_token}` },
+      body: JSON.stringify({ action: 'delete' }),
+    });
+    assert.equal(res.status, 200);
+
+    assert.deepEqual(await leftovers(owner.orgId), [0, 0, 0]);
+    assert.equal(await count('applications', 'job_id', owner.jobId), 0);
+    assert.deepEqual(await leftovers(bystander.orgId), [1, 1, 1]);
+  });
+
+  test('a company with another member stays until the last one leaves', async () => {
+    const first = await ownerWithVessel('delfirst');
+    const second = await signUp('delsecond', { role: 'OWNER', name: 'Mate' });
+    const { error } = await admin.from('owner_org_members').insert({ org_id: first.orgId, user_id: second.id });
+    assert.equal(error, null);
+
+    assert.equal((await admin.auth.admin.deleteUser(first.id)).error, null);
+    assert.deepEqual(await leftovers(first.orgId), [1, 1, 1]);
+    assert.equal((await admin.auth.admin.deleteUser(second.id)).error, null);
+    assert.deepEqual(await leftovers(first.orgId), [0, 0, 0]);
+  });
+});
