@@ -11,6 +11,7 @@ import {
 } from './matching';
 import { USE_MATCH_EDGE_FUNCTIONS } from './env';
 import { supabase } from './supabase';
+import { readAllPages } from '../../supabase/functions/_shared/read-all';
 
 export type RankedJob = {
   id: string;
@@ -71,12 +72,18 @@ export async function getRankedJobsForCrew(uid: string): Promise<RankedJob[]> {
  * match-crew-to-job Edge Function header (S5 / MLC Reg 1.4).
  */
 export async function getCandidatesForJob(jobId: string): Promise<Candidate[]> {
-  const { data: apps } = await supabase
-    .from('applications')
-    .select('id, crew_user_id, status')
-    .eq('job_id', jobId);
+  const { data: apps, error: appsError } = await readAllPages((afterId, limit) =>
+    supabase
+      .from('applications')
+      .select('id, crew_user_id, status')
+      .eq('job_id', jobId)
+      .gt('id', afterId)
+      .order('id')
+      .limit(limit),
+  );
+  if (appsError) console.warn('reading applications failed', appsError.message);
   const appMap = new Map(
-    (apps ?? []).map((a) => [a.crew_user_id, { id: a.id, status: a.status as string }]),
+    apps.map((a) => [a.crew_user_id, { id: a.id, status: a.status as string }]),
   );
   if (!appMap.size) return [];
 
@@ -126,19 +133,28 @@ async function vesselTypeMap(
 }
 
 async function rankJobsClient(uid: string): Promise<RankedJob[]> {
-  const [{ data: profile }, { data: jobs }] = await Promise.all([
+  const [{ data: profile }, { data: jobs, error: jobsError }] = await Promise.all([
     supabase
       .from('crew_profiles')
       .select('*, certifications(type)')
       .eq('user_id', uid)
       .maybeSingle(),
-    supabase.from('jobs').select('*').eq('status', 'OPEN'),
+    readAllPages((afterId, limit) =>
+      supabase
+        .from('jobs')
+        .select('*')
+        .eq('status', 'OPEN')
+        .gt('id', afterId)
+        .order('id')
+        .limit(limit),
+    ),
   ]);
+  if (jobsError) console.warn('reading open jobs failed', jobsError.message);
   const vmap = await vesselTypeMap(
-    (jobs ?? []).map((j) => j.vessel_id).filter((v): v is string => !!v),
+    jobs.map((j) => j.vessel_id).filter((v): v is string => !!v),
   );
   const crew = (profile ?? {}) as unknown as CrewForMatch;
-  return (jobs ?? [])
+  return jobs
     .map((j) => {
       const forMatch: JobForMatch = {
         role: j.role,

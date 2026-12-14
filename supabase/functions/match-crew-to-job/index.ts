@@ -14,6 +14,7 @@
 // Deterministic scoring is the shared source of truth in ../_shared/score.ts.
 import { createClient } from 'jsr:@supabase/supabase-js@2';
 
+import { readAllPages, readInBatches } from '../_shared/read-all.ts';
 import { calculateMatchScore, type CrewForMatch, type JobForMatch } from '../_shared/score.ts';
 
 const cors = {
@@ -27,6 +28,16 @@ const json = (body: unknown, status = 200) =>
     status,
     headers: { ...cors, 'Content-Type': 'application/json' },
   });
+
+/**
+ * The rows of a read, or an exception that ends in a generic 500. An ignored
+ * error would look like "no applicants"; a 500 makes the app use its own
+ * fallback (src/lib/match-service.ts).
+ */
+const rowsOf = <T>(what: string, { data, error }: { data: T; error: { message: string } | null }): T => {
+  if (error) throw new Error(`reading ${what} failed: ${error.message}`);
+  return data;
+};
 
 type JobRow = {
   id: string;
@@ -72,49 +83,74 @@ Deno.serve(async (req) => {
     const { job_id, crew_user_id } = await req.json().catch(() => ({}));
 
     const vesselTypes = async (ids: (string | null)[]) => {
-      const wanted = [...new Set(ids.filter((v): v is string => Boolean(v)))];
-      const map = new Map<string, string | null>();
-      if (!wanted.length) return map;
-      const { data } = await admin.from('vessels').select('id, type').in('id', wanted);
-      (data ?? []).forEach((v: { id: string; type: string | null }) => map.set(v.id, v.type));
-      return map;
+      const wanted = ids.filter((v): v is string => Boolean(v));
+      const vessels = rowsOf(
+        'vessels',
+        await readInBatches<{ id: string; type: string | null }>(wanted, (batch) =>
+          admin.from('vessels').select('id, type').in('id', batch),
+        ),
+      );
+      return new Map(vessels.map((v) => [v.id, v.type]));
     };
 
     // ---- Applicants for a job (hiring org only) ----
     if (job_id) {
-      const { data: job } = await admin.from('jobs').select('*').eq('id', job_id).maybeSingle<JobRow>();
+      const { data: job, error: jobError } = await admin
+        .from('jobs')
+        .select('*')
+        .eq('id', job_id)
+        .maybeSingle<JobRow>();
+      // A failed check refuses like any other, it is only logged.
+      if (jobError) console.error('reading job failed', jobError.message);
       // Same answer for "missing" and "not yours", so job ids cannot be probed.
       if (!job) return json({ error: 'forbidden' }, 403);
-      const { data: membership } = await admin
+      const { data: membership, error: membershipError } = await admin
         .from('owner_org_members')
         .select('user_id')
         .eq('org_id', job.owner_org_id)
         .eq('user_id', uid)
         .maybeSingle();
+      if (membershipError) console.error('reading membership failed', membershipError.message);
       if (!membership) return json({ error: 'forbidden' }, 403);
 
-      const { data: apps } = await admin.from('applications').select('crew_user_id').eq('job_id', job_id);
-      const applicantIds = (apps ?? []).map((a: { crew_user_id: string }) => a.crew_user_id);
+      const apps = rowsOf(
+        'applications',
+        await readAllPages<{ id: string; crew_user_id: string }>((afterId, limit) =>
+          admin
+            .from('applications')
+            .select('id, crew_user_id')
+            .eq('job_id', job_id)
+            .gt('id', afterId)
+            .order('id')
+            .limit(limit),
+        ),
+      );
+      const applicantIds = apps.map((a) => a.crew_user_id);
       if (!applicantIds.length) return json({ candidates: [] });
 
       const forMatch = toJobForMatch(job, (await vesselTypes([job.vessel_id])).get(job.vessel_id ?? '') ?? null);
-      const { data: crews } = await admin
-        .from('crew_profiles')
-        .select('*, certifications(type)')
-        .in('user_id', applicantIds);
+      const crews = rowsOf(
+        'applicant profiles',
+        await readInBatches<CrewForMatch & { user_id: string; name: string; primary_role: string }>(
+          applicantIds,
+          (batch) => admin.from('crew_profiles').select('*, certifications(type)').in('user_id', batch),
+        ),
+      );
 
-      const ranked = (crews ?? [])
-        .map((c: CrewForMatch & { user_id: string; name: string; primary_role: string }) => {
+      const ranked = crews
+        .map((c) => {
           const { score, reasons } = calculateMatchScore(c, forMatch);
           return { crew_user_id: c.user_id, name: c.name, role: c.primary_role, score, reasons };
         })
         .sort((a, b) => b.score - a.score);
 
       if (ranked.length) {
-        await admin.from('matches').upsert(
+        const { error } = await admin.from('matches').upsert(
           ranked.map((r) => ({ job_id, crew_user_id: r.crew_user_id, score: r.score, reasons: r.reasons })),
           { onConflict: 'job_id,crew_user_id' },
         );
+        // The ranking itself is complete, so the employer still gets it.
+        if (error) console.error('saving matches failed', error.message);
       }
       return json({ candidates: ranked });
     }
@@ -122,17 +158,21 @@ Deno.serve(async (req) => {
     // ---- Jobs for a crew member (themselves only) ----
     if (crew_user_id) {
       if (crew_user_id !== uid) return json({ error: 'forbidden' }, 403);
-      const { data: crew } = await admin
-        .from('crew_profiles')
-        .select('*, certifications(type)')
-        .eq('user_id', uid)
-        .maybeSingle();
+      const crew = rowsOf(
+        'crew profile',
+        await admin.from('crew_profiles').select('*, certifications(type)').eq('user_id', uid).maybeSingle(),
+      );
       if (!crew) return json({ error: 'crew profile not found' }, 404);
 
-      const { data: jobs } = await admin.from('jobs').select('*').eq('status', 'OPEN');
-      const types = await vesselTypes((jobs ?? []).map((j: JobRow) => j.vessel_id));
-      const ranked = (jobs ?? [])
-        .map((j: JobRow) => {
+      const jobs = rowsOf(
+        'open jobs',
+        await readAllPages<JobRow>((afterId, limit) =>
+          admin.from('jobs').select('*').eq('status', 'OPEN').gt('id', afterId).order('id').limit(limit),
+        ),
+      );
+      const types = await vesselTypes(jobs.map((j) => j.vessel_id));
+      const ranked = jobs
+        .map((j) => {
           const { score, reasons } = calculateMatchScore(
             crew as CrewForMatch,
             toJobForMatch(j, types.get(j.vessel_id ?? '') ?? null),
