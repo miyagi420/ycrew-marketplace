@@ -11,6 +11,8 @@
     "language": "Langue",
     "approxLocation": "Les positions indiquent une zone approximative pour la confidentialité.",
     "saveFailed": "Échec de l'enregistrement. Vérifiez votre connexion et réessayez.",
+    "loadFailed": "Échec du chargement. Vérifiez votre connexion et réessayez.",
+    "tryAgain": "Réessayer",
     "badCoords": "La latitude doit être entre -90 et 90 et la longitude entre -180 et 180. Ou laissez les deux vides.",
     "years_one": "{{count}} an",
     "years_other": "{{count}} ans",

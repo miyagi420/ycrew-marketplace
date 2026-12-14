@@ -11,6 +11,8 @@
     "language": "Lingua",
     "approxLocation": "Le posizioni mostrano un'area approssimativa per la privacy.",
     "saveFailed": "Impossibile salvare. Controlla la connessione e riprova.",
+    "loadFailed": "Impossibile caricare. Controlla la connessione e riprova.",
+    "tryAgain": "Riprova",
     "badCoords": "La latitudine deve essere tra -90 e 90 e la longitudine tra -180 e 180. Oppure lasciale vuote.",
     "years_one": "{{count}} anno",
     "years_other": "{{count}} anni",

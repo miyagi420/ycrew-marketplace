@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { Pressable, Text, View } from 'react-native';
 
 import { ChipSelect, DateField, PortPicker, ToggleRow } from '@/components/inputs';
-import { Button, Card, ErrorText, Field, H1, Pill, Screen } from '@/components/ui';
+import { Button, Card, ErrorText, Field, FormNotReady, H1, type LoadState, Pill, Screen } from '@/components/ui';
 import { useAuth } from '@/lib/auth';
 import { buildLocationDraft, upsertCrewLocation } from '@/lib/locations';
 import { supabase } from '@/lib/supabase';
@@ -28,6 +28,8 @@ export default function CrewProfile() {
   const { session } = useAuth();
   const uid = session!.user.id;
 
+  const [load, setLoad] = useState<LoadState>('loading');
+  const [attempt, setAttempt] = useState(0);
   const [name, setName] = useState('');
   const [bio, setBio] = useState('');
   const [primaryRole, setPrimaryRole] = useState('');
@@ -64,35 +66,48 @@ export default function CrewProfile() {
   };
 
   useEffect(() => {
+    let active = true;
+    setLoad('loading');
     (async () => {
-      const { data } = await supabase.from('crew_profiles').select('*').eq('user_id', uid).maybeSingle();
-      const { data: location } = await supabase
-        .from('crew_locations')
-        .select('label, lat, lng, share_with_owners')
-        .eq('crew_user_id', uid)
-        .maybeSingle();
-      if (data) {
-        setName(data.name ?? '');
-        setBio(data.bio ?? '');
-        setPrimaryRole(data.primary_role ?? '');
-        setExperience(yearsText(data.experience_months));
-        setHomeport(data.homeport ?? '');
-        setLanguages((data.languages ?? []).join(', '));
-        setBoatTypes((data.boat_types ?? []).join(', '));
-        setMinDayRate(data.min_day_rate != null ? String(data.min_day_rate) : '');
-        setAvailFrom(data.availability_start ?? '');
-        setAvailTo(data.availability_end ?? '');
-        setHasCv(!!data.cv_url);
+      const [{ data, error: profileError }, { data: location, error: locationError }] = await Promise.all([
+        supabase.from('crew_profiles').select('*').eq('user_id', uid).maybeSingle(),
+        supabase
+          .from('crew_locations')
+          .select('label, lat, lng, share_with_owners')
+          .eq('crew_user_id', uid)
+          .maybeSingle(),
+      ]);
+      if (!active) return;
+      // Every crew account has a profile row, so "no row" is a failed read too.
+      if (!data || profileError || locationError) {
+        console.warn('load profile failed', (profileError ?? locationError)?.message);
+        setLoad('failed');
+        return;
       }
+      setName(data.name ?? '');
+      setBio(data.bio ?? '');
+      setPrimaryRole(data.primary_role ?? '');
+      setExperience(yearsText(data.experience_months));
+      setHomeport(data.homeport ?? '');
+      setLanguages((data.languages ?? []).join(', '));
+      setBoatTypes((data.boat_types ?? []).join(', '));
+      setMinDayRate(data.min_day_rate != null ? String(data.min_day_rate) : '');
+      setAvailFrom(data.availability_start ?? '');
+      setAvailTo(data.availability_end ?? '');
+      setHasCv(!!data.cv_url);
       if (location) {
         setLocationLabel(location.label ?? '');
         setLocationLat(String(location.lat ?? ''));
         setLocationLng(String(location.lng ?? ''));
         setShareLocation(Boolean(location.share_with_owners));
       }
+      setLoad('ready');
       await loadCerts();
     })();
-  }, [uid]);
+    return () => {
+      active = false;
+    };
+  }, [uid, attempt]);
 
   const save = async () => {
     setError(null);
@@ -194,13 +209,28 @@ export default function CrewProfile() {
     await loadCerts();
   };
 
-  return (
-    <Screen>
+  const header = (
+    <>
       <Pressable onPress={() => router.back()} className="mb-2 mt-2">
         <Text className="text-sm text-blue-800">‹ {t('common.back')}</Text>
       </Pressable>
       <H1>{t('crew.profileTitle')}</H1>
       <View className="h-3" />
+    </>
+  );
+
+  if (load !== 'ready') {
+    return (
+      <Screen>
+        {header}
+        <FormNotReady state={load} onRetry={() => setAttempt((n) => n + 1)} />
+      </Screen>
+    );
+  }
+
+  return (
+    <Screen>
+      {header}
 
       <Field testID="profile-name" label={t('crew.name')} value={name} onChangeText={setName} />
       <Field testID="primary-role" label={t('crew.primaryRole')} value={primaryRole} onChangeText={setPrimaryRole} />

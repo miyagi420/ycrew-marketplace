@@ -10,6 +10,7 @@ import {
   TextInputProps,
   View,
 } from 'react-native';
+import { useTranslation } from 'react-i18next';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useRoleTheme } from '@/lib/theme';
@@ -118,6 +119,23 @@ export function Pill({ children, tone = 'gold' }: { children: ReactNode; tone?: 
   return (
     <View className={`self-start rounded-full px-2.5 py-1 ${tones[tone].split(' ')[0]}`}>
       <Text className={`text-xs font-medium ${tones[tone].split(' ')[1]}`}>{children}</Text>
+    </View>
+  );
+}
+
+export type LoadState = 'loading' | 'failed' | 'ready';
+
+/**
+ * Takes the place of an edit form until its data is there. An empty form that
+ * can be saved would erase what is stored.
+ */
+export function FormNotReady({ state, onRetry }: { state: LoadState; onRetry: () => void }) {
+  const { t } = useTranslation();
+  if (state !== 'failed') return <ActivityIndicator className="my-10" accessibilityLabel={t('common.loading')} />;
+  return (
+    <View className="my-6">
+      <ErrorText>{t('common.loadFailed')}</ErrorText>
+      <Button testID="load-retry" title={t('common.tryAgain')} variant="outline" onPress={onRetry} />
     </View>
   );
 }

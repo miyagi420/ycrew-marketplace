@@ -5,7 +5,7 @@ import { Pressable, Text } from 'react-native';
 
 import { CertPicker } from '@/components/cert-picker';
 import { ChipSelect, DateField, PortPicker } from '@/components/inputs';
-import { Button, ErrorText, Field, H1, Screen } from '@/components/ui';
+import { Button, ErrorText, Field, FormNotReady, H1, type LoadState, Screen } from '@/components/ui';
 import { useAuth } from '@/lib/auth';
 import { normalizeCert, suggestedCerts } from '@/lib/certificates';
 import { todayIso } from '@/lib/dates';
@@ -38,6 +38,8 @@ export default function PostJob() {
   }>();
   const editing = !!editId;
 
+  const [load, setLoad] = useState<LoadState>(editing ? 'loading' : 'ready');
+  const [attempt, setAttempt] = useState(0);
   const [title, setTitle] = useState('');
   const [positionCode, setPositionCode] = useState<PositionCode | null>(null);
   const [customPosition, setCustomPosition] = useState('');
@@ -51,7 +53,9 @@ export default function PostJob() {
   const [certs, setCerts] = useState<string[]>([]);
   const [vesselId, setVesselId] = useState<string | null>(vesselParam ?? null);
   const [boats, setBoats] = useState<{ id: string; name: string }[]>([]);
-  const [vesselSlots, setVesselSlots] = useState<{ id: string; position: string; custom_title: string | null }[]>([]);
+  // null = not loaded: saving then would unlink the job from the crew plan.
+  const [vesselSlots, setVesselSlots] = useState<{ id: string; position: string; custom_title: string | null }[] | null>([]);
+  const [slotsAttempt, setSlotsAttempt] = useState(0);
   const [description, setDescription] = useState('');
   const [itinerary, setItinerary] = useState('');
   const [accommodation, setAccommodation] = useState('');
@@ -64,6 +68,8 @@ export default function PostJob() {
   const [busy, setBusy] = useState(false);
 
   useEffect(() => {
+    let active = true;
+    if (editId) setLoad('loading');
     (async () => {
       const { data: members } = await supabase.from('owner_org_members').select('org_id').eq('user_id', uid);
       const orgIds = (members ?? []).map((m) => m.org_id);
@@ -98,11 +104,15 @@ export default function PostJob() {
         }
         return;
       }
-      const [{ data: job }, { data: loc }] = await Promise.all([
+      const [{ data: job }, { data: loc, error: locError }] = await Promise.all([
         supabase.from('jobs').select('*').eq('id', editId).maybeSingle(),
         supabase.from('job_locations').select('label, lat, lng').eq('job_id', editId).maybeSingle(),
       ]);
-      if (!job) return;
+      if (!active) return;
+      if (!job || locError) {
+        setLoad('failed');
+        return;
+      }
       setTitle(job.title);
       const pos = positionFromTitle(job.role);
       setPositionCode(pos.code);
@@ -126,8 +136,12 @@ export default function PostJob() {
         setLng(String(loc.lng));
         setHadLocation(true);
       }
+      setLoad('ready');
     })();
-  }, [uid, editId, vesselParam, slotParam]);
+    return () => {
+      active = false;
+    };
+  }, [uid, editId, vesselParam, slotParam, attempt]);
 
   // The chosen vessel's crew requirements, so the vacancy links to its position.
   useEffect(() => {
@@ -135,12 +149,19 @@ export default function PostJob() {
       setVesselSlots([]);
       return;
     }
+    let active = true;
+    setVesselSlots(null);
     supabase
       .from('vessel_crew_slots')
       .select('id, position, custom_title')
       .eq('vessel_id', vesselId)
-      .then(({ data }) => setVesselSlots(data ?? []));
-  }, [vesselId]);
+      .then(({ data, error: slotsError }) => {
+        if (active) setVesselSlots(slotsError ? null : (data ?? []));
+      });
+    return () => {
+      active = false;
+    };
+  }, [vesselId, slotsAttempt]);
 
   const ensureOrg = async (): Promise<string | null> => {
     const { data: members } = await supabase
@@ -169,6 +190,11 @@ export default function PostJob() {
     const role = positionCode ? positionTitle(positionCode, customPosition) : '';
     if (!role || role.length > MAX_CUSTOM_TITLE || !start) {
       setError(t(positionCode === 'other' && !role ? 'owner.customPositionRequired' : 'owner.requiredJob'));
+      return;
+    }
+    if (!vesselSlots) {
+      setSlotsAttempt((n) => n + 1);
+      setError(t('common.loadFailed'));
       return;
     }
     const vesselName = boats.find((b) => b.id === vesselId)?.name;
@@ -256,12 +282,27 @@ export default function PostJob() {
     else router.replace('/(owner)');
   };
 
-  return (
-    <Screen>
+  const header = (
+    <>
       <Pressable onPress={() => router.back()} className="mb-2 mt-2">
         <Text className="text-sm text-blue-800">‹ {t('common.back')}</Text>
       </Pressable>
       <H1>{editing ? t('owner.editJob') : t('owner.postJob')}</H1>
+    </>
+  );
+
+  if (load !== 'ready') {
+    return (
+      <Screen>
+        {header}
+        <FormNotReady state={load} onRetry={() => setAttempt((n) => n + 1)} />
+      </Screen>
+    );
+  }
+
+  return (
+    <Screen>
+      {header}
       <Text className="mb-5 text-sm text-slate-600">{t('owner.postJobSub')}</Text>
 
       <ChipSelect<PositionCode>

@@ -11,6 +11,8 @@
     "language": "Idioma",
     "approxLocation": "Las ubicaciones muestran un área aproximada por privacidad.",
     "saveFailed": "No se pudo guardar. Comprueba tu conexión e inténtalo de nuevo.",
+    "loadFailed": "No se pudo cargar. Comprueba tu conexión e inténtalo de nuevo.",
+    "tryAgain": "Intentar de nuevo",
     "badCoords": "La latitud debe estar entre -90 y 90 y la longitud entre -180 y 180. O deja ambas vacías.",
     "years_one": "{{count}} año",
     "years_other": "{{count}} años",
