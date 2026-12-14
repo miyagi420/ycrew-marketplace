@@ -2,6 +2,7 @@
  * Job data for crew screens (board details and the job detail page). Reads
  * only what RLS lets crew see: open jobs, plus jobs they applied to.
  */
+import { selectInBatches } from './batch';
 import type { Database } from './database.types';
 import { supabase } from './supabase';
 
@@ -44,24 +45,26 @@ export async function employerNames(jobIds: string[]): Promise<Map<string, strin
 export async function loadJobExtras(jobIds: string[]): Promise<Map<string, JobExtras>> {
   const out = new Map<string, JobExtras>();
   if (!jobIds.length) return out;
-  const [{ data: jobs }, names] = await Promise.all([
-    supabase
-      .from('jobs')
-      .select('id, contract_type, start_date, duration_days, requires_cert_types, vessel_id, job_locations(label)')
-      .in('id', jobIds),
+  const [jobs, names] = await Promise.all([
+    selectInBatches(jobIds, (ids) =>
+      supabase
+        .from('jobs')
+        .select('id, contract_type, start_date, duration_days, requires_cert_types, vessel_id, job_locations(label)')
+        .in('id', ids),
+    ),
     employerNames(jobIds),
   ]);
-  const rows = (jobs ?? []) as unknown as (Pick<
+  const rows = jobs as unknown as (Pick<
     JobRow,
     'id' | 'contract_type' | 'start_date' | 'duration_days' | 'requires_cert_types' | 'vessel_id'
   > & { job_locations: { label: string } | { label: string }[] | null })[];
 
   const vesselIds = rows.map((r) => r.vessel_id).filter((v): v is string => !!v);
   const vessels = new Map<string, { name: string; type: string; operation: string | null }>();
-  if (vesselIds.length) {
-    const { data } = await supabase.from('vessels').select('id, name, type, operation').in('id', vesselIds);
-    (data ?? []).forEach((v) => vessels.set(v.id, { name: v.name, type: v.type, operation: v.operation }));
-  }
+  const vesselRows = await selectInBatches(vesselIds, (ids) =>
+    supabase.from('vessels').select('id, name, type, operation').in('id', ids),
+  );
+  vesselRows.forEach((v) => vessels.set(v.id, { name: v.name, type: v.type, operation: v.operation }));
 
   for (const r of rows) {
     const loc = Array.isArray(r.job_locations) ? r.job_locations[0] : r.job_locations;

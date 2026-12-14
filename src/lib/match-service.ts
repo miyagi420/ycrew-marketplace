@@ -3,6 +3,7 @@
  * back to the shared client-side scorer if the function is unreachable, so the
  * app keeps working offline / before the function is deployed.
  */
+import { selectInBatches } from './batch';
 import {
   calculateMatchScore,
   type CrewForMatch,
@@ -117,13 +118,10 @@ async function vesselTypeMap(
   vesselIds: string[],
 ): Promise<Map<string, string | null>> {
   const map = new Map<string, string | null>();
-  const ids = vesselIds.filter(Boolean);
-  if (!ids.length) return map;
-  const { data } = await supabase
-    .from('vessels')
-    .select('id, type')
-    .in('id', ids);
-  (data ?? []).forEach((v) => map.set(v.id, v.type));
+  const vessels = await selectInBatches(vesselIds.filter(Boolean), (ids) =>
+    supabase.from('vessels').select('id, type').in('id', ids),
+  );
+  vessels.forEach((v) => map.set(v.id, v.type));
   return map;
 }
 
@@ -183,11 +181,13 @@ async function rankCandidatesClient(
     itinerary: job.itinerary,
     vessel: job.vessel_id ? { type: vmap.get(job.vessel_id) ?? null } : null,
   };
-  const { data: crews } = await supabase
-    .from('crew_profiles')
-    .select('*, certifications(type)')
-    .in('user_id', [...appMap.keys()]);
-  return (crews ?? [])
+  const crews = await selectInBatches([...appMap.keys()], (ids) =>
+    supabase
+      .from('crew_profiles')
+      .select('*, certifications(type)')
+      .in('user_id', ids),
+  );
+  return crews
     .filter((c) => appMap.has(c.user_id))
     .map((c) => {
       const { score, reasons } = calculateMatchScore(

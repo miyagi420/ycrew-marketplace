@@ -4,6 +4,7 @@
  * (for names); crew learn which job an employer belongs to through
  * `job_owner` on their own applications. No new grants needed.
  */
+import { selectInBatches } from './batch';
 import { employerNames } from './jobs';
 import { supabase } from './supabase';
 
@@ -70,8 +71,10 @@ export async function loadCounterparts(
   if (!otherIds.length) return out;
 
   if (employer) {
-    const { data } = await supabase.from('crew_profiles').select('user_id, name').in('user_id', otherIds);
-    (data ?? []).forEach((p) => out.set(p.user_id, { name: p.name || null, about: null }));
+    const people = await selectInBatches(otherIds, (ids) =>
+      supabase.from('crew_profiles').select('user_id, name').in('user_id', ids),
+    );
+    people.forEach((p) => out.set(p.user_id, { name: p.name || null, about: null }));
     return out;
   }
 

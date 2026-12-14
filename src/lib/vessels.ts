@@ -2,6 +2,7 @@
  * Vessel data for employer screens. Everything goes through the signed-in
  * employer's own session, so RLS limits it to their organisation's vessels.
  */
+import { selectInBatches } from './batch';
 import type { CrewSlot, PositionCode } from './positions';
 import { supabase } from './supabase';
 
@@ -61,10 +62,10 @@ async function jobsWithCounts(filter: { orgIds?: string[]; vesselId?: string }):
   const { data: jobs } = await q;
   const ids = (jobs ?? []).map((j) => j.id);
   const counts = new Map<string, number>();
-  if (ids.length) {
-    const { data: apps } = await supabase.from('applications').select('job_id').in('job_id', ids);
-    (apps ?? []).forEach((a) => counts.set(a.job_id, (counts.get(a.job_id) ?? 0) + 1));
-  }
+  const apps = await selectInBatches(ids, (batch) =>
+    supabase.from('applications').select('job_id').in('job_id', batch),
+  );
+  apps.forEach((a) => counts.set(a.job_id, (counts.get(a.job_id) ?? 0) + 1));
   return (jobs ?? []).map((j) => ({ ...j, applicants: counts.get(j.id) ?? 0 }));
 }
 
@@ -80,13 +81,11 @@ export async function loadFleet(uid: string): Promise<Fleet> {
     .in('owner_org_id', orgIds)
     .order('created_at', { ascending: false });
   const vesselIds = (vessels ?? []).map((v) => v.id);
-  const [{ data: slots }, jobs] = await Promise.all([
-    vesselIds.length
-      ? supabase.from('vessel_crew_slots').select('*').in('vessel_id', vesselIds)
-      : Promise.resolve({ data: [] }),
+  const [slots, jobs] = await Promise.all([
+    selectInBatches(vesselIds, (ids) => supabase.from('vessel_crew_slots').select('*').in('vessel_id', ids)),
     jobsWithCounts({ orgIds }),
   ]);
-  return { vessels: (vessels ?? []) as Vessel[], slots: (slots ?? []) as SavedSlot[], jobs };
+  return { vessels: (vessels ?? []) as Vessel[], slots: slots as SavedSlot[], jobs };
 }
 
 export type VesselDetail = {
