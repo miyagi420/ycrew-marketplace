@@ -11,6 +11,11 @@
     "language": "Language",
     "approxLocation": "Locations show an approximate area for privacy.",
     "saveFailed": "Couldn't save. Check your connection and try again.",
+    "loadFailed": "Couldn't load this. Check your connection and try again.",
+    "tryAgain": "Try again",
+    "crashTitle": "Something went wrong",
+    "crashBody": "This page stopped working. Your saved details are safe.",
+    "crashBack": "Back to the start page",
     "badCoords": "Latitude must be between -90 and 90 and longitude between -180 and 180. Or leave both empty.",
     "years_one": "{{count}} year",
     "years_other": "{{count}} years"

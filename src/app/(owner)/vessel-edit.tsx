@@ -6,7 +6,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { BackHeader, FriendlyButton } from '@/components/friendly';
 import { ChipSelect, PortPicker } from '@/components/inputs';
-import { ErrorText, Field } from '@/components/ui';
+import { ErrorText, Field, FormNotReady, type LoadState } from '@/components/ui';
 import { useAuth } from '@/lib/auth';
 import { buildLocationDraft, upsertVesselPosition } from '@/lib/locations';
 import {
@@ -34,6 +34,8 @@ export default function VesselEdit() {
   const { id } = useLocalSearchParams<{ id?: string }>();
   const editing = !!id;
 
+  const [load, setLoad] = useState<LoadState>(editing ? 'loading' : 'ready');
+  const [attempt, setAttempt] = useState(0);
   const [name, setName] = useState('');
   const [typeChoice, setTypeChoice] = useState<string | null>(null);
   const [customType, setCustomType] = useState('');
@@ -52,8 +54,14 @@ export default function VesselEdit() {
 
   useEffect(() => {
     if (!id) return;
+    let active = true;
+    setLoad('loading');
     loadVessel(id).then((d) => {
-      if (!d) return;
+      if (!active) return;
+      if (!d) {
+        setLoad('failed');
+        return;
+      }
       const v = d.vessel;
       setName(v.name);
       if (isPresetVesselType(v.type)) setTypeChoice(v.type);
@@ -71,8 +79,12 @@ export default function VesselEdit() {
         setLng(String(d.position.lng));
         setHadPosition(true);
       }
+      setLoad('ready');
     });
-  }, [id]);
+    return () => {
+      active = false;
+    };
+  }, [id, attempt]);
 
   const switchUnit = (next: 'm' | 'ft') => {
     const n = Number(length.replace(',', '.'));
@@ -148,9 +160,24 @@ export default function VesselEdit() {
     router.replace('/boats');
   };
 
+  const header = (
+    <BackHeader onBack={() => router.back()} title={editing ? t('vesselForm.editTitle') : t('vesselForm.addTitle')} />
+  );
+
+  if (load !== 'ready') {
+    return (
+      <View className="flex-1 bg-[#F7F4ED]">
+        {header}
+        <View className="w-full max-w-[640px] self-center px-5">
+          <FormNotReady state={load} onRetry={() => setAttempt((n) => n + 1)} />
+        </View>
+      </View>
+    );
+  }
+
   return (
     <View className="flex-1 bg-[#F7F4ED]">
-      <BackHeader onBack={() => router.back()} title={editing ? t('vesselForm.editTitle') : t('vesselForm.addTitle')} />
+      {header}
       <ScrollView
         contentContainerStyle={{ padding: 20, paddingBottom: insets.bottom + 40 }}
         keyboardShouldPersistTaps="handled">

@@ -61,8 +61,9 @@ export default function Chat() {
         if (active) setMessages((data ?? []) as Message[]);
       });
 
+    // The same chat can be open twice in the stack, so each copy needs its own channel.
     const channel = supabase
-      .channel(`messages:${threadId}`)
+      .channel(`messages:${threadId}:${Math.random().toString(36).slice(2)}`)
       .on(
         'postgres_changes',
         { event: 'INSERT', schema: 'public', table: 'messages', filter: `thread_id=eq.${threadId}` },
