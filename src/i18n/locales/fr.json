@@ -16,6 +16,11 @@
     "years_other": "{{count}} ans",
     "years_many": "{{count}} ans"
   },
+  "error": {
+    "title": "Une erreur est survenue",
+    "body": "Cet écran n'a pas pu s'afficher. Revenez à l'écran d'accueil et réessayez.",
+    "home": "Aller à l'accueil"
+  },
   "map": {
     "loading": "Chargement de la carte…",
     "chartView": "Vue carte marine",

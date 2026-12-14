@@ -36,8 +36,10 @@ export default function Messages() {
   // New messages to me refresh the list live.
   useEffect(() => {
     if (!me) return;
+    // Unique per mounted screen: adding a listener to a channel that is already
+    // open throws, and an earlier copy of this screen may still be mounted.
     const channel = supabase
-      .channel(`inbox:${me}`)
+      .channel(`inbox:${me}:${Math.random().toString(36).slice(2)}`)
       .on(
         'postgres_changes',
         { event: 'INSERT', schema: 'public', table: 'messages', filter: `receiver_id=eq.${me}` },

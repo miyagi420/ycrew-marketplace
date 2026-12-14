@@ -61,8 +61,10 @@ export default function Chat() {
         if (active) setMessages((data ?? []) as Message[]);
       });
 
+    // Unique per mounted screen (see messages.tsx): the same chat can be opened
+    // twice, e.g. from a notification while it is already on screen.
     const channel = supabase
-      .channel(`messages:${threadId}`)
+      .channel(`messages:${threadId}:${Math.random().toString(36).slice(2)}`)
       .on(
         'postgres_changes',
         { event: 'INSERT', schema: 'public', table: 'messages', filter: `thread_id=eq.${threadId}` },

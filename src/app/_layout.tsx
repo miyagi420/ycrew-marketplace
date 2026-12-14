@@ -7,6 +7,7 @@ import { useCallback, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
+import { ErrorScreen } from '@/components/error-screen';
 import { AuthProvider, useAuth } from '@/lib/auth';
 import {
   configureForegroundNotifications,
@@ -16,6 +17,9 @@ import {
 } from '@/lib/notifications';
 
 configureForegroundNotifications();
+
+/** Expo Router shows this when any screen throws while rendering. */
+export { ErrorScreen as ErrorBoundary };
 
 /** Per-session side effects: push registration, notification language, push taps. */
 function SessionEffects() {

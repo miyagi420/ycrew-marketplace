@@ -16,6 +16,11 @@
     "years_other": "{{count}} anni",
     "years_many": "{{count}} anni"
   },
+  "error": {
+    "title": "Qualcosa è andato storto",
+    "body": "Impossibile mostrare questa schermata. Torna alla schermata iniziale e riprova.",
+    "home": "Vai alla schermata iniziale"
+  },
   "map": {
     "loading": "Caricamento mappa…",
     "chartView": "Vista carta nautica",

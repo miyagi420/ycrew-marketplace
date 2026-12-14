@@ -12,5 +12,5 @@ export default function TripsRedirect() {
       </View>
     );
   }
-  return <Redirect href={role === 'OWNER' || role === 'AGENCY' ? '/(owner)' : '/(crew)/applications'} />;
+  return <Redirect href={role === 'OWNER' || role === 'AGENCY' ? '/(owner)' : '/applications'} />;
 }

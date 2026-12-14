@@ -15,6 +15,11 @@
     "years_one": "{{count}} year",
     "years_other": "{{count}} years"
   },
+  "error": {
+    "title": "Something went wrong",
+    "body": "This screen couldn't be shown. Go back to the home screen and try again.",
+    "home": "Go to home"
+  },
   "map": {
     "loading": "Loading map…",
     "chartView": "Chart view",
