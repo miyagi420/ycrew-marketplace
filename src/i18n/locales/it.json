@@ -13,6 +13,7 @@
     "saveFailed": "Impossibile salvare. Controlla la connessione e riprova.",
     "loadFailed": "Impossibile caricare. Controlla la connessione e riprova.",
     "tryAgain": "Riprova",
+    "cancel": "Annulla",
     "badCoords": "La latitudine deve essere tra -90 e 90 e la longitudine tra -180 e 180. Oppure lasciale vuote.",
     "years_one": "{{count}} anno",
     "years_other": "{{count}} anni",
@@ -234,7 +235,13 @@
     "placeholder": "Scrivi un messaggio…",
     "send": "Invia",
     "empty": "Ancora nessun messaggio. Saluta.",
-    "sendFailed": "Messaggio non inviato. I messaggi funzionano tra un candidato e il datore di lavoro di quell'offerta."
+    "sendFailed": "Messaggio non inviato. I messaggi funzionano tra un candidato e il datore di lavoro di quell'offerta.",
+    "options": "Blocca o segnala",
+    "block": "Blocca",
+    "unblock": "Sblocca",
+    "report": "Segnala",
+    "blockConfirm": "Tocca di nuovo Blocca per confermare. Nessuno dei due potrà inviare messaggi.",
+    "blockedNotice": "Hai bloccato questa persona. Nessuno dei due può inviare messaggi."
   },
   "account": {
     "title": "Profilo",
@@ -642,7 +649,7 @@
     "WITHDRAWN": "Ritirata"
   },
   "admin": {
-    "title": "Verifica identità",
+    "title": "Amministrazione",
     "pendingCount_one": "{{count}} in attesa di verifica",
     "pendingCount_other": "{{count}} in attesa di verifica",
     "approve": "Approva",
@@ -660,7 +667,29 @@
       "verified": "Approvato",
       "rejected": "Rifiutato"
     },
-    "pendingCount_many": "{{count}} in attesa di verifica"
+    "pendingCount_many": "{{count}} in attesa di verifica",
+    "tabs": {
+      "ids": "Identità",
+      "reports": "Segnalazioni",
+      "support": "Assistenza"
+    },
+    "openCount_one": "{{count}} aperto",
+    "openCount_other": "{{count}} aperti",
+    "reportsEmpty": "Nessuna segnalazione.",
+    "supportEmpty": "Nessun messaggio.",
+    "showClosed": "Mostra gestiti",
+    "hideClosed": "Nascondi gestiti",
+    "close": "Segna come gestito",
+    "reopen": "Riapri",
+    "handled": "Gestito",
+    "open": "Aperto",
+    "reportedBy": "Segnalato da {{name}}",
+    "about": "Riguardo a {{name}}",
+    "reportsAgainst_one": "{{count}} segnalazione su questa persona",
+    "reportsAgainst_other": "{{count}} segnalazioni su questa persona",
+    "replyByEmail": "Rispondi via email",
+    "noSubject": "(nessun oggetto)",
+    "deletedUser": "Account eliminato"
   },
   "applicant": {
     "title": "Candidato",
@@ -973,5 +1002,21 @@
     "FOOD_HYGIENE_L2": "Igiene alimentare livello 2",
     "SHIP_COOK": "Certificato di cuoco di bordo",
     "GUEST_INTERIOR": "GUEST interior (servizio a bordo)"
+  },
+  "report": {
+    "title": "Segnala questa persona",
+    "sub": "Raccontaci cosa è successo. Yachtly esamina ogni segnalazione. All'altra persona non viene detto chi l'ha segnalata.",
+    "reason": "Motivo",
+    "reasons": {
+      "spam": "Spam",
+      "harassment": "Molestie o abusi",
+      "scam": "Truffa o richiesta di denaro",
+      "inappropriate": "Contenuti inappropriati",
+      "other": "Altro"
+    },
+    "details": "Cosa è successo? (facoltativo)",
+    "send": "Invia segnalazione",
+    "sent": "Grazie. Esamineremo la tua segnalazione.",
+    "chooseReason": "Scegli un motivo."
   }
 }

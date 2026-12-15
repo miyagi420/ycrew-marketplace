@@ -1091,3 +1091,106 @@ describe('Vessel deletion and companies', () => {
     assert.equal(org.name, 'Org orgonce');
   });
 });
+
+// ---------------------------------------------------------------------------
+// Block, report and the support inbox (20261215000200)
+// ---------------------------------------------------------------------------
+
+describe('Block, report and support inbox', () => {
+  const pairKey = (a, b) => [a, b].sort().join('_');
+  const send = (from, to, body = 'hello') =>
+    from.client.from('messages').insert({ thread_id: pairKey(from.id, to.id), sender_id: from.id, receiver_id: to.id, body });
+
+  /** An employer and a crew member who applied to their job, so they can chat. */
+  async function chatPair(tag) {
+    const owner = await ownerWithOpenJob(`${tag}o`);
+    const crew = await applicantOf(owner, `${tag}c`);
+    return { owner, crew };
+  }
+
+  test('a block stops messages both ways until it is lifted', async () => {
+    const { owner, crew } = await chatPair('blk');
+    assert.equal((await send(crew, owner)).error, null);
+
+    assert.equal((await crew.client.from('user_blocks').insert({ blocker_id: crew.id, blocked_id: owner.id })).error, null);
+    assert.ok((await send(owner, crew)).error, 'blocked person can still write');
+    assert.ok((await send(crew, owner)).error, 'blocker can still write');
+
+    // The blocked person cannot see or lift the block.
+    assert.deepEqual((await owner.client.from('user_blocks').select('blocker_id')).data, []);
+    await owner.client.from('user_blocks').delete().eq('blocker_id', crew.id);
+    assert.ok((await send(owner, crew)).error);
+
+    assert.equal((await crew.client.from('user_blocks').delete().eq('blocked_id', owner.id)).error, null);
+    assert.equal((await send(owner, crew)).error, null);
+  });
+
+  test('blocks and reports can only be made by yourself, about someone you talk to', async () => {
+    const { owner, crew } = await chatPair('rep');
+    const stranger = await signUp('repstranger', { role: 'CREW', name: 'Stranger' });
+    assert.ok((await stranger.client.from('user_blocks').insert({ blocker_id: crew.id, blocked_id: owner.id })).error);
+    assert.ok((await stranger.client.from('user_blocks').insert({ blocker_id: stranger.id, blocked_id: owner.id })).error);
+    const report = (who, about, extra = {}) =>
+      who.client.from('user_reports').insert({ reporter_id: who.id, reported_id: about.id, reason: 'spam', ...extra });
+    assert.ok((await report(stranger, owner)).error, 'stranger reported');
+    assert.ok((await report(crew, owner, { status: 'closed' })).error, 'reporter set the status');
+    assert.ok((await stranger.client.from('user_reports').insert({ reporter_id: crew.id, reported_id: owner.id, reason: 'spam' })).error);
+    assert.equal((await report(crew, owner, { details: 'Asked for a fee' })).error, null);
+
+    // Only the reporter sees their report; nobody can change it.
+    assert.equal((await crew.client.from('user_reports').select('id')).data.length, 1);
+    assert.deepEqual((await owner.client.from('user_reports').select('id')).data, []);
+    await crew.client.from('user_reports').update({ status: 'closed' }).eq('reporter_id', crew.id);
+    const { data } = await admin.from('user_reports').select('status').eq('reporter_id', crew.id).single();
+    assert.equal(data.status, 'open');
+  });
+
+  test('a data export lists the user’s own blocks and reports, never reports about them', async () => {
+    const { owner, crew } = await chatPair('exp');
+    await crew.client.from('user_blocks').insert({ blocker_id: crew.id, blocked_id: owner.id });
+    await crew.client.from('user_reports').insert({ reporter_id: crew.id, reported_id: owner.id, reason: 'spam' });
+    const exportOf = async (who) => {
+      const token = (await who.client.auth.getSession()).data.session.access_token;
+      const res = await fetch(`${URL}/functions/v1/account`, {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${token}`, apikey: ANON, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'export' }),
+      });
+      assert.equal(res.status, 200);
+      return res.json();
+    };
+    const mine = await exportOf(crew);
+    assert.deepEqual(mine.blocked_users.map((b) => b.blocked_id), [owner.id]);
+    assert.deepEqual(mine.reports_made.map((r) => r.reason), ['spam']);
+    const theirs = await exportOf(owner);
+    assert.deepEqual([theirs.blocked_users, theirs.reports_made], [[], []]);
+  });
+
+  test('only admins see the reports and support inbox, and they are notified', async () => {
+    const reviewer = await makeAdmin('inboxadmin');
+    const { owner, crew } = await chatPair('inbox');
+    await crew.client.from('user_reports').insert({ reporter_id: crew.id, reported_id: owner.id, reason: 'harassment' });
+    const sup = await crew.client.from('support_messages').insert({ user_id: crew.id, body: 'Help please' });
+    assert.equal(sup.error, null);
+    assert.ok((await crew.client.from('support_messages').insert({ user_id: crew.id, body: 'x', status: 'closed' })).error);
+
+    for (const who of [crew, owner]) {
+      assert.ok((await who.client.rpc('admin_reports_queue')).error);
+      assert.ok((await who.client.rpc('admin_support_queue')).error);
+      assert.ok((await who.client.rpc('admin_set_inbox_status', { p_kind: 'support', p_id: crypto.randomUUID(), p_closed: true })).error);
+    }
+
+    const { data: reports } = await reviewer.client.rpc('admin_reports_queue');
+    const mine = reports.find((r) => r.reported_id === owner.id);
+    assert.equal(mine.reason, 'harassment');
+    const { data: support } = await reviewer.client.rpc('admin_support_queue');
+    const msg = support.find((s) => s.body === 'Help please');
+    assert.ok(msg);
+    assert.equal((await reviewer.client.rpc('admin_set_inbox_status', { p_kind: 'support', p_id: msg.id, p_closed: true })).error, null);
+    assert.equal((await admin.from('support_messages').select('status').eq('id', msg.id).single()).data.status, 'closed');
+
+    const kinds = (await notificationsFor(reviewer.id)).map((n) => n.kind);
+    assert.ok(kinds.includes('admin_report') && kinds.includes('admin_support'));
+    assert.ok((await notificationsFor(reviewer.id)).every((n) => JSON.stringify(n.params) === '{}'));
+  });
+});

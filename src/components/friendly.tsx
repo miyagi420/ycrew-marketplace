@@ -253,6 +253,10 @@ export function FriendlyButton({
     <Pressable
       testID={testID}
       disabled={disabled}
+      accessibilityRole="button"
+      accessibilityState={{ disabled: Boolean(disabled) }}
+      // react-native-web ignores accessibilityState; screen readers need this.
+      aria-disabled={Boolean(disabled)}
       onPress={onPress}
       style={{ backgroundColor: theme.primary }}
       className={`items-center rounded-2xl py-4 active:opacity-80 ${disabled ? 'opacity-40' : ''}`}>
