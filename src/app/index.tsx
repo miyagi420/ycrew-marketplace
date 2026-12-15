@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, Pressable, ScrollView, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { RoleUnavailable } from '@/components/role-gate';
 import { isEmployerRole, useAuth } from '@/lib/auth';
 
 const NAVY = '#122B49';
@@ -17,8 +18,9 @@ export default function Index() {
   const { t } = useTranslation();
   const router = useRouter();
   const insets = useSafeAreaInsets();
-  const { session, role, loading } = useAuth();
+  const { session, role, loading, roleFailed } = useAuth();
 
+  if (session && !role && roleFailed) return <RoleUnavailable />;
   if (loading || (session && !role)) {
     return (
       <View className="flex-1 items-center justify-center bg-[#F7F4ED]">

@@ -1,5 +1,6 @@
 import { Redirect, Stack } from 'expo-router';
-import { ActivityIndicator, View } from 'react-native';
+import { useTranslation } from 'react-i18next';
+import { ActivityIndicator, Pressable, Text, View } from 'react-native';
 
 import { isEmployerRole, useAuth } from '@/lib/auth';
 
@@ -10,7 +11,8 @@ import { isEmployerRole, useAuth } from '@/lib/auth';
  * enforced by RLS.
  */
 export function RoleGate({ area }: { area: 'crew' | 'owner' }) {
-  const { session, role, loading } = useAuth();
+  const { session, role, loading, roleFailed } = useAuth();
+  if (session && !role && roleFailed) return <RoleUnavailable />;
   if (loading || (session && !role)) {
     return (
       <View className="flex-1 items-center justify-center bg-white">
@@ -24,4 +26,30 @@ export function RoleGate({ area }: { area: 'crew' | 'owner' }) {
   if (area === 'owner' && !employer) return <Redirect href="/(crew)" />;
   if (area === 'crew' && employer) return <Redirect href="/(owner)" />;
   return <Stack screenOptions={{ headerShown: false }} />;
+}
+
+/**
+ * Signed in, but the account could not be read (usually no signal). The app
+ * keeps retrying in the background; the user can also retry or sign out.
+ */
+export function RoleUnavailable() {
+  const { t } = useTranslation();
+  const { retryRole, signOut } = useAuth();
+  return (
+    <View testID="role-failed" className="flex-1 items-center justify-center bg-[#F7F4ED] px-8">
+      <Text accessibilityRole="alert" className="mb-6 text-center text-base leading-relaxed text-[#5C6E7A]">
+        {t('common.loadFailed')}
+      </Text>
+      <Pressable
+        testID="role-retry"
+        accessibilityRole="button"
+        onPress={retryRole}
+        className="mb-3 rounded-2xl bg-[#162B3A] px-8 py-4 active:opacity-80">
+        <Text className="text-base font-semibold text-white">{t('common.tryAgain')}</Text>
+      </Pressable>
+      <Pressable testID="role-sign-out" accessibilityRole="button" onPress={signOut} className="px-8 py-3">
+        <Text className="text-base text-[#5C6E7A]">{t('common.signOut')}</Text>
+      </Pressable>
+    </View>
+  );
 }
