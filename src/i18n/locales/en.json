@@ -13,6 +13,7 @@
     "saveFailed": "Couldn't save. Check your connection and try again.",
     "loadFailed": "Couldn't load this. Check your connection and try again.",
     "tryAgain": "Try again",
+    "cancel": "Cancel",
     "badCoords": "Latitude must be between -90 and 90 and longitude between -180 and 180. Or leave both empty.",
     "years_one": "{{count}} year",
     "years_other": "{{count}} years"
@@ -233,7 +234,13 @@
     "placeholder": "Write a message…",
     "send": "Send",
     "empty": "No messages yet. Say hello.",
-    "sendFailed": "Message not sent. Messages work between an applicant and the employer of that job."
+    "sendFailed": "Message not sent. Messages work between an applicant and the employer of that job.",
+    "options": "Block or report",
+    "block": "Block",
+    "unblock": "Unblock",
+    "report": "Report",
+    "blockConfirm": "Tap Block again to confirm. Neither of you will be able to send messages.",
+    "blockedNotice": "You blocked this person. Neither of you can send messages."
   },
   "account": {
     "title": "Profile",
@@ -640,7 +647,7 @@
     "WITHDRAWN": "Withdrawn"
   },
   "admin": {
-    "title": "ID reviews",
+    "title": "Admin",
     "pendingCount_one": "{{count}} waiting for review",
     "pendingCount_other": "{{count}} waiting for review",
     "approve": "Approve",
@@ -657,7 +664,29 @@
       "pending": "Pending",
       "verified": "Approved",
       "rejected": "Rejected"
-    }
+    },
+    "tabs": {
+      "ids": "ID checks",
+      "reports": "Reports",
+      "support": "Support"
+    },
+    "openCount_one": "{{count}} open",
+    "openCount_other": "{{count}} open",
+    "reportsEmpty": "No reports.",
+    "supportEmpty": "No messages.",
+    "showClosed": "Show handled",
+    "hideClosed": "Hide handled",
+    "close": "Mark as handled",
+    "reopen": "Reopen",
+    "handled": "Handled",
+    "open": "Open",
+    "reportedBy": "Reported by {{name}}",
+    "about": "About {{name}}",
+    "reportsAgainst_one": "{{count}} report about this person",
+    "reportsAgainst_other": "{{count}} reports about this person",
+    "replyByEmail": "Reply by email",
+    "noSubject": "(no subject)",
+    "deletedUser": "Deleted account"
   },
   "applicant": {
     "title": "Applicant",
@@ -956,5 +985,21 @@
     "FOOD_HYGIENE_L2": "Food hygiene level 2",
     "SHIP_COOK": "Ship's cook certificate",
     "GUEST_INTERIOR": "GUEST interior (yacht service)"
+  },
+  "report": {
+    "title": "Report this person",
+    "sub": "Tell us what happened. Yachtly reviews every report. The other person isn't told who reported them.",
+    "reason": "Reason",
+    "reasons": {
+      "spam": "Spam",
+      "harassment": "Harassment or abuse",
+      "scam": "Scam or asking for money",
+      "inappropriate": "Inappropriate content",
+      "other": "Something else"
+    },
+    "details": "What happened? (optional)",
+    "send": "Send report",
+    "sent": "Thanks. We'll review your report.",
+    "chooseReason": "Choose a reason."
   }
 }

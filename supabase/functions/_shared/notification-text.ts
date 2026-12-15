@@ -14,7 +14,9 @@ export type NotificationKind =
   | 'application_status'
   | 'message'
   | 'id_verified'
-  | 'id_rejected';
+  | 'id_rejected'
+  | 'admin_report'
+  | 'admin_support';
 
 export type NotificationParams = { job?: string; name?: string; status?: string };
 
@@ -73,6 +75,19 @@ const TEMPLATES: Record<NotificationKind, Record<Locale, Template>> = {
     es: () => ({ title: 'Identidad no aprobada', body: 'Revisa la nota y vuelve a subir tu documento.' }),
     fr: () => ({ title: 'Identité non approuvée', body: 'Consultez la note et téléversez à nouveau votre document.' }),
     it: () => ({ title: 'Identità non approvata', body: 'Controlla la nota e carica di nuovo il documento.' }),
+  },
+  // Admins only. No content: the report or message is read in the app.
+  admin_report: {
+    en: () => ({ title: 'New report', body: 'Someone reported a user. Open the admin area to review it.' }),
+    es: () => ({ title: 'Nueva denuncia', body: 'Alguien ha denunciado a un usuario. Abre la administración para revisarla.' }),
+    fr: () => ({ title: 'Nouveau signalement', body: "Quelqu'un a signalé un utilisateur. Ouvrez l'administration pour l'examiner." }),
+    it: () => ({ title: 'Nuova segnalazione', body: "Qualcuno ha segnalato un utente. Apri l'amministrazione per esaminarla." }),
+  },
+  admin_support: {
+    en: () => ({ title: 'New support message', body: 'Someone wrote to Yachtly support. Open the admin area to read it.' }),
+    es: () => ({ title: 'Nuevo mensaje de soporte', body: 'Alguien ha escrito al soporte de Yachtly. Abre la administración para leerlo.' }),
+    fr: () => ({ title: 'Nouveau message au support', body: "Quelqu'un a écrit au support de Yachtly. Ouvrez l'administration pour le lire." }),
+    it: () => ({ title: 'Nuovo messaggio di assistenza', body: "Qualcuno ha scritto all'assistenza Yachtly. Apri l'amministrazione per leggerlo." }),
   },
 };
 
