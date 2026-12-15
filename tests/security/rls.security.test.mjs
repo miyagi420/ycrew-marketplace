@@ -926,3 +926,115 @@ describe('Deleting an employer account removes what only they managed', () => {
     assert.deepEqual(await leftovers(first.orgId), [0, 0, 0]);
   });
 });
+
+// ---------------------------------------------------------------------------
+// Privacy fixes (20261215000000): ID documents, vessel details, vessel positions
+// ---------------------------------------------------------------------------
+
+describe('ID documents', () => {
+  test('a verification request can only point at the user’s own document', async () => {
+    const target = await withIdUpload('idtarget');
+    const mallory = await signUp('idmallory', { role: 'CREW', name: 'Mallory' });
+    for (const doc_path of [target.path, `${mallory.id}/../${target.id}/id-document`]) {
+      const { error } = await mallory.client
+        .from('verifications')
+        .upsert({ user_id: mallory.id, doc_path }, { onConflict: 'user_id' });
+      assert.ok(error, `pointing at ${doc_path} must be refused`);
+    }
+    const { data } = await admin.from('verifications').select('doc_path').eq('user_id', mallory.id).maybeSingle();
+    assert.equal(data?.doc_path ?? null, null);
+  });
+
+  test('an approved document cannot be replaced or removed without a new review', async () => {
+    const target = await withIdUpload('idswap');
+    const reviewer = await makeAdmin('idswapadmin');
+    assert.equal((await reviewer.client.rpc('review_verification', { p_user: target.id, p_approve: true })).error, null);
+
+    const bucket = target.client.storage.from('id-docs');
+    await bucket.upload(target.path, new Blob(['forged']), { contentType: 'image/jpeg', upsert: true });
+    await bucket.update(target.path, new Blob(['forged']), { contentType: 'image/jpeg' });
+    await bucket.remove([target.path]);
+    await bucket.upload(target.path, new Blob(['forged']), { contentType: 'image/jpeg' });
+
+    const { data: file, error } = await admin.storage.from('id-docs').download(target.path);
+    assert.equal(error, null);
+    assert.equal(await file.text(), 'x');
+  });
+
+  test('a new document goes under a new name and back to review; older files can be deleted', async () => {
+    const target = await withIdUpload('idnew');
+    const reviewer = await makeAdmin('idnewadmin');
+    await reviewer.client.rpc('review_verification', { p_user: target.id, p_approve: true });
+    const path = `${target.id}/id-${Date.now()}`;
+    const up = await target.client.storage.from('id-docs').upload(path, new Blob(['y']), { contentType: 'image/jpeg' });
+    assert.equal(up.error, null);
+    const v = await target.client.from('verifications').update({ doc_path: path }).eq('user_id', target.id);
+    assert.equal(v.error, null);
+    const { data } = await admin.from('verifications').select('kyc_status, doc_path').eq('user_id', target.id).single();
+    assert.deepEqual(data, { kyc_status: 'pending', doc_path: path });
+
+    // The older file can now be deleted; the one on record cannot.
+    await target.client.storage.from('id-docs').remove([target.path, path]);
+    const { data: left } = await admin.storage.from('id-docs').list(target.id);
+    assert.deepEqual(
+      left.map((f) => f.name),
+      [path.split('/')[1]],
+    );
+  });
+});
+
+describe('Vessel details and positions', () => {
+  const nameSeenBy = async (who, vesselId) =>
+    (await who.client.from('vessels').select('name').eq('id', vesselId).maybeSingle()).data?.name ?? null;
+
+  test('a vessel is visible only to its company and through a job the reader can see', async () => {
+    const owner = await ownerWithVessel('vowner');
+    const rival = await ownerWithVessel('vrival');
+    const crew = await signUp('vcrew', { role: 'CREW', name: 'Alex' });
+    assert.equal(await nameSeenBy(owner, owner.vesselId), 'Vessel vowner');
+    assert.equal(await nameSeenBy(crew, owner.vesselId), null);
+    assert.equal(await nameSeenBy(rival, owner.vesselId), null);
+
+    await owner.client.from('jobs').update({ vessel_id: owner.vesselId }).eq('id', owner.jobId);
+    assert.equal(await nameSeenBy(crew, owner.vesselId), 'Vessel vowner');
+
+    const applicant = await applicantOf(owner, 'vapplicant');
+    await owner.client.from('jobs').update({ status: 'CLOSED' }).eq('id', owner.jobId);
+    assert.equal(await nameSeenBy(applicant, owner.vesselId), 'Vessel vowner');
+    assert.equal(await nameSeenBy(crew, owner.vesselId), null);
+  });
+
+  test('radio identity (MMSI) and private notes are never readable through the API', async () => {
+    const owner = await ownerWithVessel('vmmsi');
+    await owner.client.from('jobs').update({ vessel_id: owner.vesselId }).eq('id', owner.jobId);
+    const { error: upd } = await admin.from('vessels').update({ mmsi: '235000001', notes: 'safe code 1234' }).eq('id', owner.vesselId);
+    assert.equal(upd, null);
+    const crew = await signUp('vmmsicrew', { role: 'CREW', name: 'Alex' });
+    for (const who of [crew, owner]) {
+      for (const cols of ['mmsi', 'notes', '*']) {
+        const { data } = await who.client.from('vessels').select(cols).eq('id', owner.vesselId).maybeSingle();
+        assert.equal(data?.mmsi ?? data?.notes ?? null, null, `${cols} leaked`);
+      }
+    }
+  });
+
+  test('a vessel’s map position is shown to crew only while it has an open vacancy', async () => {
+    const owner = await ownerWithVessel('vpos');
+    const advertised = await ownerWithVessel('vposother');
+    await advertised.client.from('jobs').update({ vessel_id: advertised.vesselId }).eq('id', advertised.jobId);
+    const pos = await owner.client
+      .from('vessel_positions')
+      .upsert({ vessel_id: owner.vesselId, label: 'Palma', lat: 39.6, lng: 2.6 });
+    assert.equal(pos.error, null);
+
+    const crew = await signUp('vposcrew', { role: 'CREW', name: 'Alex' });
+    const seen = async () =>
+      (await crew.client.from('vessel_positions').select('label').eq('vessel_id', owner.vesselId)).data?.length ?? 0;
+    assert.equal(await seen(), 0);
+
+    await owner.client.from('jobs').update({ vessel_id: owner.vesselId }).eq('id', owner.jobId);
+    assert.equal(await seen(), 1);
+    await owner.client.from('jobs').update({ status: 'CLOSED' }).eq('id', owner.jobId);
+    assert.equal(await seen(), 0);
+  });
+});
