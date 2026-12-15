@@ -1038,3 +1038,56 @@ describe('Vessel details and positions', () => {
     assert.equal(await seen(), 0);
   });
 });
+
+// ---------------------------------------------------------------------------
+// Blocker fixes (20261215000100): vessel delete, one company per employer
+// ---------------------------------------------------------------------------
+
+describe('Vessel deletion and companies', () => {
+  test('a vessel with a vacancy from its crew plan can be deleted; the job stays', async () => {
+    const owner = await ownerWithVessel('vdel');
+    const { data: slot, error: slotErr } = await owner.client
+      .from('vessel_crew_slots')
+      .insert({ vessel_id: owner.vesselId, position: 'deckhand', required: 1 })
+      .select('id')
+      .single();
+    assert.equal(slotErr, null);
+    const link = await owner.client
+      .from('jobs')
+      .update({ vessel_id: owner.vesselId, crew_slot_id: slot.id })
+      .eq('id', owner.jobId);
+    assert.equal(link.error, null);
+
+    const { error } = await owner.client.from('vessels').delete().eq('id', owner.vesselId);
+    assert.equal(error, null);
+    const { data: job } = await admin.from('jobs').select('vessel_id, crew_slot_id, status').eq('id', owner.jobId).single();
+    assert.deepEqual(job, { vessel_id: null, crew_slot_id: null, status: 'OPEN' });
+  });
+
+  test('a job still cannot point at another vessel’s position', async () => {
+    const owner = await ownerWithVessel('vslotx');
+    const { data: slot } = await owner.client
+      .from('vessel_crew_slots')
+      .insert({ vessel_id: owner.vesselId, position: 'chef', required: 1 })
+      .select('id')
+      .single();
+    const { error } = await owner.client.from('jobs').update({ crew_slot_id: slot.id }).eq('id', owner.jobId);
+    assert.ok(error);
+  });
+
+  test('creating a company again returns the one the employer already has', async () => {
+    const owner = await ownerWithOpenJob('orgonce');
+    const again = await owner.client.rpc('create_owner_org', { p_name: 'Second Co' });
+    assert.equal(again.error, null);
+    assert.equal(again.data.id, owner.orgId);
+    const [a, b] = await Promise.all([
+      owner.client.rpc('create_owner_org', { p_name: 'Race A' }),
+      owner.client.rpc('create_owner_org', { p_name: 'Race B' }),
+    ]);
+    assert.deepEqual([a.data.id, b.data.id], [owner.orgId, owner.orgId]);
+    const { data: orgs } = await admin.from('owner_org_members').select('org_id').eq('user_id', owner.id);
+    assert.equal(orgs.length, 1);
+    const { data: org } = await admin.from('owner_orgs').select('name').eq('id', owner.orgId).single();
+    assert.equal(org.name, 'Org orgonce');
+  });
+});
