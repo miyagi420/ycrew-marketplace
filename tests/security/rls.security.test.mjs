@@ -1193,4 +1193,37 @@ describe('Block, report and support inbox', () => {
     assert.ok(kinds.includes('admin_report') && kinds.includes('admin_support'));
     assert.ok((await notificationsFor(reviewer.id)).every((n) => JSON.stringify(n.params) === '{}'));
   });
+  test('one account can send at most 20 messages a minute, and can’t back-date them', async () => {
+    const { owner, crew } = await chatPair('rlm');
+    for (let i = 0; i < 20; i++) {
+      const ok = await send(crew, owner, `m${i}`);
+      assert.equal(ok.error, null, `message ${i}`);
+    }
+    const over = await send(crew, owner, 'one too many');
+    assert.equal(over.error?.code, 'PT429');
+    // Back-dating doesn't help: the server sets the time.
+    const backdated = await crew.client.from('messages').insert({
+      thread_id: pairKey(crew.id, owner.id), sender_id: crew.id, receiver_id: owner.id, body: 'old', sent_at: '2000-01-01T00:00:00Z',
+    });
+    assert.equal(backdated.error?.code, 'PT429');
+    // The other person is not affected.
+    assert.equal((await send(owner, crew, 'reply')).error, null);
+  });
+
+  test('one account can send at most 5 reports and 5 support messages an hour', async () => {
+    const { owner, crew } = await chatPair('rlr');
+    for (let i = 0; i < 5; i++) {
+      const r = await crew.client.from('user_reports').insert({ reporter_id: crew.id, reported_id: owner.id, reason: 'spam' });
+      assert.equal(r.error, null, `report ${i}`);
+      const s = await crew.client.from('support_messages').insert({ user_id: crew.id, body: `help ${i}`, created_at: '2000-01-01T00:00:00Z' });
+      assert.equal(s.error, null, `support ${i}`);
+    }
+    const r6 = await crew.client.from('user_reports').insert({ reporter_id: crew.id, reported_id: owner.id, reason: 'spam' });
+    assert.equal(r6.error?.code, 'PT429');
+    const s6 = await crew.client.from('support_messages').insert({ user_id: crew.id, body: 'again' });
+    assert.equal(s6.error?.code, 'PT429');
+    // Others can still write, and server-side inserts are not limited.
+    assert.equal((await owner.client.from('support_messages').insert({ user_id: owner.id, body: 'hi' })).error, null);
+    assert.equal((await admin.from('support_messages').insert({ user_id: crew.id, body: 'from the server' })).error, null);
+  });
 });

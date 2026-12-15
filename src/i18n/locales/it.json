@@ -11,6 +11,8 @@
     "language": "Lingua",
     "approxLocation": "Le posizioni mostrano un'area approssimativa per la privacy.",
     "saveFailed": "Impossibile salvare. Controlla la connessione e riprova.",
+    "tooFast": "Hai inviato molto in poco tempo. Attendi qualche minuto e riprova.",
+    "sendFailed": "Invio non riuscito. Controlla la connessione e riprova.",
     "loadFailed": "Impossibile caricare. Controlla la connessione e riprova.",
     "tryAgain": "Riprova",
     "cancel": "Annulla",

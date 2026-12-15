@@ -16,7 +16,7 @@ import { ChipSelect } from '@/components/inputs';
 import { isEmployerRole, useAuth } from '@/lib/auth';
 import { type Counterpart, loadCounterparts, markThreadRead } from '@/lib/conversations';
 import { markMessageNotificationsRead } from '@/lib/notifications';
-import { block, haveBlocked, report, REPORT_REASONS, type ReportReason, unblock } from '@/lib/safety';
+import { block, haveBlocked, isRateLimited, report, REPORT_REASONS, type ReportReason, unblock } from '@/lib/safety';
 import { supabase } from '@/lib/supabase';
 
 type Message = {
@@ -41,7 +41,8 @@ export default function Chat() {
   const [messages, setMessages] = useState<Message[]>([]);
   const [text, setText] = useState('');
   const [who, setWho] = useState<Counterpart | null>(null);
-  const [sendFailed, setSendFailed] = useState(false);
+  // Why the last message wasn't sent: not allowed here, or sending too fast.
+  const [sendFailed, setSendFailed] = useState<'refused' | 'limited' | null>(null);
   const scrollRef = useRef<ScrollView>(null);
   // Safety: block (no messages either way) and report to Yachtly.
   const [blocked, setBlocked] = useState(false);
@@ -75,7 +76,7 @@ export default function Chat() {
       return;
     }
     setBlocked(!blocked);
-    setSendFailed(false);
+    setSendFailed(null);
     closePanel();
   };
 
@@ -88,7 +89,7 @@ export default function Chat() {
     const { error } = await report(me, other, reason, details);
     if (error) {
       console.warn('report failed', error.message);
-      setSafetyError(t('common.saveFailed'));
+      setSafetyError(isRateLimited(error) ? t('common.tooFast') : t('common.sendFailed'));
       return;
     }
     setReason(null);
@@ -144,7 +145,7 @@ export default function Chat() {
     const body = text.trim();
     if (!body) return;
     setText('');
-    setSendFailed(false);
+    setSendFailed(null);
     // The server only accepts messages between an applicant and the hiring
     // org (S6); if refused, give the user their text back.
     const { error } = await supabase.from('messages').insert({
@@ -156,7 +157,7 @@ export default function Chat() {
     if (error) {
       console.warn('send failed', error.message);
       setText(body);
-      setSendFailed(true);
+      setSendFailed(isRateLimited(error) ? 'limited' : 'refused');
     }
   };
 
@@ -278,7 +279,7 @@ export default function Chat() {
       </ScrollView>
 
       {sendFailed ? (
-        <Text className="px-4 pb-1 text-sm text-red-600">{t('chat.sendFailed')}</Text>
+        <Text className="px-4 pb-1 text-sm text-red-600">{sendFailed === 'limited' ? t('common.tooFast') : t('chat.sendFailed')}</Text>
       ) : null}
       {blocked ? (
         <View

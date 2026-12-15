@@ -107,6 +107,24 @@ test('crew can report and block an employer in chat; an admin sees the report', 
   await expect(card).toHaveCount(0);
 });
 
+test('sending too many messages too fast shows a clear message and keeps the text', async ({ page }) => {
+  const { tid, txt } = tools(page);
+  const { owner, crew } = await conversation();
+  const thread = [crew.id, owner.id].sort().join('_');
+  for (let i = 0; i < 20; i++) {
+    const r = await crew.client.from('messages').insert({ thread_id: thread, sender_id: crew.id, receiver_id: owner.id, body: `quick ${i}` });
+    expect(r.error).toBeNull();
+  }
+  await signIn(page, crew.email);
+  await expect(tid('open-filters')).toBeVisible();
+  await page.goto(`/chat/${owner.id}`);
+  await expect(txt('quick 19')).toBeVisible();
+  await tid('chat-input').fill('One more');
+  await tid('chat-send').click();
+  await expect(txt("You've sent a lot in a short time. Please wait a few minutes and try again.")).toBeVisible();
+  await expect(tid('chat-input')).toHaveValue('One more');
+});
+
 test('a Contact Us message reaches the admin support inbox', async ({ page }) => {
   const { tid } = tools(page);
   const crew = await account('CREW', 'E2E Helpme');

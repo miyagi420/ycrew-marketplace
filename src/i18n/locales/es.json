@@ -11,6 +11,8 @@
     "language": "Idioma",
     "approxLocation": "Las ubicaciones muestran un área aproximada por privacidad.",
     "saveFailed": "No se pudo guardar. Comprueba tu conexión e inténtalo de nuevo.",
+    "tooFast": "Has enviado mucho en poco tiempo. Espera unos minutos e inténtalo de nuevo.",
+    "sendFailed": "No se pudo enviar. Comprueba tu conexión e inténtalo de nuevo.",
     "loadFailed": "No se pudo cargar. Comprueba tu conexión e inténtalo de nuevo.",
     "tryAgain": "Intentar de nuevo",
     "cancel": "Cancelar",
