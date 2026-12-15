@@ -12,9 +12,11 @@ import {
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { ChipSelect } from '@/components/inputs';
 import { isEmployerRole, useAuth } from '@/lib/auth';
 import { type Counterpart, loadCounterparts, markThreadRead } from '@/lib/conversations';
 import { markMessageNotificationsRead } from '@/lib/notifications';
+import { block, haveBlocked, report, REPORT_REASONS, type ReportReason, unblock } from '@/lib/safety';
 import { supabase } from '@/lib/supabase';
 
 type Message = {
@@ -41,6 +43,59 @@ export default function Chat() {
   const [who, setWho] = useState<Counterpart | null>(null);
   const [sendFailed, setSendFailed] = useState(false);
   const scrollRef = useRef<ScrollView>(null);
+  // Safety: block (no messages either way) and report to Yachtly.
+  const [blocked, setBlocked] = useState(false);
+  const [panel, setPanel] = useState<'menu' | 'report' | null>(null);
+  const [confirmBlock, setConfirmBlock] = useState(false);
+  const [reason, setReason] = useState<ReportReason | null>(null);
+  const [details, setDetails] = useState('');
+  const [reportSent, setReportSent] = useState(false);
+  const [safetyError, setSafetyError] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (me && other) haveBlocked(me, other).then(setBlocked);
+  }, [me, other]);
+
+  const closePanel = () => {
+    setPanel(null);
+    setConfirmBlock(false);
+    setSafetyError(null);
+  };
+
+  const toggleBlock = async () => {
+    setSafetyError(null);
+    if (!blocked && !confirmBlock) {
+      setConfirmBlock(true);
+      return;
+    }
+    const { error } = blocked ? await unblock(me, other) : await block(me, other);
+    if (error) {
+      console.warn('block failed', error.message);
+      setSafetyError(t('common.saveFailed'));
+      return;
+    }
+    setBlocked(!blocked);
+    setSendFailed(false);
+    closePanel();
+  };
+
+  const sendReport = async () => {
+    setSafetyError(null);
+    if (!reason) {
+      setSafetyError(t('report.chooseReason'));
+      return;
+    }
+    const { error } = await report(me, other, reason, details);
+    if (error) {
+      console.warn('report failed', error.message);
+      setSafetyError(t('common.saveFailed'));
+      return;
+    }
+    setReason(null);
+    setDetails('');
+    setReportSent(true);
+    closePanel();
+  };
 
   useEffect(() => {
     if (!me || !other) return;
@@ -110,9 +165,19 @@ export default function Chat() {
       className="flex-1 bg-white"
       behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
       <View style={{ paddingTop: insets.top + 12 }} className="border-b border-slate-100 px-5 pb-3">
-        <Pressable onPress={() => router.back()} className="mb-2">
-          <Text className="text-sm text-blue-800">‹ {t('common.back')}</Text>
-        </Pressable>
+        <View className="mb-2 flex-row items-center justify-between">
+          <Pressable onPress={() => router.back()}>
+            <Text className="text-sm text-blue-800">‹ {t('common.back')}</Text>
+          </Pressable>
+          <Pressable
+            testID="chat-options"
+            accessibilityRole="button"
+            accessibilityLabel={t('chat.options')}
+            onPress={() => (panel ? closePanel() : setPanel('menu'))}
+            className="min-h-[44px] min-w-[44px] items-center justify-center">
+            <Text className="text-2xl text-slate-600">⋯</Text>
+          </Pressable>
+        </View>
         <Text className="text-3xl font-normal text-slate-950" numberOfLines={1}>
           {who?.name ?? (isEmployerRole(role) ? t('inbox.crewMember') : t('inbox.employer'))}
         </Text>
@@ -121,7 +186,74 @@ export default function Chat() {
             {who.about}
           </Text>
         ) : null}
+        {reportSent ? <Text className="mt-2 text-sm text-emerald-700">{t('report.sent')}</Text> : null}
       </View>
+
+      {panel === 'menu' ? (
+        <View className="border-b border-slate-100 px-5 py-3">
+          <View className="flex-row gap-3">
+            <Pressable
+              testID="chat-report"
+              accessibilityRole="button"
+              onPress={() => {
+                setSafetyError(null);
+                setPanel('report');
+              }}
+              className="flex-1 items-center rounded-2xl border border-slate-300 py-3">
+              <Text className="font-semibold text-slate-800">{t('chat.report')}</Text>
+            </Pressable>
+            <Pressable
+              testID="chat-block"
+              accessibilityRole="button"
+              onPress={toggleBlock}
+              className="flex-1 items-center rounded-2xl border border-red-300 py-3">
+              <Text className="font-semibold text-red-700">{blocked ? t('chat.unblock') : t('chat.block')}</Text>
+            </Pressable>
+          </View>
+          {confirmBlock ? <Text className="mt-2 text-sm text-red-700">{t('chat.blockConfirm')}</Text> : null}
+          {safetyError ? <Text className="mt-2 text-sm text-red-600">{safetyError}</Text> : null}
+        </View>
+      ) : null}
+
+      {panel === 'report' ? (
+        <View className="border-b border-slate-100 px-5 py-3">
+          <Text accessibilityRole="header" className="mb-1 text-lg font-semibold text-slate-950">
+            {t('report.title')}
+          </Text>
+          <Text className="mb-3 text-sm text-slate-500">{t('report.sub')}</Text>
+          <ChipSelect<ReportReason>
+            label={t('report.reason')}
+            value={reason}
+            onChange={setReason}
+            options={REPORT_REASONS.map((r) => ({ value: r, label: t(`report.reasons.${r}`), testID: `report-reason-${r}` }))}
+          />
+          <TextInput
+            testID="report-details"
+            value={details}
+            onChangeText={setDetails}
+            placeholder={t('report.details')}
+            placeholderTextColor="#64748B"
+            accessibilityLabel={t('report.details')}
+            multiline
+            maxLength={2000}
+            style={{ minHeight: 72, textAlignVertical: 'top' }}
+            className="mb-3 rounded-2xl border border-slate-300 bg-white px-4 py-3 text-slate-950"
+          />
+          {safetyError ? <Text className="mb-2 text-sm text-red-600">{safetyError}</Text> : null}
+          <View className="flex-row gap-3">
+            <Pressable
+              testID="report-send"
+              accessibilityRole="button"
+              onPress={sendReport}
+              className="flex-1 items-center rounded-2xl bg-blue-800 py-3">
+              <Text className="font-semibold text-white">{t('report.send')}</Text>
+            </Pressable>
+            <Pressable accessibilityRole="button" onPress={closePanel} className="items-center px-4 py-3">
+              <Text className="text-slate-600">{t('common.cancel')}</Text>
+            </Pressable>
+          </View>
+        </View>
+      ) : null}
 
       <ScrollView
         ref={scrollRef}
@@ -148,22 +280,34 @@ export default function Chat() {
       {sendFailed ? (
         <Text className="px-4 pb-1 text-sm text-red-600">{t('chat.sendFailed')}</Text>
       ) : null}
-      <View
-        style={{ paddingBottom: insets.bottom + 8 }}
-        className="flex-row items-center gap-2 border-t border-slate-200 px-3 pt-3">
-        <TextInput
-          testID="chat-input"
-          value={text}
-          onChangeText={setText}
-          placeholder={t('chat.placeholder')}
-          placeholderTextColor="#64748B"
-          onSubmitEditing={send}
-          className="flex-1 rounded-2xl border border-slate-300 bg-white px-4 py-3 text-slate-950"
-        />
-        <Pressable testID="chat-send" onPress={send} className="rounded-2xl bg-blue-800 px-4 py-3">
-          <Text className="font-semibold text-white">{t('chat.send')}</Text>
-        </Pressable>
-      </View>
+      {blocked ? (
+        <View
+          testID="chat-blocked"
+          style={{ paddingBottom: insets.bottom + 8 }}
+          className="items-center border-t border-slate-200 px-4 pt-3">
+          <Text className="mb-2 text-center text-sm text-slate-600">{t('chat.blockedNotice')}</Text>
+          <Pressable testID="chat-unblock" accessibilityRole="button" onPress={toggleBlock} className="px-4 py-2">
+            <Text className="font-semibold text-blue-800">{t('chat.unblock')}</Text>
+          </Pressable>
+        </View>
+      ) : (
+        <View
+          style={{ paddingBottom: insets.bottom + 8 }}
+          className="flex-row items-center gap-2 border-t border-slate-200 px-3 pt-3">
+          <TextInput
+            testID="chat-input"
+            value={text}
+            onChangeText={setText}
+            placeholder={t('chat.placeholder')}
+            placeholderTextColor="#64748B"
+            onSubmitEditing={send}
+            className="flex-1 rounded-2xl border border-slate-300 bg-white px-4 py-3 text-slate-950"
+          />
+          <Pressable testID="chat-send" onPress={send} className="rounded-2xl bg-blue-800 px-4 py-3">
+            <Text className="font-semibold text-white">{t('chat.send')}</Text>
+          </Pressable>
+        </View>
+      )}
     </KeyboardAvoidingView>
   );
 }

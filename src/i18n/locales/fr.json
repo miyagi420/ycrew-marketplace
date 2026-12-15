@@ -13,6 +13,7 @@
     "saveFailed": "Échec de l'enregistrement. Vérifiez votre connexion et réessayez.",
     "loadFailed": "Échec du chargement. Vérifiez votre connexion et réessayez.",
     "tryAgain": "Réessayer",
+    "cancel": "Annuler",
     "badCoords": "La latitude doit être entre -90 et 90 et la longitude entre -180 et 180. Ou laissez les deux vides.",
     "years_one": "{{count}} an",
     "years_other": "{{count}} ans",
@@ -234,7 +235,13 @@
     "placeholder": "Écrire un message…",
     "send": "Envoyer",
     "empty": "Aucun message. Dites bonjour.",
-    "sendFailed": "Message non envoyé. Les messages fonctionnent entre un candidat et l'employeur de cette offre."
+    "sendFailed": "Message non envoyé. Les messages fonctionnent entre un candidat et l'employeur de cette offre.",
+    "options": "Bloquer ou signaler",
+    "block": "Bloquer",
+    "unblock": "Débloquer",
+    "report": "Signaler",
+    "blockConfirm": "Touchez à nouveau Bloquer pour confirmer. Aucun de vous deux ne pourra envoyer de messages.",
+    "blockedNotice": "Vous avez bloqué cette personne. Aucun de vous deux ne peut envoyer de messages."
   },
   "account": {
     "title": "Profil",
@@ -642,7 +649,7 @@
     "WITHDRAWN": "Retirée"
   },
   "admin": {
-    "title": "Vérification d'identité",
+    "title": "Administration",
     "pendingCount_one": "{{count}} en attente de vérification",
     "pendingCount_other": "{{count}} en attente de vérification",
     "approve": "Approuver",
@@ -660,7 +667,29 @@
       "verified": "Approuvé",
       "rejected": "Refusé"
     },
-    "pendingCount_many": "{{count}} en attente de vérification"
+    "pendingCount_many": "{{count}} en attente de vérification",
+    "tabs": {
+      "ids": "Identité",
+      "reports": "Signalements",
+      "support": "Support"
+    },
+    "openCount_one": "{{count}} ouvert",
+    "openCount_other": "{{count}} ouverts",
+    "reportsEmpty": "Aucun signalement.",
+    "supportEmpty": "Aucun message.",
+    "showClosed": "Afficher les traités",
+    "hideClosed": "Masquer les traités",
+    "close": "Marquer comme traité",
+    "reopen": "Rouvrir",
+    "handled": "Traité",
+    "open": "Ouvert",
+    "reportedBy": "Signalé par {{name}}",
+    "about": "Concernant {{name}}",
+    "reportsAgainst_one": "{{count}} signalement concernant cette personne",
+    "reportsAgainst_other": "{{count}} signalements concernant cette personne",
+    "replyByEmail": "Répondre par e-mail",
+    "noSubject": "(sans objet)",
+    "deletedUser": "Compte supprimé"
   },
   "applicant": {
     "title": "Candidat",
@@ -973,5 +1002,21 @@
     "FOOD_HYGIENE_L2": "Hygiène alimentaire niveau 2",
     "SHIP_COOK": "Certificat de cuisinier de navire",
     "GUEST_INTERIOR": "GUEST intérieur (service à bord)"
+  },
+  "report": {
+    "title": "Signaler cette personne",
+    "sub": "Dites-nous ce qui s'est passé. Yachtly examine chaque signalement. L'autre personne ne sait pas qui l'a signalée.",
+    "reason": "Motif",
+    "reasons": {
+      "spam": "Spam",
+      "harassment": "Harcèlement ou abus",
+      "scam": "Arnaque ou demande d'argent",
+      "inappropriate": "Contenu inapproprié",
+      "other": "Autre chose"
+    },
+    "details": "Que s'est-il passé ? (facultatif)",
+    "send": "Envoyer le signalement",
+    "sent": "Merci. Nous allons examiner votre signalement.",
+    "chooseReason": "Choisissez un motif."
   }
 }

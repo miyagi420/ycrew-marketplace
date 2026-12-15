@@ -802,6 +802,84 @@ export type Database = {
           },
         ]
       }
+      user_blocks: {
+        Row: {
+          blocked_id: string
+          blocker_id: string
+          created_at: string
+        }
+        Insert: {
+          blocked_id: string
+          blocker_id: string
+          created_at?: string
+        }
+        Update: {
+          blocked_id?: string
+          blocker_id?: string
+          created_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "user_blocks_blocked_id_fkey"
+            columns: ["blocked_id"]
+            isOneToOne: false
+            referencedRelation: "users"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "user_blocks_blocker_id_fkey"
+            columns: ["blocker_id"]
+            isOneToOne: false
+            referencedRelation: "users"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      user_reports: {
+        Row: {
+          created_at: string
+          details: string | null
+          id: string
+          reason: string
+          reported_id: string | null
+          reporter_id: string
+          status: string
+        }
+        Insert: {
+          created_at?: string
+          details?: string | null
+          id?: string
+          reason: string
+          reported_id?: string | null
+          reporter_id: string
+          status?: string
+        }
+        Update: {
+          created_at?: string
+          details?: string | null
+          id?: string
+          reason?: string
+          reported_id?: string | null
+          reporter_id?: string
+          status?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "user_reports_reported_id_fkey"
+            columns: ["reported_id"]
+            isOneToOne: false
+            referencedRelation: "users"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "user_reports_reporter_id_fkey"
+            columns: ["reporter_id"]
+            isOneToOne: false
+            referencedRelation: "users"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       users: {
         Row: {
           created_at: string
@@ -1038,6 +1116,40 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      admin_reports_queue: {
+        Args: never
+        Returns: {
+          created_at: string
+          details: string
+          id: string
+          reason: string
+          reported_email: string
+          reported_id: string
+          reported_name: string
+          reported_role: string
+          reporter_email: string
+          reporter_name: string
+          reports_against: number
+          status: string
+        }[]
+      }
+      admin_set_inbox_status: {
+        Args: { p_closed: boolean; p_id: string; p_kind: string }
+        Returns: undefined
+      }
+      admin_support_queue: {
+        Args: never
+        Returns: {
+          account_role: string
+          body: string
+          created_at: string
+          display_name: string
+          email: string
+          id: string
+          status: string
+          subject: string
+        }[]
+      }
       admin_verification_queue: {
         Args: never
         Returns: {
@@ -1076,7 +1188,9 @@ export type Database = {
         Returns: Database["public"]["Enums"]["role"]
       }
       has_applied: { Args: { p_job: string }; Returns: boolean }
+      has_conversation_with: { Args: { p_other: string }; Returns: boolean }
       is_admin: { Args: never; Returns: boolean }
+      is_blocked_with: { Args: { p_other: string }; Returns: boolean }
       is_end_user: { Args: never; Returns: boolean }
       is_identity_verified: { Args: { p_user: string }; Returns: boolean }
       is_org_member: { Args: { p_org: string }; Returns: boolean }

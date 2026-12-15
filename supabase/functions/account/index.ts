@@ -71,6 +71,8 @@ Deno.serve(async (req) => {
       notifications,
       notificationSettings,
       pushTokens,
+      blocks,
+      reports,
     ] = await Promise.all([
       admin.from('users').select('*').eq('id', uid).maybeSingle(),
       admin.from('crew_profiles').select('*').eq('user_id', uid).maybeSingle(),
@@ -87,6 +89,10 @@ Deno.serve(async (req) => {
       admin.from('notifications').select('*').eq('user_id', uid),
       admin.from('notification_settings').select('*').eq('user_id', uid).maybeSingle(),
       admin.from('push_tokens').select('platform, updated_at').eq('user_id', uid),
+      admin.from('user_blocks').select('blocked_id, created_at').eq('blocker_id', uid),
+      // Reports this user made. Reports about them stay with Yachtly's safety
+      // review and are not shown, so reporters are not exposed.
+      admin.from('user_reports').select('reported_id, reason, details, status, created_at').eq('reporter_id', uid),
     ]);
     const storedDocuments: Record<string, string[]> = {};
     for (const bucket of PRIVATE_BUCKETS) storedDocuments[bucket] = await listOwnFiles(bucket);
@@ -123,6 +129,8 @@ Deno.serve(async (req) => {
       notifications: notifications.data ?? [],
       notification_settings: notificationSettings.data,
       push_devices: pushTokens.data ?? [],
+      blocked_users: blocks.data ?? [],
+      reports_made: reports.data ?? [],
       stored_documents: storedDocuments,
     });
   } catch (e) {

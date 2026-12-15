@@ -13,6 +13,7 @@
     "saveFailed": "No se pudo guardar. Comprueba tu conexión e inténtalo de nuevo.",
     "loadFailed": "No se pudo cargar. Comprueba tu conexión e inténtalo de nuevo.",
     "tryAgain": "Intentar de nuevo",
+    "cancel": "Cancelar",
     "badCoords": "La latitud debe estar entre -90 y 90 y la longitud entre -180 y 180. O deja ambas vacías.",
     "years_one": "{{count}} año",
     "years_other": "{{count}} años",
@@ -234,7 +235,13 @@
     "placeholder": "Escribe un mensaje…",
     "send": "Enviar",
     "empty": "Aún no hay mensajes. Saluda.",
-    "sendFailed": "Mensaje no enviado. Los mensajes funcionan entre un candidato y el empleador de esa oferta."
+    "sendFailed": "Mensaje no enviado. Los mensajes funcionan entre un candidato y el empleador de esa oferta.",
+    "options": "Bloquear o denunciar",
+    "block": "Bloquear",
+    "unblock": "Desbloquear",
+    "report": "Denunciar",
+    "blockConfirm": "Pulsa Bloquear otra vez para confirmar. Ninguno de los dos podrá enviar mensajes.",
+    "blockedNotice": "Has bloqueado a esta persona. Ninguno de los dos puede enviar mensajes."
   },
   "account": {
     "title": "Perfil",
@@ -642,7 +649,7 @@
     "WITHDRAWN": "Retirada"
   },
   "admin": {
-    "title": "Revisión de identidad",
+    "title": "Administración",
     "pendingCount_one": "{{count}} pendiente de revisión",
     "pendingCount_other": "{{count}} pendientes de revisión",
     "approve": "Aprobar",
@@ -660,7 +667,29 @@
       "verified": "Aprobado",
       "rejected": "Rechazado"
     },
-    "pendingCount_many": "{{count}} pendientes de revisión"
+    "pendingCount_many": "{{count}} pendientes de revisión",
+    "tabs": {
+      "ids": "Identidad",
+      "reports": "Denuncias",
+      "support": "Soporte"
+    },
+    "openCount_one": "{{count}} abierto",
+    "openCount_other": "{{count}} abiertos",
+    "reportsEmpty": "No hay denuncias.",
+    "supportEmpty": "No hay mensajes.",
+    "showClosed": "Mostrar resueltos",
+    "hideClosed": "Ocultar resueltos",
+    "close": "Marcar como resuelto",
+    "reopen": "Reabrir",
+    "handled": "Resuelto",
+    "open": "Abierto",
+    "reportedBy": "Denunciado por {{name}}",
+    "about": "Sobre {{name}}",
+    "reportsAgainst_one": "{{count}} denuncia sobre esta persona",
+    "reportsAgainst_other": "{{count}} denuncias sobre esta persona",
+    "replyByEmail": "Responder por email",
+    "noSubject": "(sin asunto)",
+    "deletedUser": "Cuenta eliminada"
   },
   "applicant": {
     "title": "Candidato",
@@ -973,5 +1002,21 @@
     "FOOD_HYGIENE_L2": "Higiene alimentaria nivel 2",
     "SHIP_COOK": "Certificado de cocinero de buque",
     "GUEST_INTERIOR": "GUEST interior (servicio a bordo)"
+  },
+  "report": {
+    "title": "Denunciar a esta persona",
+    "sub": "Cuéntanos qué ha pasado. Yachtly revisa todas las denuncias. No se le dice a la otra persona quién la ha denunciado.",
+    "reason": "Motivo",
+    "reasons": {
+      "spam": "Spam",
+      "harassment": "Acoso o abuso",
+      "scam": "Estafa o petición de dinero",
+      "inappropriate": "Contenido inapropiado",
+      "other": "Otro motivo"
+    },
+    "details": "¿Qué ha pasado? (opcional)",
+    "send": "Enviar denuncia",
+    "sent": "Gracias. Revisaremos tu denuncia.",
+    "chooseReason": "Elige un motivo."
   }
 }

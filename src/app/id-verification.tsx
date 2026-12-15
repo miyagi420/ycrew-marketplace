@@ -27,6 +27,8 @@ export default function IdVerification() {
   const [error, setError] = useState<string | null>(null);
   const [submitted, setSubmitted] = useState(false);
   const [docPath, setDocPath] = useState<string | null>(null);
+  // Uploading needs the account and its current document (to replace it).
+  const [loaded, setLoaded] = useState(false);
 
   useEffect(() => {
     if (!uid) return;
@@ -40,6 +42,7 @@ export default function IdVerification() {
         setStatus(k === 'verified' || k === 'pending' || k === 'rejected' ? k : 'unverified');
         setNote(data?.notes ?? null);
         setDocPath(data?.doc_path ?? null);
+        setLoaded(true);
       });
   }, [uid]);
 
@@ -136,7 +139,7 @@ export default function IdVerification() {
                     : t('idVerification.upload')
               }
               onPress={pickAndUpload}
-              disabled={busy}
+              disabled={busy || !loaded}
             />
             <Text className="mt-3 text-center text-sm text-[#5C6E7A]">{t('idVerification.formats')}</Text>
           </>
