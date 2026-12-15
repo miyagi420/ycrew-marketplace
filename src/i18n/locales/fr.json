@@ -11,6 +11,8 @@
     "language": "Langue",
     "approxLocation": "Les positions indiquent une zone approximative pour la confidentialité.",
     "saveFailed": "Échec de l'enregistrement. Vérifiez votre connexion et réessayez.",
+    "tooFast": "Vous avez envoyé beaucoup en peu de temps. Patientez quelques minutes et réessayez.",
+    "sendFailed": "Échec de l'envoi. Vérifiez votre connexion et réessayez.",
     "loadFailed": "Échec du chargement. Vérifiez votre connexion et réessayez.",
     "tryAgain": "Réessayer",
     "cancel": "Annuler",

@@ -1,5 +1,10 @@
 import { supabase } from './supabase';
 
+/** The server refused because this account sent too much recently (see the send_limits migration). */
+export function isRateLimited(error: { code?: string } | null | undefined): boolean {
+  return error?.code === 'PT429';
+}
+
 export type ReportReason = 'spam' | 'harassment' | 'scam' | 'inappropriate' | 'other';
 export const REPORT_REASONS: ReportReason[] = ['spam', 'harassment', 'scam', 'inappropriate', 'other'];
 

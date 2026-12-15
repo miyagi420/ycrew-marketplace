@@ -11,6 +11,8 @@
     "language": "Language",
     "approxLocation": "Locations show an approximate area for privacy.",
     "saveFailed": "Couldn't save. Check your connection and try again.",
+    "tooFast": "You've sent a lot in a short time. Please wait a few minutes and try again.",
+    "sendFailed": "Couldn't send. Check your connection and try again.",
     "loadFailed": "Couldn't load this. Check your connection and try again.",
     "tryAgain": "Try again",
     "cancel": "Cancel",

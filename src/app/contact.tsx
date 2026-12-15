@@ -7,6 +7,7 @@ import { BackHeader, FriendlyButton } from '@/components/friendly';
 import { ErrorText, Field } from '@/components/ui';
 import { useAuth } from '@/lib/auth';
 import { SUPPORT_EMAIL } from '@/lib/constants';
+import { isRateLimited } from '@/lib/safety';
 import { supabase } from '@/lib/supabase';
 
 export default function Contact() {
@@ -34,7 +35,8 @@ export default function Contact() {
     });
     setBusy(false);
     if (err) {
-      setError(err.message);
+      console.warn('support message failed', err.message);
+      setError(isRateLimited(err) ? t('common.tooFast') : t('common.sendFailed'));
       return;
     }
     setSent(true);
