@@ -33,9 +33,14 @@ async function ensureUser(email, password, meta) {
   });
   if (error) {
     if (/already|registered|exists/i.test(error.message)) {
-      const { data: list } = await admin.auth.admin.listUsers({ page: 1, perPage: 1000 });
-      const found = list.users.find((u) => u.email === email);
-      return found.id;
+      // Search every page: the local stack collects many test accounts.
+      for (let page = 1; ; page++) {
+        const { data: list, error: listErr } = await admin.auth.admin.listUsers({ page, perPage: 1000 });
+        if (listErr) throw listErr;
+        const found = list.users.find((u) => u.email === email);
+        if (found) return found.id;
+        if (list.users.length < 1000) throw new Error(`${email} exists but was not found`);
+      }
     }
     throw error;
   }
@@ -101,7 +106,7 @@ async function main() {
   const { data: vessel } = await owner
     .from('vessels')
     .insert({ owner_org_id: org.id, name: 'MY Serenity', type: 'motor', length_m: 60, flag_state: 'Malta' })
-    .select()
+    .select('id')
     .single();
   const { data: job } = await owner
     .from('jobs')

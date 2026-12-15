@@ -6,7 +6,7 @@ import { Pressable, Text, View } from 'react-native';
 import { ChipSelect, DateField, PortPicker, ToggleRow } from '@/components/inputs';
 import { Button, Card, ErrorText, Field, FormNotReady, H1, type LoadState, Pill, Screen } from '@/components/ui';
 import { useAuth } from '@/lib/auth';
-import { buildLocationDraft, upsertCrewLocation } from '@/lib/locations';
+import { buildLocationDraft, removeCrewLocation, upsertCrewLocation } from '@/lib/locations';
 import { supabase } from '@/lib/supabase';
 import { certStatus } from '@/lib/certs';
 import { openCv, pickAndUploadCv, removeCv } from '@/lib/cv';
@@ -43,7 +43,8 @@ export default function CrewProfile() {
   const [locationLabel, setLocationLabel] = useState('');
   const [locationLat, setLocationLat] = useState('');
   const [locationLng, setLocationLng] = useState('');
-  const [shareLocation, setShareLocation] = useState(true);
+  // Sharing is opt-in.
+  const [shareLocation, setShareLocation] = useState(false);
   const [certType, setCertType] = useState('');
   const [certExpiry, setCertExpiry] = useState('');
   const [showAllCerts, setShowAllCerts] = useState(false);
@@ -148,10 +149,12 @@ export default function CrewProfile() {
         profile_completeness: Math.round((completeness / 7) * 100),
       })
       .eq('user_id', uid);
-    if (!error && location) await upsertCrewLocation(uid, location, shareLocation);
+    const placeError = error
+      ? null
+      : (location ? await upsertCrewLocation(uid, location, shareLocation) : await removeCrewLocation(uid)).error;
     setBusy(false);
-    if (error) {
-      console.warn('save profile failed', error.message);
+    if (error || placeError) {
+      console.warn('save profile failed', (error ?? placeError)?.message);
       setError(t('common.saveFailed'));
     } else setSaved(true);
   };
@@ -278,7 +281,12 @@ export default function CrewProfile() {
             setLocationLng(n.lng);
           }}
         />
-        <ToggleRow label={t('crew.shareWithOwners')} value={shareLocation} onChange={setShareLocation} />
+        <ToggleRow
+          testID="share-location"
+          label={t('crew.shareWithOwners')}
+          value={shareLocation}
+          onChange={setShareLocation}
+        />
       </Card>
 
       <ErrorText>{error}</ErrorText>

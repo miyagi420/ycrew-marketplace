@@ -233,6 +233,9 @@ export function ToggleRow({
       testID={testID}
       accessibilityRole="switch"
       accessibilityState={{ checked: value }}
+      // react-native-web ignores accessibilityState; without this, screen readers
+      // on the web cannot tell whether the switch is on.
+      aria-checked={value}
       onPress={() => onChange(!value)}
       className="mb-3 flex-row items-center">
       <View className="flex-1 pr-3">

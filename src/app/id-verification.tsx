@@ -26,18 +26,20 @@ export default function IdVerification() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [submitted, setSubmitted] = useState(false);
+  const [docPath, setDocPath] = useState<string | null>(null);
 
   useEffect(() => {
     if (!uid) return;
     supabase
       .from('verifications')
-      .select('kyc_status, notes')
+      .select('kyc_status, notes, doc_path')
       .eq('user_id', uid)
       .maybeSingle()
       .then(({ data }) => {
         const k = data?.kyc_status;
         setStatus(k === 'verified' || k === 'pending' || k === 'rejected' ? k : 'unverified');
         setNote(data?.notes ?? null);
+        setDocPath(data?.doc_path ?? null);
       });
   }, [uid]);
 
@@ -67,14 +69,21 @@ export default function IdVerification() {
       // Web gives a File; native gives a local URI we read into bytes.
       const body: Blob | ArrayBuffer = asset.file ?? (await (await fetch(asset.uri)).arrayBuffer());
       const contentType = asset.mimeType ?? (asset.name.toLowerCase().endsWith('.pdf') ? 'application/pdf' : 'image/jpeg');
-      // One fixed name per user, so a new upload replaces the previous document.
-      const path = `${uid}/id-document`;
-      const up = await supabase.storage.from('id-docs').upload(path, body, { upsert: true, contentType });
+      // A new name every time: stored files cannot be overwritten, so the file a
+      // reviewer approved stays the one on record.
+      const path = `${uid}/id-${Date.now()}`;
+      const up = await supabase.storage.from('id-docs').upload(path, body, { contentType });
       if (up.error) throw up.error;
       const v = await supabase
         .from('verifications')
         .upsert({ user_id: uid, doc_path: path, kyc_status: 'pending' }, { onConflict: 'user_id' });
       if (v.error) throw v.error;
+      // Keep only the current document. Failing to remove the old one is harmless.
+      if (docPath && docPath !== path) {
+        const old = await supabase.storage.from('id-docs').remove([docPath]);
+        if (old.error) console.warn('old id document not removed', old.error.message);
+      }
+      setDocPath(path);
       setStatus('pending');
       setNote(null);
       setSubmitted(true);

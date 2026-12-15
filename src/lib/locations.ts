@@ -142,7 +142,7 @@ export async function upsertJobLocation(jobId: string, location: LocationDraft) 
 
 export async function upsertCrewLocation(crewUserId: string, location: LocationDraft, shareWithOwners: boolean) {
   const area = toGeneralArea(location.lat, location.lng);
-  await supabase.from('crew_locations').upsert({
+  return supabase.from('crew_locations').upsert({
     crew_user_id: crewUserId,
     label: location.label,
     country: location.country ?? null,
@@ -150,6 +150,11 @@ export async function upsertCrewLocation(crewUserId: string, location: LocationD
     lng: area.lng,
     share_with_owners: shareWithOwners,
   } as any);
+}
+
+/** "Remove location": the crew member no longer appears anywhere on the map. */
+export async function removeCrewLocation(crewUserId: string) {
+  return supabase.from('crew_locations').delete().eq('crew_user_id', crewUserId);
 }
 
 /** The vessel's own location (shown to crew on the map only while it has an open vacancy). */
