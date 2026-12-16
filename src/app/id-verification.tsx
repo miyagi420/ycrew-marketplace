@@ -5,7 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { ScrollView, Text, View } from 'react-native';
 
 import { BackHeader, FriendlyButton } from '@/components/friendly';
-import { ErrorText } from '@/components/ui';
+import { Checkbox, ErrorText } from '@/components/ui';
 import { useAuth } from '@/lib/auth';
 import { supabase } from '@/lib/supabase';
 
@@ -29,6 +29,8 @@ export default function IdVerification() {
   const [docPath, setDocPath] = useState<string | null>(null);
   // Uploading needs the account and its current document (to replace it).
   const [loaded, setLoaded] = useState(false);
+  // Storing an ID document rests on consent (see the Privacy Policy), asked for every upload.
+  const [consent, setConsent] = useState(false);
 
   useEffect(() => {
     if (!uid) return;
@@ -47,7 +49,7 @@ export default function IdVerification() {
   }, [uid]);
 
   const statusTone: Record<Status, { bg: string; fg: string; label: string }> = {
-    unverified: { bg: '#FFE8D8', fg: '#B45125', label: t('idVerification.statusUnverified') },
+    unverified: { bg: '#FFE8D8', fg: '#9A4520', label: t('idVerification.statusUnverified') },
     pending: { bg: '#FEF3C7', fg: '#92651A', label: t('idVerification.statusPending') },
     verified: { bg: '#D1FAE5', fg: '#047857', label: t('idVerification.statusVerified') },
     rejected: { bg: '#FEE2E2', fg: '#B91C1C', label: t('idVerification.statusRejected') },
@@ -56,6 +58,10 @@ export default function IdVerification() {
 
   const pickAndUpload = async () => {
     setError(null);
+    if (!consent) {
+      setError(t('idVerification.needConsent'));
+      return;
+    }
     const picked = await DocumentPicker.getDocumentAsync({
       // Same list the server accepts for ID documents (see the hardening migration).
       type: ['image/jpeg', 'image/png', 'image/webp', 'image/heic', 'image/heif', 'application/pdf'],
@@ -96,6 +102,7 @@ export default function IdVerification() {
       setStatus('pending');
       setNote(null);
       setSubmitted(true);
+      setConsent(false);
     } catch (e) {
       console.warn('id upload failed', e);
       setError(t('idVerification.uploadFailed'));
@@ -134,6 +141,15 @@ export default function IdVerification() {
                 </Text>
               </View>
             ) : null}
+            <Checkbox
+              testID="id-consent"
+              label={t('idVerification.consent')}
+              checked={consent}
+              onChange={(v) => {
+                setConsent(v);
+                if (v) setError(null);
+              }}
+            />
             <ErrorText>{error}</ErrorText>
             <FriendlyButton
               testID="upload-id"

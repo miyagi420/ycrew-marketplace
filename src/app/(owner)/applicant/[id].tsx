@@ -196,7 +196,7 @@ export default function Applicant() {
                 • {reasonLabel(t, r)}
               </Text>
             ))}
-            <Text className="mt-2 text-xs text-slate-400">{t('applicant.fitNote')}</Text>
+            <Text className="mt-2 text-xs text-[#5C6E7A]">{t('applicant.fitNote')}</Text>
           </Card>
         ) : null}
 
@@ -224,6 +224,7 @@ export default function Applicant() {
             <Text className="text-lg font-semibold text-[#0A1A2F]">{t('cv.title')}</Text>
             {profile?.cv_url ? (
               <Pressable
+                accessibilityRole="button"
                 testID="open-applicant-cv"
                 onPress={async () => {
                   setCvError(false);
@@ -258,7 +259,7 @@ export default function Applicant() {
                     {required.has(c.type.toUpperCase()) ? `  · ${t('applicant.required')}` : ''}
                   </Text>
                   {c.issuer || c.expiry_date ? (
-                    <Text className={`text-sm ${expired ? 'text-red-600' : 'text-[#5C6E7A]'}`}>
+                    <Text className={`text-sm ${expired ? 'text-red-700' : 'text-[#5C6E7A]'}`}>
                       {[c.issuer, c.expiry_date ? t('applicant.expires', { date: formatDate(c.expiry_date, i18n.language) }) : null]
                         .filter(Boolean)
                         .join(' · ')}
@@ -290,7 +291,7 @@ export default function Applicant() {
             ),
           )}
           <Button title={t('common.message')} variant="outline" onPress={() => router.push(`/chat/${app.crew_user_id}`)} />
-          <Pressable onPress={() => router.push(`/job/${app.job_id}`)} className="items-center py-2">
+          <Pressable accessibilityRole="button" onPress={() => router.push(`/job/${app.job_id}`)} className="items-center py-2">
             <Text className="text-base text-[#5C6E7A]">{t('applicant.allApplicants')}</Text>
           </Pressable>
         </View>

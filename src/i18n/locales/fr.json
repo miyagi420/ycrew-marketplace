@@ -64,7 +64,7 @@
     "createAccount": "Créer un compte",
     "creating": "Création...",
     "doSignIn": "Se connecter",
-    "ageConfirm": "J'ai 18 ans ou plus et j'accepte les Conditions et la Politique de confidentialité",
+    "ageConfirm": "J'ai 18 ans ou plus, j'accepte les Conditions et j'ai lu la Politique de confidentialité",
     "noAccount": "Pas de compte ? Inscrivez-vous",
     "haveAccountShort": "Vous avez un compte ? Connectez-vous",
     "needAge": "Veuillez confirmer que vous avez 18 ans ou plus.",
@@ -297,18 +297,21 @@
     "rejectedNote": "Votre document n'a pas été approuvé. Téléversez une photo ou un scan net.",
     "formats": "JPG, PNG ou PDF, jusqu'à 10 Mo.",
     "tooLarge": "Ce fichier dépasse 10 Mo.",
-    "uploadFailed": "L'envoi a échoué. Vérifiez votre connexion et réessayez."
+    "uploadFailed": "L'envoi a échoué. Vérifiez votre connexion et réessayez.",
+    "consent": "J'accepte que Yachtly utilise ce document uniquement pour vérifier mon identité. Je peux demander sa suppression à tout moment.",
+    "needConsent": "Cochez la case pour donner votre accord avant l'envoi."
   },
   "contact": {
     "title": "Nous contacter",
-    "sub": "Nous répondons en général sous un jour",
+    "sub": "Posez une question, signalez un problème ou dites-nous ce que vous en pensez.",
     "subject": "Objet",
     "messageLabel": "Message",
     "send": "Envoyer le message",
     "sending": "Envoi…",
     "sent": "Merci, votre message a été envoyé.",
     "emailUs": "Ou écrivez-nous à",
-    "required": "Veuillez écrire un message."
+    "required": "Veuillez écrire un message.",
+    "privacyNote": "Nous utilisons votre message et votre adresse e-mail uniquement pour vous répondre."
   },
   "boats": {
     "title": "Mes bateaux",
@@ -359,7 +362,7 @@
             "Pièce d'identité : une photo ou un PDF de votre passeport ou carte d'identité, uniquement si vous demandez la vérification, et le résultat du contrôle.",
             "Position : le port que vous indiquez. Yachtly ne lit pas le GPS de votre appareil. La position sur la carte est arrondie à environ 11 km.",
             "Informations sur l'employeur : nom et type d'entreprise, e-mail de facturation, navires, plans d'équipage et offres d'emploi.",
-            "Activité : candidatures, messages, notifications et messages envoyés à notre assistance.",
+            "Activité : candidatures, messages, notifications, signalements que vous faites, comptes que vous bloquez et messages envoyés à notre assistance.",
             "Données techniques : adresse IP, type d'appareil ou de navigateur et heures d'accès, enregistrés par nos hébergeurs pour fournir et protéger le service. Si vous activez les notifications push, nous conservons aussi un identifiant de l'appareil."
           ]
         },
@@ -523,7 +526,8 @@
           "id": "prices",
           "title": "Prix pour les employeurs",
           "body": [
-            "Yachtly est aujourd'hui gratuit pour les employeurs. Si nous proposons des formules payantes, leur prix sera fixe, jamais une commission par embauche. Nous vous montrerons d'abord le prix, et vous ne paierez que si vous choisissez une formule."
+            "Yachtly est aujourd'hui gratuit pour les employeurs. Si nous proposons des formules payantes, leur prix sera fixe, jamais une commission par embauche. Nous vous montrerons d'abord le prix, et vous ne paierez que si vous choisissez une formule.",
+            "Yachtly n'encaisse aucun paiement aujourd'hui : il n'y a donc rien à rembourser. Avant que vous n'achetiez une formule payante, nous vous indiquerons son prix, comment la résilier et quand vous pouvez être remboursé. Vos droits légaux de consommateur s'appliquent toujours."
           ]
         },
         {
@@ -602,6 +606,22 @@
           ]
         },
         {
+          "id": "ip",
+          "title": "Le nom et le contenu de Yachtly",
+          "body": [
+            "Le nom, le logo, le design et le logiciel de Yachtly appartiennent à son exploitant. Vous pouvez les utiliser pour vous servir du service, mais pas pour le copier, le revendre ou l'imiter.",
+            "Ne publiez que des photos, documents et textes qui vous appartiennent ou que vous avez le droit de partager. Si vous pensez qu'un contenu sur Yachtly porte atteinte à vos droits, écrivez à {{email}} et nous l'examinerons."
+          ]
+        },
+        {
+          "id": "law",
+          "title": "Droit applicable et litiges",
+          "body": [
+            "Ces conditions sont régies par le droit du pays où l'exploitant est établi, indiqué dans les Mentions légales. Si vous utilisez Yachtly en tant que consommateur, vous conservez la protection des lois impératives du pays où vous vivez et pouvez saisir ses tribunaux.",
+            "En cas de problème, écrivez d’abord à {{email}}. Nous chercherons une solution avec vous."
+          ]
+        },
+        {
           "id": "changes",
           "title": "Modifications de ces conditions",
           "body": [
@@ -609,7 +629,17 @@
           ]
         }
       ]
-    }
+    },
+    "notice": "Mentions légales",
+    "noticeTitle": "Mentions légales",
+    "noticeIntro": "Qui exploite Yachtly et comment nous joindre.",
+    "noticeOperator": "Exploitant (nom et adresse)",
+    "noticeRegistration": "Immatriculation",
+    "noticeTaxId": "Numéro fiscal",
+    "noticeEmail": "E-mail",
+    "noticeMissing": "À compléter avant le lancement",
+    "noticeService": "Yachtly est un logiciel de recrutement en libre-service pour les équipages de yachts et leurs employeurs. Ce n'est pas une agence de recrutement ou de placement, et les membres d'équipage ne paient jamais.",
+    "noticeDisputes": "En cas de réclamation, écrivez d'abord à {{email}} et nous chercherons une solution avec vous. Vous pouvez aussi contacter l'autorité de la consommation ou l'autorité de protection des données de votre pays."
   },
   "certStatus": {
     "valid": "Valide",

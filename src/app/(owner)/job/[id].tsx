@@ -79,7 +79,7 @@ export default function JobCandidates() {
   const renderCard = (c: Candidate, withActions: boolean) => (
     <Card key={c.userId}>
       <View className="mb-2 flex-row items-start justify-between">
-        <Pressable className="flex-1 pr-3" onPress={() => router.push(`/applicant/${c.applicationId}`)}>
+        <Pressable accessibilityRole="button" className="flex-1 pr-3" onPress={() => router.push(`/applicant/${c.applicationId}`)}>
           <Text className="text-lg font-semibold text-slate-950">{c.name}</Text>
           <Text className="text-sm text-slate-500">{c.role}</Text>
         </Pressable>
@@ -97,12 +97,12 @@ export default function JobCandidates() {
       ))}
       {failed === c.applicationId ? <ErrorText>{t('common.saveFailed')}</ErrorText> : null}
       <View className="mt-3 flex-row gap-5">
-        <Pressable testID="view-applicant" onPress={() => router.push(`/applicant/${c.applicationId}`)}>
+        <Pressable accessibilityRole="button" testID="view-applicant" onPress={() => router.push(`/applicant/${c.applicationId}`)}>
           <Text className="text-sm font-semibold text-blue-800">
             {t('owner.viewProfile')} {'>'}
           </Text>
         </Pressable>
-        <Pressable onPress={() => router.push(`/chat/${c.userId}`)}>
+        <Pressable accessibilityRole="button" onPress={() => router.push(`/chat/${c.userId}`)}>
           <Text className="text-sm text-blue-800">
             {t('common.message')} {'>'}
           </Text>
@@ -112,12 +112,13 @@ export default function JobCandidates() {
         <View className="mt-3 flex-row flex-wrap gap-2">
           {nextHiringActions(c.appliedStatus).map((a) => (
             <Pressable
+              accessibilityRole="button"
               key={a.status}
               onPress={() => setStatus(c, a.status)}
               className={`rounded-xl px-3 py-2 ${
                 a.status === 'REJECTED' ? 'border border-red-400/40' : 'bg-blue-800'
               }`}>
-              <Text className={`text-sm font-semibold ${a.status === 'REJECTED' ? 'text-red-600' : 'text-white'}`}>
+              <Text className={`text-sm font-semibold ${a.status === 'REJECTED' ? 'text-red-700' : 'text-white'}`}>
                 {t(a.labelKey)}
               </Text>
             </Pressable>
@@ -130,7 +131,7 @@ export default function JobCandidates() {
   return (
     <View className="flex-1 bg-white" style={{ paddingTop: insets.top + 12 }}>
       <View className="px-5 pb-3">
-        <Pressable onPress={() => router.back()} className="mb-2">
+        <Pressable accessibilityRole="button" onPress={() => router.back()} className="mb-2">
           <Text className="text-sm text-blue-800">‹ {t('common.back')}</Text>
         </Pressable>
         <Text className="text-2xl font-semibold text-slate-950">{t('owner.candidates')}</Text>
@@ -170,7 +171,7 @@ export default function JobCandidates() {
 
 function ListingButton({ label, onPress }: { label: string; onPress: () => void }) {
   return (
-    <Pressable onPress={onPress} className="rounded-xl border border-slate-300 px-3 py-1.5">
+    <Pressable accessibilityRole="button" onPress={onPress} className="rounded-xl border border-slate-300 px-3 py-1.5">
       <Text className="text-sm font-semibold text-slate-700">{label}</Text>
     </Pressable>
   );

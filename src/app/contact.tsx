@@ -1,4 +1,4 @@
-import { useRouter } from 'expo-router';
+import { Link,useRouter } from 'expo-router';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Linking, Pressable, ScrollView, Text, View } from 'react-native';
@@ -69,6 +69,12 @@ export default function Contact() {
           style={{ minHeight: 130, textAlignVertical: 'top' }}
           testID="contact-message"
         />
+        <Text className="mb-4 text-sm text-[#5C6E7A]">
+          {t('contact.privacyNote')}{' '}
+          <Link href="/legal/privacy" className="text-sm text-blue-800 underline">
+            {t('legal.privacy')}
+          </Link>
+        </Text>
         <ErrorText>{error}</ErrorText>
         <FriendlyButton
           testID="contact-send"
@@ -76,7 +82,7 @@ export default function Contact() {
           onPress={send}
           disabled={busy}
         />
-        <Pressable onPress={() => Linking.openURL(`mailto:${SUPPORT_EMAIL}`)} className="mt-6">
+        <Pressable accessibilityRole="button" onPress={() => Linking.openURL(`mailto:${SUPPORT_EMAIL}`)} className="mt-6">
           <Text className="text-center text-base text-[#5C6E7A]">
             {t('contact.emailUs')} {SUPPORT_EMAIL}
           </Text>

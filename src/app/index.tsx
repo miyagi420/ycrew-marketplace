@@ -93,6 +93,9 @@ export default function Index() {
           <Link href="/legal/privacy" className="text-xs text-[#5C6E7A]">
             {t('legal.privacy')}
           </Link>
+          <Link href="/legal/notice" className="text-xs text-[#5C6E7A]">
+            {t('legal.notice')}
+          </Link>
         </View>
       </View>
     </ScrollView>

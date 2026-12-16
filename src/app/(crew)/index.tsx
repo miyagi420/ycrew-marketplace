@@ -130,18 +130,20 @@ export default function CrewHome() {
         <View className="bg-[#F7F4ED] px-4" style={{ paddingTop: insets.top + 12 }}>
           <View className="mb-3 flex-row items-center gap-2">
             <View className="flex-1 flex-row items-center rounded-full border border-[#E7DED1] bg-white px-4">
-              <Text className="mr-2 text-base text-slate-400">⌕</Text>
+              <Text className="mr-2 text-base text-[#5C6E7A]">⌕</Text>
               <TextInput
                 testID="job-search"
                 value={filters.query}
                 onChangeText={(query) => setFilters((f) => ({ ...f, query }))}
                 placeholder={t('search.placeholder')}
-                placeholderTextColor="#94A3B8"
+                accessibilityLabel={t('search.placeholder')}
+                placeholderTextColor="#64748B"
                 returnKeyType="search"
                 className="flex-1 py-3 text-base text-[#162B3A]"
               />
             </View>
             <Pressable
+              accessibilityRole="button"
               testID="open-filters"
               onPress={() => setShowFilters(true)}
               className="flex-row items-center rounded-full border border-[#E7DED1] bg-white px-4 py-3">
@@ -198,7 +200,7 @@ export default function CrewHome() {
             </Text>
             <Text className="mt-1 text-base text-[#5C6E7A]">{t('crew.boardSub')}</Text>
             {searching ? (
-              <Pressable onPress={() => setFilters(EMPTY_FILTERS)} className="mt-2 self-start">
+              <Pressable accessibilityRole="button" onPress={() => setFilters(EMPTY_FILTERS)} className="mt-2 self-start">
                 <Text className="text-base font-semibold text-[#0F766E]">{t('search.clear')}</Text>
               </Pressable>
             ) : null}
@@ -220,7 +222,13 @@ export default function CrewHome() {
           {visible.length > 0 ? (
             <Reveal>
               {visible.map((j) => (
-            <Pressable key={j.id} testID="job-card" onPress={() => openJob(j.id)}>
+            <Pressable
+              // The whole card opens the job for pointer users; keyboard and screen-reader
+              // users get Apply and Details as two separate buttons (no nested controls).
+              accessible={false}
+              key={j.id}
+              testID="job-card"
+              onPress={() => openJob(j.id)}>
               <Card>
                 <View className="mb-2 flex-row items-start justify-between">
                   <View className="flex-1 pr-3">
@@ -269,7 +277,9 @@ export default function CrewHome() {
                       <Button testID="apply" title={t('crew.apply')} onPress={() => apply(j.id)} />
                     </View>
                   )}
-                  <Text className="text-base font-semibold text-[#E66E3A]">{t('job.details')} ›</Text>
+                  <Pressable accessibilityRole="button" onPress={() => openJob(j.id)} className="px-1 py-2">
+                    <Text className="text-base font-semibold text-[#B45125]">{t('job.details')} ›</Text>
+                  </Pressable>
                 </View>
                 {applyFailed === j.id ? <ErrorText>{t('common.saveFailed')}</ErrorText> : null}
               </Card>
@@ -332,7 +342,7 @@ function FiltersSheet({
         <View className="rounded-t-3xl bg-[#F7F4ED] px-5 pb-8 pt-5">
           <View className="mb-4 flex-row items-center justify-between">
             <Text className="text-2xl font-semibold text-[#162B3A]">{t('search.filters')}</Text>
-            <Pressable onPress={onClose} className="px-2 py-1">
+            <Pressable accessibilityRole="button" onPress={onClose} className="px-2 py-1">
               <Text className="text-base text-[#5C6E7A]">{t('picker.close')}</Text>
             </Pressable>
           </View>
@@ -402,6 +412,7 @@ function FiltersSheet({
           <ErrorText>{error}</ErrorText>
           <Button testID="apply-filters" title={t('search.show')} onPress={done} />
           <Pressable
+            accessibilityRole="button"
             onPress={() => {
               setDraft({ ...EMPTY_FILTERS, query: draft.query, area: draft.area });
               setRate('');
@@ -417,7 +428,7 @@ function FiltersSheet({
 
 function MapButton({ title, onPress }: { title: string; onPress: () => void }) {
   return (
-    <Pressable onPress={onPress} className="flex-row items-center rounded-full bg-white/95 px-5 py-2.5 shadow">
+    <Pressable accessibilityRole="button" onPress={onPress} className="flex-row items-center rounded-full bg-white/95 px-5 py-2.5 shadow">
       <Text className="text-base font-semibold text-[#162B3A]">{title}</Text>
     </Pressable>
   );
@@ -441,8 +452,8 @@ function TripPreview({ point, job, onOpen }: { point: MapPoint; job?: BoardJob; 
           {point.kind === 'vessel' ? t('map.kindVessel') : t('map.kindJob')}
         </Text>
       </View>
-      <Text className="text-center text-base text-slate-400">{job ? `${t('job.details')} ›` : t('map.tapMarker')}</Text>
+      <Text className="text-center text-base text-[#5C6E7A]">{job ? `${t('job.details')} ›` : t('map.tapMarker')}</Text>
     </View>
   );
-  return job ? <Pressable onPress={() => onOpen(job.id)}>{body}</Pressable> : body;
+  return job ? <Pressable accessibilityRole="button" onPress={() => onOpen(job.id)}>{body}</Pressable> : body;
 }

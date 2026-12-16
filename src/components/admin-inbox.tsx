@@ -102,7 +102,7 @@ export function AdminInbox({ kind, bottomInset }: { kind: 'report' | 'support'; 
     <View className="flex-1">
       <View className="mb-2 flex-row items-center justify-between px-5">
         <Text className="text-base text-[#5C6E7A]">{t('admin.openCount', { count: openCount })}</Text>
-        <Pressable onPress={() => setShowClosed((v) => !v)}>
+        <Pressable accessibilityRole="button" onPress={() => setShowClosed((v) => !v)}>
           <Text className="text-sm font-semibold text-blue-800">
             {showClosed ? t('admin.hideClosed') : t('admin.showClosed')}
           </Text>
@@ -128,7 +128,7 @@ export function AdminInbox({ kind, bottomInset }: { kind: 'report' | 'support'; 
                   <Text className="text-lg font-semibold text-[#0A1A2F]">
                     {t(`report.reasons.${r.reason}`, { defaultValue: r.reason })}
                   </Text>
-                  <Text className="text-xs text-slate-400">{when(r.created_at)}</Text>
+                  <Text className="text-xs text-[#5C6E7A]">{when(r.created_at)}</Text>
                   {r.details ? <Text className="mt-2 text-base text-[#162B3A]">“{r.details}”</Text> : null}
                   <Text className="mt-3 text-sm font-semibold text-[#162B3A]">
                     {t('admin.about', {
@@ -156,7 +156,7 @@ export function AdminInbox({ kind, bottomInset }: { kind: 'report' | 'support'; 
                   <Text className="text-sm text-[#5C6E7A]">
                     {s.display_name || s.email} · {s.account_role}
                   </Text>
-                  <Text className="text-xs text-slate-400">{when(s.created_at)}</Text>
+                  <Text className="text-xs text-[#5C6E7A]">{when(s.created_at)}</Text>
                   <Text className="mt-2 text-base text-[#162B3A]">{s.body}</Text>
                   {emailLink(s.email)}
                   {statusRow(s.id, s.status)}

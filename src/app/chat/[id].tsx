@@ -163,7 +163,7 @@ export default function Chat() {
       behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
       <View style={{ paddingTop: insets.top + 12 }} className="border-b border-slate-100 px-5 pb-3">
         <View className="mb-2 flex-row items-center justify-between">
-          <Pressable onPress={() => router.back()}>
+          <Pressable accessibilityRole="button" onPress={() => router.back()}>
             <Text className="text-sm text-blue-800">‹ {t('common.back')}</Text>
           </Pressable>
           <Pressable
@@ -217,7 +217,7 @@ export default function Chat() {
                   onConfirm={toggleBlock}
                 />
               )}
-              {safetyError ? <Text className="mt-1 text-sm text-red-600">{safetyError}</Text> : null}
+              {safetyError ? <Text className="mt-1 text-sm text-red-700">{safetyError}</Text> : null}
             </View>
           </PopMenu>
         </View>
@@ -247,7 +247,7 @@ export default function Chat() {
             style={{ minHeight: 72, textAlignVertical: 'top' }}
             className="mb-3 rounded-2xl border border-slate-300 bg-white px-4 py-3 text-slate-950"
           />
-          {safetyError ? <Text className="mb-2 text-sm text-red-600">{safetyError}</Text> : null}
+          {safetyError ? <Text className="mb-2 text-sm text-red-700">{safetyError}</Text> : null}
           <View className="flex-row gap-3">
             <Pressable
               testID="report-send"
@@ -286,7 +286,7 @@ export default function Chat() {
       </ScrollView>
 
       {sendFailed ? (
-        <Text className="px-4 pb-1 text-sm text-red-600">{sendFailed === 'limited' ? t('common.tooFast') : t('chat.sendFailed')}</Text>
+        <Text className="px-4 pb-1 text-sm text-red-700">{sendFailed === 'limited' ? t('common.tooFast') : t('chat.sendFailed')}</Text>
       ) : null}
       {blocked ? (
         <View
@@ -307,11 +307,12 @@ export default function Chat() {
             value={text}
             onChangeText={setText}
             placeholder={t('chat.placeholder')}
+            accessibilityLabel={t('chat.placeholder')}
             placeholderTextColor="#64748B"
             onSubmitEditing={send}
             className="flex-1 rounded-2xl border border-slate-300 bg-white px-4 py-3 text-slate-950"
           />
-          <Pressable testID="chat-send" onPress={send} className="rounded-2xl bg-blue-800 px-4 py-3">
+          <Pressable accessibilityRole="button" testID="chat-send" onPress={send} className="rounded-2xl bg-blue-800 px-4 py-3">
             <Text className="font-semibold text-white">{t('chat.send')}</Text>
           </Pressable>
         </View>

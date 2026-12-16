@@ -173,6 +173,7 @@ export default function Account() {
         />
         <InfoRow icon="i" title={t('account.terms')} onPress={() => router.push('/legal/terms')} />
         <InfoRow icon="i" title={t('account.privacy')} onPress={() => router.push('/legal/privacy')} />
+        <InfoRow icon="i" title={t('legal.noticeTitle')} onPress={() => router.push('/legal/notice')} />
         <InfoRow
           icon="⇩"
           title={t('account.dataExport')}
@@ -184,7 +185,7 @@ export default function Account() {
 
         {prefs ? (
           <View className="px-6 pt-5">
-            <Text className="pb-3 text-sm uppercase text-slate-400">{t('notifications.settings')}</Text>
+            <Text className="pb-3 text-sm uppercase text-[#5C6E7A]">{t('notifications.settings')}</Text>
             <ToggleRow
               testID="pref-push"
               label={t('notifications.push')}
@@ -202,7 +203,7 @@ export default function Account() {
           </View>
         ) : null}
 
-        <Text className="px-6 pb-2 pt-5 text-sm uppercase text-slate-400">
+        <Text className="px-6 pb-2 pt-5 text-sm uppercase text-[#5C6E7A]">
           {t('common.language')}
         </Text>
         <View className="flex-row flex-wrap gap-2 px-6">
@@ -210,6 +211,7 @@ export default function Account() {
             const selected = i18n.language === l.code;
             return (
               <Pressable
+                accessibilityRole="button"
                 key={l.code}
                 onPress={() => setLanguage(l.code)}
                 className="rounded-xl border px-4 py-2"
@@ -229,6 +231,7 @@ export default function Account() {
         <View className="mt-8 px-6">
           <ErrorText>{error}</ErrorText>
           <Pressable
+            accessibilityRole="button"
             testID="logout"
             disabled={busy}
             onPress={logout}
@@ -236,11 +239,12 @@ export default function Account() {
             <Text className="text-lg font-semibold text-slate-800">{t('account.logOut')}</Text>
           </Pressable>
           <Pressable
+            accessibilityRole="button"
             testID="delete-account"
             disabled={busy}
             onPress={() => setShowDelete(true)}
             className="mt-4 items-center py-3">
-            <Text className="text-base font-medium text-red-600">{t('account.deleteAccount')}</Text>
+            <Text className="text-base font-medium text-red-700">{t('account.deleteAccount')}</Text>
           </Pressable>
         </View>
       </ScrollView>
@@ -267,7 +271,7 @@ export default function Account() {
               busyLabel={t('account.deleting')}
               onConfirm={doDelete}
             />
-            <Pressable disabled={busy} onPress={() => setShowDelete(false)} className="items-center py-3">
+            <Pressable accessibilityRole="button" disabled={busy} onPress={() => setShowDelete(false)} className="items-center py-3">
               <Text className="text-base text-slate-600">{t('account.cancel')}</Text>
             </Pressable>
           </View>

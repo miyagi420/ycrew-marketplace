@@ -124,6 +124,7 @@ function FallbackVoyageMap({
         const selected = selectedId === point.id || (!selectedId && index === 0);
         return (
           <Pressable
+            accessibilityRole="button"
             key={`${point.kind}-${point.id}`}
             onPress={() => onSelect?.(point)}
             className={`absolute items-center justify-center rounded-2xl border-2 border-white ${

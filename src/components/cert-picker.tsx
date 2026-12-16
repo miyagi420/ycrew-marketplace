@@ -89,7 +89,7 @@ export function CertPicker({
         ))}
       </View>
 
-      <Pressable testID="cert-show-all" onPress={() => setShowAll((s) => !s)} className="mt-3 self-start py-1">
+      <Pressable accessibilityRole="button" testID="cert-show-all" onPress={() => setShowAll((s) => !s)} className="mt-3 self-start py-1">
         <Text style={{ color: theme.accent }} className="text-sm font-semibold">
           {showAll ? t('certPicker.fewer') : t('certPicker.more')}
         </Text>
@@ -109,12 +109,14 @@ export function CertPicker({
           onChangeText={setOther}
           onSubmitEditing={addOther}
           placeholder={t('certPicker.otherPlaceholder')}
-          placeholderTextColor="#94A3B8"
+          accessibilityLabel={t('certPicker.otherPlaceholder')}
+          placeholderTextColor="#64748B"
           autoCapitalize="characters"
           maxLength={60}
           className="flex-1 rounded-2xl border border-[#D9CFC0] bg-[#FFFDF8] px-4 py-3 text-base text-[#162B3A]"
         />
         <Pressable
+          accessibilityRole="button"
           testID="cert-other-add"
           onPress={addOther}
           disabled={!other.trim()}

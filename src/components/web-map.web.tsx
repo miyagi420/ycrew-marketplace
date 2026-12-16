@@ -91,11 +91,12 @@ export function WebMap({ points, selectedId, colors, onSelect, onReady, onFailed
     markersRef.current.forEach((m) => m.remove());
     markersRef.current = points.map((point) => {
       const selected = point.id === selectedId;
-      const size = selected ? 24 : 18;
+      const size = selected ? 30 : 24; // WCAG 2.2 minimum target size is 24px
       const el = document.createElement('button');
       el.type = 'button';
       el.title = point.title;
       el.setAttribute('aria-label', point.title);
+      el.setAttribute('aria-pressed', String(selected));
       el.setAttribute('data-testid', 'map-marker');
       Object.assign(el.style, {
         width: `${size}px`,

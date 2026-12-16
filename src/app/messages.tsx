@@ -84,6 +84,7 @@ export default function Messages() {
           const title = c.name ?? (employer ? t('inbox.crewMember') : t('inbox.employer'));
           return (
             <Pressable
+              accessibilityRole="button"
               key={c.otherId}
               testID="conversation"
               onPress={() => router.push(`/chat/${c.otherId}`)}
@@ -100,7 +101,7 @@ export default function Messages() {
                   <Text className="flex-1 text-lg font-semibold text-slate-950" numberOfLines={1}>
                     {title}
                   </Text>
-                  <Text className="ml-2 text-xs text-slate-400">{when(c.lastAt)}</Text>
+                  <Text className="ml-2 text-xs text-[#5C6E7A]">{when(c.lastAt)}</Text>
                 </View>
                 {c.about ? (
                   <Text className="text-sm text-slate-500" numberOfLines={1}>

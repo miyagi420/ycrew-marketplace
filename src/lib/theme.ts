@@ -33,7 +33,7 @@ export const ownerTheme: RoleTheme = {
   primary: '#122B49', // navy-700
   onPrimary: '#FFFFFF',
   headerTitle: '#0A1A2F', // navy
-  navInactive: '#6B7C8C',
+  navInactive: '#5C6E7A',
 };
 
 export const crewTheme: RoleTheme = {
