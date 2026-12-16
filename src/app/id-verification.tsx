@@ -57,7 +57,8 @@ export default function IdVerification() {
   const pickAndUpload = async () => {
     setError(null);
     const picked = await DocumentPicker.getDocumentAsync({
-      type: ['image/*', 'application/pdf'],
+      // Same list the server accepts for ID documents (see the hardening migration).
+      type: ['image/jpeg', 'image/png', 'image/webp', 'image/heic', 'image/heif', 'application/pdf'],
       copyToCacheDirectory: true,
       multiple: false,
     });
@@ -69,9 +70,14 @@ export default function IdVerification() {
     }
     setBusy(true);
     try {
-      // Web gives a File; native gives a local URI we read into bytes.
-      const body: Blob | ArrayBuffer = asset.file ?? (await (await fetch(asset.uri)).arrayBuffer());
       const contentType = asset.mimeType ?? (asset.name.toLowerCase().endsWith('.pdf') ? 'application/pdf' : 'image/jpeg');
+      // Web gives a File; native gives a local URI we read into bytes. The
+      // server only accepts known file types, so make sure a File carries one.
+      const body: Blob | ArrayBuffer = asset.file
+        ? asset.file.type
+          ? asset.file
+          : new Blob([asset.file], { type: contentType })
+        : await (await fetch(asset.uri)).arrayBuffer();
       // A new name every time: stored files cannot be overwritten, so the file a
       // reviewer approved stays the one on record.
       const path = `${uid}/id-${Date.now()}`;
