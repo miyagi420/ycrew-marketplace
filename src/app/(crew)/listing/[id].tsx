@@ -1,9 +1,10 @@
 import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
 import { useCallback, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ActivityIndicator, Pressable, ScrollView, Text, View } from 'react-native';
+import { Pressable, ScrollView, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { HoldToConfirm, SkeletonList } from '@/components/motion';
 import { BackHeader } from '@/components/friendly';
 import { Button, Card, ErrorText, Pill } from '@/components/ui';
 import { useAuth } from '@/lib/auth';
@@ -41,7 +42,6 @@ export default function JobListing() {
   const [application, setApplication] = useState<{ id: string; status: string } | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [confirmWithdraw, setConfirmWithdraw] = useState(false);
   const [hasCv, setHasCv] = useState(true);
 
   const load = useCallback(async () => {
@@ -97,12 +97,7 @@ export default function JobListing() {
 
   const withdraw = async () => {
     if (!application) return;
-    // Withdrawing can't be undone, so the first tap asks for confirmation.
-    if (!confirmWithdraw) {
-      setConfirmWithdraw(true);
-      return;
-    }
-    setConfirmWithdraw(false);
+    // Withdrawing can't be undone: confirmed by holding or tapping twice.
     setError(null);
     setBusy(true);
     const { error: err } = await supabase.rpc('transition_application', {
@@ -127,7 +122,9 @@ export default function JobListing() {
     return (
       <View className="flex-1 bg-[#F7F4ED]">
         <BackHeader onBack={() => router.back()} />
-        <ActivityIndicator className="mt-16" color="#0F766E" />
+        <View className="px-5 pt-6">
+          <SkeletonList count={2} />
+        </View>
       </View>
     );
   }
@@ -269,12 +266,12 @@ export default function JobListing() {
             <>
               <Button title={t('job.messageEmployer')} variant="outline" onPress={message} />
               {canWithdraw ? (
-                <Button
+                <HoldToConfirm
                   testID="withdraw"
-                  title={confirmWithdraw ? t('job.withdrawConfirm') : t('job.withdraw')}
-                  variant="outline"
-                  onPress={withdraw}
-                  loading={busy}
+                  label={t('job.withdraw')}
+                  armedLabel={t('job.withdrawConfirm')}
+                  onConfirm={withdraw}
+                  busy={busy}
                 />
               ) : null}
             </>

@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, Pressable, ScrollView, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { Reveal, SkeletonList } from '@/components/motion';
 import { BackHeader, FriendlyButton } from '@/components/friendly';
 import { Card, Pill } from '@/components/ui';
 import { useAuth } from '@/lib/auth';
@@ -36,7 +37,7 @@ export default function MyVessels() {
         <FriendlyButton testID="add-vessel" title={t('vessels.add')} onPress={() => router.push('/vessel-edit')} />
         <View className="h-5" />
 
-        {!fleet ? <ActivityIndicator color={theme.accent} /> : null}
+        {!fleet ? <SkeletonList count={2} /> : null}
         {fleet && fleet.vessels.length === 0 ? (
           <Card>
             <Text className="text-xl font-semibold text-[#162B3A]">{t('vessels.emptyTitle')}</Text>
@@ -44,7 +45,9 @@ export default function MyVessels() {
           </Card>
         ) : null}
 
-        {fleet?.vessels.map((v) => {
+        {fleet && fleet.vessels.length > 0 ? (
+          <Reveal>
+            {fleet?.vessels.map((v) => {
           const slots = fleet.slots.filter((s) => s.vessel_id === v.id);
           const sum = crewSummary(slots, v.max_crew);
           const live = fleet.jobs.filter((j) => j.vessel_id === v.id && j.status === 'OPEN');
@@ -85,6 +88,8 @@ export default function MyVessels() {
             </Pressable>
           );
         })}
+          </Reveal>
+        ) : null}
       </ScrollView>
     </View>
   );

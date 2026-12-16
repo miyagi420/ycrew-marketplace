@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { Pressable, ScrollView, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { HoldToConfirm } from '@/components/motion';
 import { BackHeader, FriendlyButton } from '@/components/friendly';
 import { ChipSelect, PortPicker } from '@/components/inputs';
 import { ErrorText, Field, FormNotReady, type LoadState } from '@/components/ui';
@@ -50,7 +51,6 @@ export default function VesselEdit() {
   const [hadPosition, setHadPosition] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
-  const [confirmDelete, setConfirmDelete] = useState(false);
 
   useEffect(() => {
     if (!id) return;
@@ -145,11 +145,8 @@ export default function VesselEdit() {
     else router.replace(`/vessel/${vesselId}`);
   };
 
+  // Confirmed by holding the button or tapping it twice (HoldToConfirm).
   const remove = async () => {
-    if (!confirmDelete) {
-      setConfirmDelete(true);
-      return;
-    }
     setBusy(true);
     const { error: err } = await supabase.from('vessels').delete().eq('id', id!);
     setBusy(false);
@@ -261,16 +258,20 @@ export default function VesselEdit() {
           <ErrorText>{error}</ErrorText>
           <FriendlyButton
             testID="save-vessel"
-            title={busy ? t('common.loading') : editing ? t('vesselForm.save') : t('vesselForm.addAndContinue')}
+            title={editing ? t('vesselForm.save') : t('vesselForm.addAndContinue')}
             onPress={save}
-            disabled={busy}
+            loading={busy}
           />
           {editing ? (
-            <Pressable testID="delete-vessel" onPress={remove} disabled={busy} className="mt-4 items-center py-2">
-              <Text className="text-base text-red-600">
-                {confirmDelete ? t('vesselForm.deleteConfirm') : t('vesselForm.delete')}
-              </Text>
-            </Pressable>
+            <View className="mt-6">
+              <HoldToConfirm
+                testID="delete-vessel"
+                label={t('vesselForm.delete')}
+                armedLabel={t('vesselForm.deleteConfirm')}
+                onConfirm={remove}
+                busy={busy}
+              />
+            </View>
           ) : null}
         </View>
       </ScrollView>

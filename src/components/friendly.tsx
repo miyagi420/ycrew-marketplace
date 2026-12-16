@@ -1,6 +1,8 @@
 import { ReactNode, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, Text, View } from 'react-native';
+
+import { GlideIndicator, ProgressFill, useTabBoxes } from '@/components/motion';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 
@@ -202,19 +204,32 @@ export function SegmentedTabs({
   onChange: (tab: string) => void;
 }) {
   const theme = useRoleTheme();
+  const { boxes, onLayoutFor } = useTabBoxes();
+  const index = Math.max(0, tabs.findIndex((tab) => tab.key === active));
   return (
-    <View className="flex-row border-b border-[#E7DED1] bg-[#F7F4ED] px-4">
-      {tabs.map((tab) => {
+    <View accessibilityRole="tablist" className="flex-row border-b border-[#E7DED1] bg-[#F7F4ED] px-4">
+      <GlideIndicator
+        boxes={boxes}
+        index={index}
+        inset={24}
+        testID="tab-indicator"
+        style={{ bottom: 16, height: 4, borderRadius: 999, backgroundColor: theme.accent }}
+      />
+      {tabs.map((tab, i) => {
         const selected = active === tab.key;
         return (
-          <Pressable key={tab.key} onPress={() => onChange(tab.key)} className="flex-1 items-center py-4">
+          <Pressable
+            key={tab.key}
+            accessibilityRole="tab"
+            accessibilityState={{ selected }}
+            aria-selected={selected}
+            onLayout={onLayoutFor(i)}
+            onPress={() => onChange(tab.key)}
+            className="flex-1 items-center py-4">
             <Text className="text-lg" style={{ color: selected ? theme.accent : '#162B3A' }}>
               {tab.label}
             </Text>
-            <View
-              className="mt-3 h-1 rounded-full"
-              style={{ backgroundColor: selected ? theme.accent : 'transparent' }}
-            />
+            <View className="mt-3 h-1" />
           </Pressable>
         );
       })}
@@ -242,24 +257,29 @@ export function FriendlyButton({
   onPress,
   testID,
   disabled,
+  loading = false,
 }: {
   title: string;
   onPress: () => void;
   testID?: string;
   disabled?: boolean;
+  /** Working: the button fills like a progress bar. */
+  loading?: boolean;
 }) {
   const theme = useRoleTheme();
   return (
     <Pressable
       testID={testID}
-      disabled={disabled}
+      disabled={disabled || loading}
       accessibilityRole="button"
-      accessibilityState={{ disabled: Boolean(disabled) }}
+      accessibilityState={{ disabled: Boolean(disabled || loading), busy: loading }}
       // react-native-web ignores accessibilityState; screen readers need this.
-      aria-disabled={Boolean(disabled)}
+      aria-disabled={Boolean(disabled || loading)}
+      aria-busy={loading}
       onPress={onPress}
       style={{ backgroundColor: theme.primary }}
-      className={`items-center rounded-2xl py-4 active:opacity-80 ${disabled ? 'opacity-40' : ''}`}>
+      className={`items-center overflow-hidden rounded-2xl py-4 active:opacity-80 ${disabled && !loading ? 'opacity-40' : ''}`}>
+      <ProgressFill active={loading} color="rgba(255,255,255,0.28)" />
       <Text className="text-lg font-medium" style={{ color: theme.onPrimary }}>
         {title}
       </Text>

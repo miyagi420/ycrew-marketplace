@@ -3,6 +3,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, RefreshControl, ScrollView, Text, View } from 'react-native';
 
+import { Reveal, SkeletonList } from '@/components/motion';
 import { FriendlyPage, PageHeader } from '@/components/friendly';
 import { isEmployerRole, useAuth } from '@/lib/auth';
 import { type Conversation, loadConversations } from '@/lib/conversations';
@@ -65,6 +66,11 @@ export default function Messages() {
       <ScrollView
         className="flex-1 bg-white"
         refreshControl={<RefreshControl refreshing={loading} onRefresh={load} />}>
+        {items.length === 0 && loading ? (
+          <View className="px-5 pt-4">
+            <SkeletonList />
+          </View>
+        ) : null}
         {items.length === 0 && !loading ? (
           <View className="px-8 pt-20">
             <Text className="mb-5 text-4xl font-normal text-slate-950">{t('inbox.empty')}</Text>
@@ -72,7 +78,9 @@ export default function Messages() {
           </View>
         ) : null}
 
-        {items.map((c) => {
+        {items.length > 0 ? (
+          <Reveal>
+            {items.map((c) => {
           const title = c.name ?? (employer ? t('inbox.crewMember') : t('inbox.employer'));
           return (
             <Pressable
@@ -116,6 +124,8 @@ export default function Messages() {
             </Pressable>
           );
         })}
+          </Reveal>
+        ) : null}
       </ScrollView>
     </FriendlyPage>
   );
