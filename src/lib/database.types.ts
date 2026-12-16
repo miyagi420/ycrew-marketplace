@@ -228,8 +228,6 @@ export type Database = {
           min_day_rate: number | null
           min_monthly: number | null
           name: string
-          nationality: string | null
-          photo_url: string | null
           primary_role: string
           profile_completeness: number
           secondary_roles: string[]
@@ -253,8 +251,6 @@ export type Database = {
           min_day_rate?: number | null
           min_monthly?: number | null
           name?: string
-          nationality?: string | null
-          photo_url?: string | null
           primary_role?: string
           profile_completeness?: number
           secondary_roles?: string[]
@@ -278,8 +274,6 @@ export type Database = {
           min_day_rate?: number | null
           min_monthly?: number | null
           name?: string
-          nationality?: string | null
-          photo_url?: string | null
           primary_role?: string
           profile_completeness?: number
           secondary_roles?: string[]
