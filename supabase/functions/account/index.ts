@@ -17,6 +17,7 @@ const json = (body: unknown, status = 200) =>
 
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: cors });
+  if (req.method !== 'POST') return json({ error: 'method not allowed' }, 405);
   try {
     const url = Deno.env.get('SUPABASE_URL')!;
     const authHeader = req.headers.get('Authorization') ?? '';
@@ -30,7 +31,12 @@ Deno.serve(async (req) => {
     const uid = user.id;
 
     const admin = createClient(url, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!);
-    const { action } = await req.json().catch(() => ({ action: 'export' }));
+    // The request must say what it wants. Anything else (a typo, an empty or
+    // unreadable body) is refused rather than treated as an export.
+    const { action } = await req.json().catch(() => ({ action: null }));
+    if (action !== 'export' && action !== 'delete') {
+      return json({ error: 'action must be "export" or "delete"' }, 400);
+    }
 
     // Private files live under `<uid>/` in these buckets.
     const PRIVATE_BUCKETS = ['id-docs', 'crew-cvs'];

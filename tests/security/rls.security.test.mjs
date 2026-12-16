@@ -419,6 +419,23 @@ describe('GDPR — account export and erasure', () => {
     assert.deepEqual(res.json.stored_documents['id-docs'], [`${crew.id}/passport.jpg`]);
   });
 
+  test('an unknown or missing request is refused, not treated as an export', async () => {
+    const crew = await signUp('gdpru', { role: 'CREW', name: 'Alex' });
+    const typo = await callAccount(crew, 'exprot');
+    assert.equal(typo.status, 400);
+    assert.equal(typo.json.user, undefined);
+    const token = (await crew.client.auth.getSession()).data.session.access_token;
+    const headers = { Authorization: `Bearer ${token}`, apikey: ANON };
+    const empty = await fetch(`${URL}/functions/v1/account`, { method: 'POST', headers });
+    assert.equal(empty.status, 400);
+    await empty.body?.cancel();
+    const get = await fetch(`${URL}/functions/v1/account`, { method: 'GET', headers });
+    assert.equal(get.status, 405);
+    await get.body?.cancel();
+    // The account is untouched.
+    assert.equal((await callAccount(crew, 'export')).status, 200);
+  });
+
   test('deleting an account also deletes the user’s stored documents', async () => {
     const crew = await signUp('gdprd', { role: 'CREW', name: 'Alex' });
     const up = await crew.client.storage
