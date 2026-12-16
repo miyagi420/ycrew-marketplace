@@ -436,6 +436,27 @@ describe('GDPR — account export and erasure', () => {
     const { data: leftCv } = await admin.storage.from('crew-cvs').list(crew.id);
     assert.equal(leftCv.length, 0);
   });
+
+  test('deleting an account removes every file, however many and in sub-folders', async () => {
+    const crew = await signUp('gdprm', { role: 'CREW', name: 'Many' });
+    // More than one page of files, plus one in a sub-folder.
+    const names = Array.from({ length: 230 }, (_, i) => `${crew.id}/doc-${String(i).padStart(3, '0')}.jpg`);
+    names.push(`${crew.id}/old/scan.jpg`);
+    for (let i = 0; i < names.length; i += 25) {
+      const ups = await Promise.all(
+        names.slice(i, i + 25).map((n) => admin.storage.from('id-docs').upload(n, new Blob(['x']), { contentType: 'image/jpeg' })),
+      );
+      for (const u of ups) assert.equal(u.error, null);
+    }
+    const exported = await callAccount(crew, 'export');
+    assert.equal(exported.json.stored_documents['id-docs'].length, names.length);
+    const res = await callAccount(crew, 'delete');
+    assert.equal(res.status, 200);
+    const { data: left } = await admin.storage.from('id-docs').list(crew.id, { limit: 1000 });
+    assert.equal(left.length, 0);
+    const { data: leftSub } = await admin.storage.from('id-docs').list(`${crew.id}/old`);
+    assert.equal(leftSub.length, 0);
+  });
 });
 
 // ---------------------------------------------------------------------------
