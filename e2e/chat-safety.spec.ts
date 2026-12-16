@@ -55,6 +55,8 @@ async function signIn(page: Page, email: string) {
 test('crew can report and block an employer in chat; an admin sees the report', async ({ page }) => {
   const { tid, txt } = tools(page);
   const { owner, crew } = await conversation();
+  // Unique per run, so reports left over from earlier runs can't match.
+  const detailsText = `Asked me to pay to be hired ${Date.now()}`;
 
   await signIn(page, crew.email);
   await expect(tid('open-filters')).toBeVisible();
@@ -67,7 +69,7 @@ test('crew can report and block an employer in chat; an admin sees the report', 
   await tid('report-send').click();
   await expect(txt('Choose a reason.')).toBeVisible();
   await tid('report-reason-scam').click();
-  await tid('report-details').fill('Asked me to pay to be hired');
+  await tid('report-details').fill(detailsText);
   await tid('report-send').click();
   await expect(txt("Thanks. We'll review your report.")).toBeVisible();
 
@@ -99,7 +101,7 @@ test('crew can report and block an employer in chat; an admin sees the report', 
   await txt('Log Out').click();
   await signIn(page, reviewer.email);
   await tid('admin-tab-reports').click();
-  const card = page.getByTestId('report-item').filter({ hasText: 'Asked me to pay to be hired' });
+  const card = page.getByTestId('report-item').filter({ hasText: detailsText });
   await expect(card).toBeVisible();
   await expect(card).toContainText('Scam or asking for money');
   await expect(card).toContainText('E2E Sailor');

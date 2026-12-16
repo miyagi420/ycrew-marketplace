@@ -412,7 +412,7 @@ describe('GDPR — account export and erasure', () => {
 
   test('export includes the user’s messages and stored documents', async () => {
     const crew = await signUp('gdprx', { role: 'CREW', name: 'Alex' });
-    await crew.client.storage.from('id-docs').upload(`${crew.id}/passport.jpg`, new Blob(['x']), { contentType: 'image/jpeg' });
+    await crew.client.storage.from('id-docs').upload(`${crew.id}/passport.jpg`, new Blob(['x'], { type: 'image/jpeg' }), { contentType: 'image/jpeg' });
     const res = await callAccount(crew, 'export');
     assert.equal(res.status, 200);
     assert.ok(Array.isArray(res.json.messages));
@@ -440,7 +440,7 @@ describe('GDPR — account export and erasure', () => {
     const crew = await signUp('gdprd', { role: 'CREW', name: 'Alex' });
     const up = await crew.client.storage
       .from('id-docs')
-      .upload(`${crew.id}/passport.jpg`, new Blob(['x']), { contentType: 'image/jpeg' });
+      .upload(`${crew.id}/passport.jpg`, new Blob(['x'], { type: 'image/jpeg' }), { contentType: 'image/jpeg' });
     assert.equal(up.error, null);
     const cv = await crew.client.storage
       .from('crew-cvs')
@@ -461,7 +461,7 @@ describe('GDPR — account export and erasure', () => {
     names.push(`${crew.id}/old/scan.jpg`);
     for (let i = 0; i < names.length; i += 25) {
       const ups = await Promise.all(
-        names.slice(i, i + 25).map((n) => admin.storage.from('id-docs').upload(n, new Blob(['x']), { contentType: 'image/jpeg' })),
+        names.slice(i, i + 25).map((n) => admin.storage.from('id-docs').upload(n, new Blob(['x'], { type: 'image/jpeg' }), { contentType: 'image/jpeg' })),
       );
       for (const u of ups) assert.equal(u.error, null);
     }
@@ -504,7 +504,7 @@ async function makeAdmin(tag) {
 async function withIdUpload(tag, role = 'CREW') {
   const user = await signUp(tag, { role, name: 'Uploader' });
   const path = `${user.id}/id-document`;
-  const up = await user.client.storage.from('id-docs').upload(path, new Blob(['x']), { contentType: 'image/jpeg' });
+  const up = await user.client.storage.from('id-docs').upload(path, new Blob(['x'], { type: 'image/jpeg' }), { contentType: 'image/jpeg' });
   if (up.error) throw up.error;
   const v = await user.client.from('verifications').upsert({ user_id: user.id, doc_path: path }, { onConflict: 'user_id' });
   if (v.error) throw v.error;
@@ -989,10 +989,10 @@ describe('ID documents', () => {
     assert.equal((await reviewer.client.rpc('review_verification', { p_user: target.id, p_approve: true })).error, null);
 
     const bucket = target.client.storage.from('id-docs');
-    await bucket.upload(target.path, new Blob(['forged']), { contentType: 'image/jpeg', upsert: true });
-    await bucket.update(target.path, new Blob(['forged']), { contentType: 'image/jpeg' });
+    await bucket.upload(target.path, new Blob(['forged'], { type: 'image/jpeg' }), { contentType: 'image/jpeg', upsert: true });
+    await bucket.update(target.path, new Blob(['forged'], { type: 'image/jpeg' }), { contentType: 'image/jpeg' });
     await bucket.remove([target.path]);
-    await bucket.upload(target.path, new Blob(['forged']), { contentType: 'image/jpeg' });
+    await bucket.upload(target.path, new Blob(['forged'], { type: 'image/jpeg' }), { contentType: 'image/jpeg' });
 
     const { data: file, error } = await admin.storage.from('id-docs').download(target.path);
     assert.equal(error, null);
@@ -1004,7 +1004,7 @@ describe('ID documents', () => {
     const reviewer = await makeAdmin('idnewadmin');
     await reviewer.client.rpc('review_verification', { p_user: target.id, p_approve: true });
     const path = `${target.id}/id-${Date.now()}`;
-    const up = await target.client.storage.from('id-docs').upload(path, new Blob(['y']), { contentType: 'image/jpeg' });
+    const up = await target.client.storage.from('id-docs').upload(path, new Blob(['y'], { type: 'image/jpeg' }), { contentType: 'image/jpeg' });
     assert.equal(up.error, null);
     const v = await target.client.from('verifications').update({ doc_path: path }).eq('user_id', target.id);
     assert.equal(v.error, null);
@@ -1263,5 +1263,56 @@ describe('Block, report and support inbox', () => {
     // Others can still write, and server-side inserts are not limited.
     assert.equal((await owner.client.from('support_messages').insert({ user_id: owner.id, body: 'hi' })).error, null);
     assert.equal((await admin.from('support_messages').insert({ user_id: crew.id, body: 'from the server' })).error, null);
+  });
+});
+
+// ---------------------------------------------------------------------------
+// Hardening (2026-12-16): ID upload limits, helper access, job_owner
+// ---------------------------------------------------------------------------
+describe('Hardening', () => {
+  test('ID documents must be an image or PDF up to 10 MB, checked by the server', async () => {
+    const crew = await signUp('hdid', { role: 'CREW', name: 'Alex' });
+    const up = (name, body, contentType) =>
+      crew.client.storage.from('id-docs').upload(`${crew.id}/${name}`, new Blob([body], { type: contentType }), { contentType });
+    assert.equal((await up('passport.jpg', 'x', 'image/jpeg')).error, null);
+    assert.equal((await up('scan.pdf', '%PDF-1.4', 'application/pdf')).error, null);
+    assert.equal((await up('phone.heic', 'x', 'image/heic')).error, null);
+    assert.notEqual((await up('page.html', '<script>alert(1)</script>', 'text/html')).error, null);
+    assert.notEqual((await up('logo.svg', '<svg/>', 'image/svg+xml')).error, null);
+    const big = new Uint8Array(10 * 1024 * 1024 + 1);
+    assert.notEqual((await up('huge.jpg', big, 'image/jpeg')).error, null);
+  });
+
+  test('visitors who are not signed in cannot call internal helpers', async () => {
+    const owner = await ownerWithOpenJob('hdan');
+    const anon = createClient(URL, ANON, opts);
+    for (const [fn, args] of [
+      ['job_owner', { p_job: owner.jobId }],
+      ['current_user_role', {}],
+      ['handle_new_user', {}],
+      ['on_admin_inbox_item', {}],
+    ]) {
+      const { data, error } = await anon.rpc(fn, args);
+      assert.notEqual(error, null, `${fn} should be refused`);
+      assert.equal(data, null);
+    }
+    // Signing up still works (it runs handle_new_user as a trigger).
+    const fresh = await signUp('hdnew', { role: 'CREW', name: 'New' });
+    const { data: row } = await admin.from('users').select('role').eq('id', fresh.id).single();
+    assert.equal(row.role, 'CREW');
+  });
+
+  test('job_owner only answers for jobs the caller can see', async () => {
+    const owner = await ownerWithOpenJob('hdjo');
+    const crew = await applicantOf(owner, 'hdjoc');
+    const stranger = await signUp('hdjos', { role: 'CREW', name: 'Stranger' });
+    const ownerOf = async (who) => (await who.client.rpc('job_owner', { p_job: owner.jobId })).data;
+    // Open job: anyone signed in can find who to message.
+    assert.equal(await ownerOf(stranger), owner.id);
+    // Once it's no longer open, only applicants and the employer's team get an answer.
+    await admin.from('jobs').update({ status: 'CLOSED' }).eq('id', owner.jobId);
+    assert.equal(await ownerOf(stranger), null);
+    assert.equal(await ownerOf(crew), owner.id);
+    assert.equal(await ownerOf(owner), owner.id);
   });
 });
