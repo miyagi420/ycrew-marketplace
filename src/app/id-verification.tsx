@@ -139,7 +139,8 @@ export default function IdVerification() {
                     : t('idVerification.upload')
               }
               onPress={pickAndUpload}
-              disabled={busy || !loaded}
+              loading={busy}
+              disabled={!loaded}
             />
             <Text className="mt-3 text-center text-sm text-[#5C6E7A]">{t('idVerification.formats')}</Text>
           </>

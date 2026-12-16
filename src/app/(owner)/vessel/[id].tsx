@@ -1,9 +1,10 @@
 import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
 import { useCallback, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ActivityIndicator, Pressable, ScrollView, Text, View } from 'react-native';
+import { Pressable, ScrollView, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { SkeletonList } from '@/components/motion';
 import { BackHeader, FriendlyButton } from '@/components/friendly';
 import { ChipSelect } from '@/components/inputs';
 import { Card, ErrorText, Field, Pill } from '@/components/ui';
@@ -76,7 +77,9 @@ export default function VesselScreen() {
     return (
       <View className="flex-1 bg-[#F7F4ED]">
         <BackHeader onBack={() => router.back()} />
-        <ActivityIndicator className="mt-16" color={theme.accent} />
+        <View className="px-5 pt-6">
+          <SkeletonList count={2} />
+        </View>
       </View>
     );
   }

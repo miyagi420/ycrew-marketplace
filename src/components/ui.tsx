@@ -1,6 +1,5 @@
 import { ReactNode } from 'react';
 import {
-  ActivityIndicator,
   KeyboardAvoidingView,
   Platform,
   Pressable,
@@ -10,6 +9,8 @@ import {
   TextInputProps,
   View,
 } from 'react-native';
+
+import { ProgressFill, SkeletonList } from '@/components/motion';
 import { useTranslation } from 'react-i18next';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -84,19 +85,20 @@ export function Button({
       testID={testID}
       onPress={onPress}
       disabled={disabled || loading}
+      accessibilityRole="button"
+      accessibilityState={{ disabled: disabled || loading, busy: loading }}
+      aria-busy={loading}
       style={
         primary
           ? { backgroundColor: theme.primary }
           : { borderWidth: 1, borderColor: theme.primary, backgroundColor: '#FFFDF8' }
       }
-      className={`mb-3 items-center rounded-2xl py-4 active:opacity-80 ${disabled || loading ? 'opacity-50' : ''}`}>
-      {loading ? (
-        <ActivityIndicator color={primary ? theme.onPrimary : theme.primary} />
-      ) : (
-        <Text className="text-base font-semibold" style={{ color: primary ? theme.onPrimary : theme.primary }}>
-          {title}
-        </Text>
-      )}
+      className={`mb-3 items-center overflow-hidden rounded-2xl py-4 active:opacity-80 ${disabled && !loading ? 'opacity-50' : ''}`}>
+      {/* While working, the button fills like a progress bar, then turns back. */}
+      <ProgressFill active={loading} color={primary ? 'rgba(255,255,255,0.28)' : '#E7DED1'} />
+      <Text className="text-base font-semibold" style={{ color: primary ? theme.onPrimary : theme.primary }}>
+        {title}
+      </Text>
     </Pressable>
   );
 }
@@ -131,7 +133,7 @@ export type LoadState = 'loading' | 'failed' | 'ready';
  */
 export function FormNotReady({ state, onRetry }: { state: LoadState; onRetry: () => void }) {
   const { t } = useTranslation();
-  if (state !== 'failed') return <ActivityIndicator className="my-10" accessibilityLabel={t('common.loading')} />;
+  if (state !== 'failed') return <SkeletonList count={2} />;
   return (
     <View className="my-6">
       <ErrorText>{t('common.loadFailed')}</ErrorText>

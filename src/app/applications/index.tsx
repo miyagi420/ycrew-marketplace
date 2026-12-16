@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { Pressable, ScrollView, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { Reveal, SkeletonList } from '@/components/motion';
 import { FriendlyPage, PageHeader, SegmentedTabs } from '@/components/friendly';
 import { Card, Pill } from '@/components/ui';
 import { useAuth } from '@/lib/auth';
@@ -77,6 +78,7 @@ export default function CrewApplications() {
         {rows.length > 0 && visible.length === 0 ? (
           <Text className="text-lg text-slate-500">{t('crew.tabEmpty')}</Text>
         ) : null}
+        {rows.length === 0 && loading ? <SkeletonList /> : null}
         {rows.length === 0 && !loading ? (
           <View>
             <Text className="mb-6 text-4xl font-normal leading-tight text-slate-950">
@@ -91,7 +93,9 @@ export default function CrewApplications() {
           </View>
         ) : null}
 
-        {visible.map((a) => (
+        {visible.length > 0 ? (
+          <Reveal>
+            {visible.map((a) => (
           <Card key={a.id}>
             <View className="flex-row items-center justify-between">
               <Pressable testID="application-open" className="flex-1 pr-3" onPress={() => router.push(`/listing/${a.job_id}`)}>
@@ -110,6 +114,8 @@ export default function CrewApplications() {
             </View>
           </Card>
         ))}
+          </Reveal>
+        ) : null}
       </ScrollView>
     </FriendlyPage>
   );

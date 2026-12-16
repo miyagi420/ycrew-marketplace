@@ -13,6 +13,7 @@ import {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { ChipSelect } from '@/components/inputs';
+import { HoldToConfirm, PopMenu } from '@/components/motion';
 import { isEmployerRole, useAuth } from '@/lib/auth';
 import { type Counterpart, loadCounterparts, markThreadRead } from '@/lib/conversations';
 import { markMessageNotificationsRead } from '@/lib/notifications';
@@ -47,7 +48,6 @@ export default function Chat() {
   // Safety: block (no messages either way) and report to Yachtly.
   const [blocked, setBlocked] = useState(false);
   const [panel, setPanel] = useState<'menu' | 'report' | null>(null);
-  const [confirmBlock, setConfirmBlock] = useState(false);
   const [reason, setReason] = useState<ReportReason | null>(null);
   const [details, setDetails] = useState('');
   const [reportSent, setReportSent] = useState(false);
@@ -59,16 +59,12 @@ export default function Chat() {
 
   const closePanel = () => {
     setPanel(null);
-    setConfirmBlock(false);
     setSafetyError(null);
   };
 
   const toggleBlock = async () => {
+    // Blocking is confirmed by holding or tapping twice (HoldToConfirm).
     setSafetyError(null);
-    if (!blocked && !confirmBlock) {
-      setConfirmBlock(true);
-      return;
-    }
     const { error } = blocked ? await unblock(me, other) : await block(me, other);
     if (error) {
       console.warn('block failed', error.message);
@@ -191,28 +187,39 @@ export default function Chat() {
       </View>
 
       {panel === 'menu' ? (
-        <View className="border-b border-slate-100 px-5 py-3">
-          <View className="flex-row gap-3">
-            <Pressable
-              testID="chat-report"
-              accessibilityRole="button"
-              onPress={() => {
-                setSafetyError(null);
-                setPanel('report');
-              }}
-              className="flex-1 items-center rounded-2xl border border-slate-300 py-3">
-              <Text className="font-semibold text-slate-800">{t('chat.report')}</Text>
-            </Pressable>
-            <Pressable
-              testID="chat-block"
-              accessibilityRole="button"
-              onPress={toggleBlock}
-              className="flex-1 items-center rounded-2xl border border-red-300 py-3">
-              <Text className="font-semibold text-red-700">{blocked ? t('chat.unblock') : t('chat.block')}</Text>
-            </Pressable>
-          </View>
-          {confirmBlock ? <Text className="mt-2 text-sm text-red-700">{t('chat.blockConfirm')}</Text> : null}
-          {safetyError ? <Text className="mt-2 text-sm text-red-600">{safetyError}</Text> : null}
+        <View className="items-end border-b border-slate-100 px-5 py-3">
+          {/* Grows out of the ⋯ button above it. */}
+          <PopMenu testID="chat-menu" origin="top right">
+            <View className="w-72 rounded-2xl border border-slate-200 bg-white p-3 shadow-sm">
+              <Pressable
+                testID="chat-report"
+                accessibilityRole="button"
+                onPress={() => {
+                  setSafetyError(null);
+                  setPanel('report');
+                }}
+                className="mb-3 min-h-[44px] justify-center rounded-xl px-3 active:bg-slate-100">
+                <Text className="text-base font-semibold text-slate-800">{t('chat.report')}</Text>
+              </Pressable>
+              {blocked ? (
+                <Pressable
+                  testID="chat-menu-unblock"
+                  accessibilityRole="button"
+                  onPress={toggleBlock}
+                  className="min-h-[44px] justify-center rounded-xl px-3 active:bg-slate-100">
+                  <Text className="text-base font-semibold text-blue-800">{t('chat.unblock')}</Text>
+                </Pressable>
+              ) : (
+                <HoldToConfirm
+                  testID="chat-block"
+                  label={t('chat.block')}
+                  armedNote={t('chat.blockConfirm')}
+                  onConfirm={toggleBlock}
+                />
+              )}
+              {safetyError ? <Text className="mt-1 text-sm text-red-600">{safetyError}</Text> : null}
+            </View>
+          </PopMenu>
         </View>
       ) : null}
 

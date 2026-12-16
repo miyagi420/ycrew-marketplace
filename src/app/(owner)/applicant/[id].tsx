@@ -1,9 +1,10 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ActivityIndicator, Pressable, ScrollView, Text, View } from 'react-native';
+import { Pressable, ScrollView, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { HoldToConfirm, SkeletonList } from '@/components/motion';
 import { BackHeader } from '@/components/friendly';
 import { Button, Card, ErrorText, Pill } from '@/components/ui';
 import type { Database } from '@/lib/database.types';
@@ -54,7 +55,6 @@ export default function Applicant() {
   const [match, setMatch] = useState<{ score: number; reasons: string[] } | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const [confirmReject, setConfirmReject] = useState(false);
   const [cvError, setCvError] = useState(false);
 
   const load = useCallback(async () => {
@@ -110,11 +110,6 @@ export default function Applicant() {
   // Status changes go through the server-side state machine (S7).
   const move = async (status: string) => {
     if (!app) return;
-    if (status === 'REJECTED' && !confirmReject) {
-      setConfirmReject(true);
-      return;
-    }
-    setConfirmReject(false);
     setError(null);
     const { error: err } = await supabase.rpc('transition_application', {
       p_application: app.id,
@@ -132,7 +127,9 @@ export default function Applicant() {
     return (
       <View className="flex-1 bg-[#F7F4ED]">
         <BackHeader onBack={() => router.back()} />
-        <ActivityIndicator className="mt-16" color="#122B49" />
+        <View className="px-5 pt-6">
+          <SkeletonList count={2} />
+        </View>
       </View>
     );
   }
@@ -278,15 +275,20 @@ export default function Applicant() {
 
         <View className="mt-3">
           <ErrorText>{error}</ErrorText>
-          {nextHiringActions(app.status).map((a) => (
-            <Button
-              key={a.status}
-              testID={`move-${a.status}`}
-              title={a.status === 'REJECTED' && confirmReject ? t('applicant.rejectConfirm') : t(a.labelKey)}
-              variant={a.status === 'REJECTED' ? 'outline' : 'primary'}
-              onPress={() => move(a.status)}
-            />
-          ))}
+          {nextHiringActions(app.status).map((a) =>
+            a.status === 'REJECTED' ? (
+              // Not selecting someone is final: hold, or tap twice.
+              <HoldToConfirm
+                key={a.status}
+                testID={`move-${a.status}`}
+                label={t(a.labelKey)}
+                armedLabel={t('applicant.rejectConfirm')}
+                onConfirm={() => move(a.status)}
+              />
+            ) : (
+              <Button key={a.status} testID={`move-${a.status}`} title={t(a.labelKey)} onPress={() => move(a.status)} />
+            ),
+          )}
           <Button title={t('common.message')} variant="outline" onPress={() => router.push(`/chat/${app.crew_user_id}`)} />
           <Pressable onPress={() => router.push(`/job/${app.job_id}`)} className="items-center py-2">
             <Text className="text-base text-[#5C6E7A]">{t('applicant.allApplicants')}</Text>

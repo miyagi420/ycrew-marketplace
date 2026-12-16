@@ -6,6 +6,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Modal, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
 
+import { MotionSwitch } from '@/components/motion';
 import { Field, Label } from '@/components/ui';
 import { addMonths, formatDate, monthGrid, todayIso, toIso } from '@/lib/dates';
 import { searchPorts, type Port } from '@/lib/ports';
@@ -242,11 +243,7 @@ export function ToggleRow({
         <Text className="text-base text-[#162B3A]">{label}</Text>
         {hint ? <Text className="mt-0.5 text-sm text-[#5C6E7A]">{hint}</Text> : null}
       </View>
-      <View
-        className="h-7 w-12 justify-center rounded-full px-0.5"
-        style={{ backgroundColor: value ? theme.accent : '#CBD5E1' }}>
-        <View className={`h-6 w-6 rounded-full bg-white shadow ${value ? 'self-end' : 'self-start'}`} />
-      </View>
+      <MotionSwitch value={value} on={theme.accent} />
     </Pressable>
   );
 }

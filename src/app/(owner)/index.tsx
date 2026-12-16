@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { Pressable, RefreshControl, ScrollView, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { Reveal, SkeletonList } from '@/components/motion';
 import { FriendlyPage, NotificationBell, PageHeader, SegmentedTabs } from '@/components/friendly';
 import { AreaChips } from '@/components/area-chips';
 import { VoyageMap } from '@/components/voyage-map';
@@ -155,6 +156,7 @@ export default function OwnerHome() {
           </View>
         ) : null}
 
+        {jobs.length === 0 && loading ? <SkeletonList /> : null}
         {tab === 'Active' && jobs.length === 0 && !loading ? (
           <View className="pt-16">
             <Text className="mb-6 text-4xl font-semibold leading-tight text-[#162B3A]">
@@ -195,7 +197,9 @@ export default function OwnerHome() {
                 </View>
               </View>
             ) : null}
-            {visibleJobs.map((j) => (
+            {visibleJobs.length > 0 ? (
+              <Reveal>
+                {visibleJobs.map((j) => (
               <Pressable key={j.id} onPress={() => router.push(`/(owner)/job/${j.id}`)}>
                 <Card>
                   <View className="flex-row items-center justify-between">
@@ -209,6 +213,8 @@ export default function OwnerHome() {
                 </Card>
               </Pressable>
             ))}
+              </Reveal>
+            ) : null}
           </View>
         ) : null}
       </ScrollView>

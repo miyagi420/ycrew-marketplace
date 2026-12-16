@@ -75,7 +75,12 @@ test('employer plans a vessel crew, publishes a vacancy and receives an applicat
   const card = page.getByTestId('job-card').filter({ visible: true }).filter({ hasText: vacancyTitle });
   await expect(card).toBeVisible();
   await expect(card).toContainText('Day charter');
-  await card.getByText('Details').click();
+  // The board reloads when other jobs change (other tests run in parallel), which
+  // can move the card under the pointer; tap again if the job didn't open.
+  await expect(async () => {
+    await card.getByText('Details').click();
+    await expect(page).toHaveURL(/\/listing\//, { timeout: 3000 });
+  }).toPass({ timeout: 20000 });
   await expect(txt('RYA Powerboat Level 2 (tender)')).toBeVisible();
   await expect(txt('1 year')).toBeVisible();
   await tid('listing-apply').click();

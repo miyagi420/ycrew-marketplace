@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Modal, Platform, Pressable, ScrollView, Share, Text, View } from 'react-native';
 
+import { HoldToConfirm } from '@/components/motion';
 import { FriendlyPage, InfoRow, PageHeader } from '@/components/friendly';
 import { ToggleRow } from '@/components/inputs';
 import { ErrorText } from '@/components/ui';
@@ -257,15 +258,15 @@ export default function Account() {
             <Text className="mb-6 text-base leading-relaxed text-slate-600">
               {t('account.deleteWarn')}
             </Text>
-            <Pressable
+            <HoldToConfirm
               testID="delete-confirm"
-              disabled={busy}
-              onPress={doDelete}
-              className="mb-3 items-center rounded-2xl bg-red-600 py-4 active:opacity-80">
-              <Text className="text-base font-semibold text-white">
-                {busy ? t('account.deleting') : t('account.deleteConfirm')}
-              </Text>
-            </Pressable>
+              solid
+              label={t('account.deleteConfirm')}
+              armedLabel={t('account.deleteAgain')}
+              busy={busy}
+              busyLabel={t('account.deleting')}
+              onConfirm={doDelete}
+            />
             <Pressable disabled={busy} onPress={() => setShowDelete(false)} className="items-center py-3">
               <Text className="text-base text-slate-600">{t('account.cancel')}</Text>
             </Pressable>

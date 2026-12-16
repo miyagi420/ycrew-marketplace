@@ -6,6 +6,7 @@ import { ActivityIndicator, Pressable, RefreshControl, ScrollView, Text, TextInp
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { AdminInbox } from '@/components/admin-inbox';
+import { PillTabs } from '@/components/motion';
 import { Card, ErrorText, Pill } from '@/components/ui';
 import { useAuth } from '@/lib/auth';
 import { supabase } from '@/lib/supabase';
@@ -115,21 +116,13 @@ export default function AdminHome() {
           <Text className="text-base text-[#5C6E7A]">{t('common.signOut')}</Text>
         </Pressable>
       </View>
-      <View accessibilityRole="tablist" className="mb-3 flex-row gap-2 px-5">
-        {(['ids', 'reports', 'support'] as const).map((k) => (
-          <Pressable
-            key={k}
-            testID={`admin-tab-${k}`}
-            accessibilityRole="tab"
-            accessibilityState={{ selected: tab === k }}
-            aria-selected={tab === k}
-            onPress={() => setTab(k)}
-            className={`min-h-[44px] justify-center rounded-full border px-4 ${
-              tab === k ? 'border-[#162B3A] bg-[#162B3A]' : 'border-[#D9CFC0] bg-[#FFFDF8]'
-            }`}>
-            <Text className={tab === k ? 'font-semibold text-white' : 'text-[#162B3A]'}>{t(`admin.tabs.${k}`)}</Text>
-          </Pressable>
-        ))}
+      <View className="mb-3 px-5">
+        <PillTabs
+          testIDPrefix="admin-tab-"
+          tabs={(['ids', 'reports', 'support'] as const).map((k) => ({ key: k, label: t(`admin.tabs.${k}`) }))}
+          active={tab}
+          onChange={setTab}
+        />
       </View>
       {tab !== 'ids' ? (
         <AdminInbox kind={tab === 'reports' ? 'report' : 'support'} bottomInset={insets.bottom} />

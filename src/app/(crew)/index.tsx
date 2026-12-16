@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { Modal, Pressable, RefreshControl, ScrollView, Text, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { Reveal, SkeletonList } from '@/components/motion';
 import { FriendlyPage, NotificationBell } from '@/components/friendly';
 import { AreaChips } from '@/components/area-chips';
 import { ChipSelect, ToggleRow } from '@/components/inputs';
@@ -203,6 +204,7 @@ export default function CrewHome() {
             ) : null}
           </View>
 
+          {jobs.length === 0 && loading ? <SkeletonList /> : null}
           {jobs.length === 0 && !loading ? (
             <Card>
               <Text className="text-2xl text-[#162B3A]">{t('crew.noTrips')}</Text>
@@ -215,7 +217,9 @@ export default function CrewHome() {
             </Card>
           ) : null}
 
-          {visible.map((j) => (
+          {visible.length > 0 ? (
+            <Reveal>
+              {visible.map((j) => (
             <Pressable key={j.id} testID="job-card" onPress={() => openJob(j.id)}>
               <Card>
                 <View className="mb-2 flex-row items-start justify-between">
@@ -271,6 +275,8 @@ export default function CrewHome() {
               </Card>
             </Pressable>
           ))}
+            </Reveal>
+          ) : null}
         </View>
       </ScrollView>
 

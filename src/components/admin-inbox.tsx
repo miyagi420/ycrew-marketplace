@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Linking, Pressable, RefreshControl, ScrollView, Text, View } from 'react-native';
 
+import { SkeletonList } from '@/components/motion';
 import { Card, ErrorText, Pill } from '@/components/ui';
 import { supabase } from '@/lib/supabase';
 
@@ -113,6 +114,7 @@ export function AdminInbox({ kind, bottomInset }: { kind: 'report' | 'support'; 
       <ScrollView
         refreshControl={<RefreshControl refreshing={loading} onRefresh={load} />}
         contentContainerStyle={{ paddingHorizontal: 20, paddingBottom: bottomInset + 32 }}>
+        {visible.length === 0 && loading ? <SkeletonList count={2} /> : null}
         {visible.length === 0 && !loading ? (
           <Text className="pt-8 text-lg text-[#5C6E7A]">
             {kind === 'report' ? t('admin.reportsEmpty') : t('admin.supportEmpty')}
