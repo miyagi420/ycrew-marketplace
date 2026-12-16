@@ -1,6 +1,12 @@
 # Weekly dependency update proposals (pull requests into develop).
-# Expo, React Native and React must move together in a planned SDK upgrade
-# (npx expo install --fix), so their major versions are never proposed here.
+#
+# Only minor and patch updates are proposed, grouped into one pull request.
+# Major versions are planned upgrades, not weekly chores.
+#
+# Packages whose versions Expo pins for the SDK (expo, React, React Native and
+# their native modules) are never proposed: they move together in an Expo SDK
+# upgrade with `npx expo install --fix`, and a newer version on its own breaks
+# the install.
 version: 2
 updates:
   - package-ecosystem: npm
@@ -11,22 +17,18 @@ updates:
       day: monday
     open-pull-requests-limit: 5
     ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
       - dependency-name: "expo"
-        update-types: ["version-update:semver-major"]
       - dependency-name: "expo-*"
-        update-types: ["version-update:semver-major"]
       - dependency-name: "@expo/*"
-        update-types: ["version-update:semver-major"]
       - dependency-name: "react"
-        update-types: ["version-update:semver-major"]
       - dependency-name: "react-dom"
-        update-types: ["version-update:semver-major"]
+      - dependency-name: "@types/react"
       - dependency-name: "react-native"
-        update-types: ["version-update:semver-major", "version-update:semver-minor"]
       - dependency-name: "react-native-*"
-        update-types: ["version-update:semver-major"]
       - dependency-name: "@react-native/*"
-        update-types: ["version-update:semver-major", "version-update:semver-minor"]
+      - dependency-name: "@react-native-async-storage/*"
     groups:
       minor-and-patch:
         update-types: [minor, patch]
@@ -35,5 +37,7 @@ updates:
     directory: /
     target-branch: develop
     schedule:
-      interval: weekly
-      day: monday
+      interval: monthly
+    groups:
+      actions:
+        patterns: ["*"]
