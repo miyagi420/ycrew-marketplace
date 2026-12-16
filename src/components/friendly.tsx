@@ -56,13 +56,17 @@ export function NotificationBell() {
   const unread = useUnreadNotifications();
   return (
     <Pressable
+      accessibilityRole="button"
       testID="notification-bell"
-      accessibilityLabel={t('notifications.title')}
+      // Includes the visible count, so what is read out matches what is shown.
+      accessibilityLabel={
+        unread > 0 ? `${t('notifications.title')}, ${t('notifications.unread', { count: unread })}` : t('notifications.title')
+      }
       onPress={() => router.push('/notifications')}
       className="h-12 w-12 items-center justify-center rounded-full border border-[#E7DED1] bg-white">
       <Text className="text-xl">🔔</Text>
       {unread > 0 ? (
-        <View className="absolute -right-0.5 -top-0.5 h-5 min-w-5 items-center justify-center rounded-full bg-[#E66E3A] px-1">
+        <View className="absolute -right-0.5 -top-0.5 h-5 min-w-5 items-center justify-center rounded-full bg-[#B45125] px-1">
           <Text className="text-[11px] font-bold text-white">{unread > 9 ? '9+' : unread}</Text>
         </View>
       ) : null}
@@ -123,7 +127,7 @@ export function BackHeader({
     <View
       className="flex-row items-center border-b border-[#E7DED1] bg-[#F7F4ED] px-4 pb-4"
       style={{ paddingTop: insets.top + 18 }}>
-      <Pressable onPress={onBack} className="h-10 w-10 items-center justify-center">
+      <Pressable accessibilityRole="button" onPress={onBack} className="h-10 w-10 items-center justify-center">
         <Text className="text-4xl" style={{ color: theme.headerTitle }}>
           ‹
         </Text>
@@ -169,6 +173,7 @@ export function BottomNav({ active }: { active: TabKey }) {
           const color = selected ? theme.accent : theme.navInactive;
           return (
             <Pressable
+              accessibilityRole="button"
               key={item.key}
               testID={`tab-${item.key}`}
               onPress={() => open(item)}
@@ -301,7 +306,7 @@ export function InfoRow({
   badge?: boolean;
 }) {
   return (
-    <Pressable onPress={onPress} className="flex-row items-center px-6 py-4">
+    <Pressable accessibilityRole="button" onPress={onPress} className="flex-row items-center px-6 py-4">
       <View className="relative mr-4 w-10 items-center">
         <Text className="text-3xl text-slate-800">{icon}</Text>
         {badge ? (

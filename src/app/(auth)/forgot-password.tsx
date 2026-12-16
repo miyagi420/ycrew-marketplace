@@ -70,7 +70,7 @@ export default function ForgotPassword() {
             <Button testID="forgot-submit" title={t('auth.sendResetLink')} onPress={submit} loading={busy} />
           </>
         )}
-        <Pressable onPress={() => router.replace('/(auth)/sign-in')} className="mt-2 items-center py-2">
+        <Pressable accessibilityRole="button" onPress={() => router.replace('/(auth)/sign-in')} className="mt-2 items-center py-2">
           <Text className="text-sm text-blue-800">{t('auth.backToSignIn')}</Text>
         </Pressable>
       </View>

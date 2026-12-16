@@ -53,7 +53,7 @@ export default function MyVessels() {
           const live = fleet.jobs.filter((j) => j.vessel_id === v.id && j.status === 'OPEN');
           const applicants = live.reduce((n, j) => n + j.applicants, 0);
           return (
-            <Pressable key={v.id} testID="vessel-card" onPress={() => router.push(`/vessel/${v.id}`)}>
+            <Pressable accessibilityRole="button" key={v.id} testID="vessel-card" onPress={() => router.push(`/vessel/${v.id}`)}>
               <Card>
                 <Text className="text-2xl font-semibold text-[#162B3A]">{v.name}</Text>
                 <Text className="mt-1 text-base text-[#5C6E7A]">

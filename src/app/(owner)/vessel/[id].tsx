@@ -152,7 +152,7 @@ export default function VesselScreen() {
         onBack={() => router.back()}
         title={vessel.name}
         right={
-          <Pressable testID="edit-vessel" onPress={() => router.push(`/vessel-edit?id=${vessel.id}`)} className="px-2 py-1">
+          <Pressable accessibilityRole="button" testID="edit-vessel" onPress={() => router.push(`/vessel-edit?id=${vessel.id}`)} className="px-2 py-1">
             <Text className="text-base font-semibold" style={{ color: theme.accent }}>
               {t('vessel.edit')}
             </Text>
@@ -190,7 +190,7 @@ export default function VesselScreen() {
             />
           </View>
           {summary.overCapacity ? (
-            <Text className="mt-2 text-sm text-red-600">{t('vessel.error.overCapacity', { max: vessel.max_crew })}</Text>
+            <Text className="mt-2 text-sm text-red-700">{t('vessel.error.overCapacity', { max: vessel.max_crew })}</Text>
           ) : null}
 
           {/* Crew requirements ------------------------------------------------- */}
@@ -222,13 +222,14 @@ export default function VesselScreen() {
                   onChange={(onboard) => update(i, { onboard })}
                 />
                 <Pressable
+                  accessibilityRole="button"
                   accessibilityLabel={t('vessel.removePosition', { position: label(s) })}
                   onPress={() => {
                     setSaved(false);
                     setDraft((prev) => prev.filter((_, j) => j !== i));
                   }}
                   hitSlop={8}>
-                  <Text className="text-base text-red-600">{t('vessel.remove')}</Text>
+                  <Text className="text-base text-red-700">{t('vessel.remove')}</Text>
                 </Pressable>
               </View>
             ))}
@@ -260,6 +261,7 @@ export default function VesselScreen() {
               ) : null}
               {addCode ? (
                 <Pressable
+                  accessibilityRole="button"
                   testID="add-position"
                   onPress={addPosition}
                   className="min-h-[44px] justify-center self-start rounded-full border px-4 py-2"
@@ -298,13 +300,14 @@ export default function VesselScreen() {
                     <Text className="text-sm text-[#5C6E7A]">{t('vessel.openCount', { count: openCount(s) })}</Text>
                   </View>
                   {live.length ? (
-                    <Pressable onPress={() => router.push(`/job/${live[0].id}`)}>
+                    <Pressable accessibilityRole="button" onPress={() => router.push(`/job/${live[0].id}`)}>
                       <Text className="text-base font-semibold" style={{ color: theme.accent }}>
                         {t('vessel.liveVacancy', { count: live[0].applicants })} ›
                       </Text>
                     </Pressable>
                   ) : (
                     <Pressable
+                      accessibilityRole="button"
                       testID="publish-vacancy"
                       disabled={dirty}
                       onPress={() => router.push(`/post-job?vessel=${vessel.id}&slot=${s.id}`)}
@@ -327,7 +330,7 @@ export default function VesselScreen() {
             <>
               <Text className="mb-2 mt-4 text-sm uppercase text-[#5C6E7A]">{t('vessel.allVacancies')}</Text>
               {jobs.map((j) => (
-                <Pressable key={j.id} testID="vessel-job" onPress={() => router.push(`/job/${j.id}`)}>
+                <Pressable accessibilityRole="button" key={j.id} testID="vessel-job" onPress={() => router.push(`/job/${j.id}`)}>
                   <Card>
                     <View className="flex-row items-center justify-between gap-3">
                       <View className="flex-1">
@@ -342,6 +345,7 @@ export default function VesselScreen() {
             </>
           ) : null}
           <Pressable
+            accessibilityRole="button"
             testID="publish-other-vacancy"
             onPress={() => router.push(`/post-job?vessel=${vessel.id}`)}
             className="mt-2 items-center py-3">
@@ -394,6 +398,7 @@ function Stepper({
       <Text className="mb-1 text-xs text-[#5C6E7A]">{label}</Text>
       <View className="flex-row items-center gap-2">
         <Pressable
+          accessibilityRole="button"
           testID={`${testID}-minus`}
           accessibilityLabel={`${label} −`}
           disabled={value <= 0}
@@ -405,6 +410,7 @@ function Stepper({
           {value}
         </Text>
         <Pressable
+          accessibilityRole="button"
           testID={`${testID}-plus`}
           accessibilityLabel={`${label} +`}
           disabled={value >= 100}

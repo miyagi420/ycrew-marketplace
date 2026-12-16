@@ -74,6 +74,7 @@ export default function NotificationsScreen() {
           if (!text) return null;
           return (
             <Pressable
+              accessibilityRole="button"
               key={n.id}
               testID="notification"
               onPress={() => n.link && router.push(n.link)}
@@ -83,7 +84,7 @@ export default function NotificationsScreen() {
               <View className="flex-1">
                 <View className="flex-row items-baseline justify-between">
                   <Text className="flex-1 text-base font-semibold text-slate-950">{text.title}</Text>
-                  <Text className="ml-2 text-xs text-slate-400">{when(n.created_at)}</Text>
+                  <Text className="ml-2 text-xs text-[#5C6E7A]">{when(n.created_at)}</Text>
                 </View>
                 <Text className="mt-0.5 text-base text-slate-600">{text.body}</Text>
               </View>

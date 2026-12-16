@@ -88,6 +88,7 @@ export default function OwnerHome() {
         right={
           <View className="flex-row items-center gap-4">
             <Pressable
+              accessibilityRole="button"
               onPress={async () => {
                 await signOut();
                 router.replace('/');
@@ -136,6 +137,7 @@ export default function OwnerHome() {
                 </Text>
                 {areaCrew.map((p) => (
                   <Pressable
+                    accessibilityRole="button"
                     key={p.id}
                     testID="area-crew"
                     onPress={() => setSelectedCrew(p)}
@@ -200,7 +202,7 @@ export default function OwnerHome() {
             {visibleJobs.length > 0 ? (
               <Reveal>
                 {visibleJobs.map((j) => (
-              <Pressable key={j.id} onPress={() => router.push(`/(owner)/job/${j.id}`)}>
+              <Pressable accessibilityRole="button" key={j.id} onPress={() => router.push(`/(owner)/job/${j.id}`)}>
                 <Card>
                   <View className="flex-row items-center justify-between">
                     <View className="flex-1 pr-3">
@@ -209,7 +211,7 @@ export default function OwnerHome() {
                     </View>
                     <Pill tone={j.status === 'OPEN' ? 'green' : 'muted'}>{statusLabel(t, j.status)}</Pill>
                   </View>
-                  <Text className="mt-3 text-base font-semibold text-[#E66E3A]">{t('owner.viewCandidates')} {'>'}</Text>
+                  <Text className="mt-3 text-base font-semibold text-[#B45125]">{t('owner.viewCandidates')} {'>'}</Text>
                 </Card>
               </Pressable>
             ))}
@@ -225,7 +227,7 @@ export default function OwnerHome() {
 function Benefit({ label, text }: { label: string; text: string }) {
   return (
     <View className="mb-4 rounded-2xl border border-white bg-white p-4 shadow-sm">
-      <Text className="text-base font-semibold uppercase text-[#E66E3A]">{label}</Text>
+      <Text className="text-base font-semibold uppercase text-[#B45125]">{label}</Text>
       <Text className="mt-2 text-xl leading-snug text-[#162B3A]">{text}</Text>
     </View>
   );

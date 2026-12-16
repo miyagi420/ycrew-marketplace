@@ -214,7 +214,7 @@ export default function CrewProfile() {
 
   const header = (
     <>
-      <Pressable onPress={() => router.back()} className="mb-2 mt-2">
+      <Pressable accessibilityRole="button" onPress={() => router.back()} className="mb-2 mt-2">
         <Text className="text-sm text-blue-800">‹ {t('common.back')}</Text>
       </Pressable>
       <H1>{t('crew.profileTitle')}</H1>
@@ -319,11 +319,11 @@ export default function CrewProfile() {
         />
         {hasCv ? (
           <View className="flex-row justify-center gap-6">
-            <Pressable testID="view-cv" onPress={viewCv} className="py-2">
+            <Pressable accessibilityRole="button" testID="view-cv" onPress={viewCv} className="py-2">
               <Text className="text-base font-semibold text-blue-800">{t('cv.view')}</Text>
             </Pressable>
-            <Pressable testID="remove-cv" onPress={deleteCv} className="py-2">
-              <Text className="text-base text-red-600">{t('cv.remove')}</Text>
+            <Pressable accessibilityRole="button" testID="remove-cv" onPress={deleteCv} className="py-2">
+              <Text className="text-base text-red-700">{t('cv.remove')}</Text>
             </Pressable>
           </View>
         ) : null}
@@ -340,6 +340,7 @@ export default function CrewProfile() {
               const label = status === 'none' ? '' : ` · ${t(`certStatus.${status}`)}`;
               return (
                 <Pressable
+                  accessibilityRole="button"
                   key={c.id}
                   testID="cert-pill"
                   accessibilityLabel={t('crew.removeCert', { cert: c.type })}
@@ -371,7 +372,7 @@ export default function CrewProfile() {
           .filter((c) => !certs.some((h) => h.type === c))
           .map((c) => ({ value: c, label: certLabel(t, c), testID: `pick-cert-${c}` }))}
       />
-      <Pressable testID="cert-show-all" onPress={() => setShowAllCerts((v) => !v)} className="-mt-2 mb-4 self-start py-1">
+      <Pressable accessibilityRole="button" testID="cert-show-all" onPress={() => setShowAllCerts((v) => !v)} className="-mt-2 mb-4 self-start py-1">
         <Text className="text-sm font-semibold text-[#0F766E]">
           {showAllCerts ? t('certPicker.fewer') : t('certPicker.more')}
         </Text>
@@ -386,7 +387,7 @@ export default function CrewProfile() {
       <DateField label={t('crew.certExpiry')} value={certExpiry} onChange={setCertExpiry} />
       <ErrorText>{certError}</ErrorText>
       <Button testID="add-cert" title={t('crew.addCertButton')} variant="outline" onPress={addCert} />
-      <Text className="mb-6 text-center text-xs text-slate-400">{t('crew.removeCertHint')}</Text>
+      <Text className="mb-6 text-center text-xs text-[#5C6E7A]">{t('crew.removeCertHint')}</Text>
     </Screen>
   );
 }

@@ -8,7 +8,15 @@ export const SUPPORT_EMAIL = 'hello@yachtly.app';
  * that the name is still to be added.
  */
 export const LEGAL_OPERATOR: string = '';
+/**
+ * Shown in the Legal Notice (EU e-Commerce Directive Art. 5; in Spain, LSSI
+ * Art. 10). Fill in before launch, e.g. 'Registro Mercantil de Baleares,
+ * tomo 1234, folio 56, hoja PM-78901' and 'ESB12345678'. Leave empty only if
+ * the operator has none (e.g. a sole trader without a register entry).
+ */
+export const LEGAL_REGISTRATION: string = '';
+export const LEGAL_TAX_ID: string = '';
 /** Date of the last change to the Privacy Policy or Terms (YYYY-MM-DD). */
-export const LEGAL_UPDATED = '2026-12-14';
+export const LEGAL_UPDATED = '2026-12-16';
 /** Set to true only once a lawyer has approved both texts; hides the draft notice. */
 export const LEGAL_REVIEWED: boolean = false;

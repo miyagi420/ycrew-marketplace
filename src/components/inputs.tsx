@@ -42,11 +42,13 @@ export function DateField({
           value={value}
           onChangeText={onChange}
           placeholder="YYYY-MM-DD"
-          placeholderTextColor="#94A3B8"
+          accessibilityLabel={label}
+          placeholderTextColor="#64748B"
           autoCapitalize="none"
           className="flex-1 px-4 py-3 text-base text-[#162B3A]"
         />
         <Pressable
+          accessibilityRole="button"
           accessibilityLabel={t('picker.openCalendar')}
           onPress={() => setOpen(true)}
           className="px-4 py-3">
@@ -105,20 +107,20 @@ function CalendarModal({
 
   return (
     <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose}>
-      <Pressable className="flex-1 items-center justify-center bg-black/40 px-6" onPress={onClose}>
-        <Pressable className="w-full max-w-sm rounded-3xl bg-white p-5" onPress={() => {}}>
+      <Pressable accessible={false} className="flex-1 items-center justify-center bg-black/40 px-6" onPress={onClose}>
+        <Pressable accessible={false} className="w-full max-w-sm rounded-3xl bg-white p-5" onPress={() => {}}>
           <View className="mb-3 flex-row items-center justify-between">
-            <Pressable accessibilityLabel={t('picker.prevMonth')} onPress={() => move(-1)} className="px-3 py-2">
+            <Pressable accessibilityRole="button" accessibilityLabel={t('picker.prevMonth')} onPress={() => move(-1)} className="px-3 py-2">
               <Text className="text-2xl text-[#162B3A]">‹</Text>
             </Pressable>
             <Text className="text-lg font-semibold capitalize text-[#162B3A]">{monthName}</Text>
-            <Pressable accessibilityLabel={t('picker.nextMonth')} onPress={() => move(1)} className="px-3 py-2">
+            <Pressable accessibilityRole="button" accessibilityLabel={t('picker.nextMonth')} onPress={() => move(1)} className="px-3 py-2">
               <Text className="text-2xl text-[#162B3A]">›</Text>
             </Pressable>
           </View>
           <View className="flex-row">
             {weekdays.map((w, i) => (
-              <Text key={i} className="flex-1 pb-2 text-center text-xs uppercase text-slate-400">
+              <Text key={i} className="flex-1 pb-2 text-center text-xs uppercase text-[#5C6E7A]">
                 {w}
               </Text>
             ))}
@@ -131,6 +133,7 @@ function CalendarModal({
               const selected = iso === value;
               return (
                 <Pressable
+                  accessibilityRole="button"
                   key={i}
                   disabled={disabled}
                   onPress={() => onPick(iso)}
@@ -150,10 +153,10 @@ function CalendarModal({
             })}
           </View>
           <View className="mt-3 flex-row justify-between">
-            <Pressable onPress={() => onPick('')} className="px-2 py-2">
+            <Pressable accessibilityRole="button" onPress={() => onPick('')} className="px-2 py-2">
               <Text className="text-base text-slate-500">{t('picker.clear')}</Text>
             </Pressable>
-            <Pressable onPress={onClose} className="px-2 py-2">
+            <Pressable accessibilityRole="button" onPress={onClose} className="px-2 py-2">
               <Text className="text-base font-semibold" style={{ color: theme.accent }}>
                 {t('picker.close')}
               </Text>
@@ -285,10 +288,11 @@ export function PortPicker({
       <Label>{label}</Label>
       {hint ? <Text className="mb-2 text-sm text-[#5C6E7A]">{hint}</Text> : null}
       <Pressable
+        accessibilityRole="button"
         testID="port-picker"
         onPress={() => setOpen(true)}
         className="flex-row items-center justify-between rounded-2xl border border-[#D9CFC0] bg-[#FFFDF8] px-4 py-3">
-        <Text className={`flex-1 text-base ${place ? 'text-[#162B3A]' : 'text-slate-400'}`} numberOfLines={1}>
+        <Text className={`flex-1 text-base ${place ? 'text-[#162B3A]' : 'text-[#5C6E7A]'}`} numberOfLines={1}>
           {place || t('picker.choosePort')}
         </Text>
         <Text className="text-sm font-semibold" style={{ color: theme.accent }}>
@@ -296,13 +300,13 @@ export function PortPicker({
         </Text>
       </Pressable>
       <View className="mt-2 flex-row gap-4">
-        <Pressable onPress={() => setManual((v) => !v)}>
+        <Pressable accessibilityRole="button" onPress={() => setManual((v) => !v)}>
           <Text className="text-sm" style={{ color: theme.accent }}>
             {manual ? t('picker.hideCoords') : t('picker.enterCoords')}
           </Text>
         </Pressable>
         {place || hasPosition ? (
-          <Pressable onPress={() => onChange({ place: '', lat: '', lng: '' })}>
+          <Pressable accessibilityRole="button" onPress={() => onChange({ place: '', lat: '', lng: '' })}>
             <Text className="text-sm text-slate-500">{t('picker.removeLocation')}</Text>
           </Pressable>
         ) : null}
@@ -336,7 +340,7 @@ export function PortPicker({
           <View className="max-h-[80%] rounded-t-3xl bg-white px-5 pb-8 pt-5">
             <View className="mb-3 flex-row items-center justify-between">
               <Text className="text-xl font-semibold text-[#162B3A]">{t('picker.choosePort')}</Text>
-              <Pressable onPress={() => setOpen(false)} className="px-2 py-1">
+              <Pressable accessibilityRole="button" onPress={() => setOpen(false)} className="px-2 py-1">
                 <Text className="text-base font-semibold" style={{ color: theme.accent }}>
                   {t('picker.close')}
                 </Text>
@@ -347,13 +351,15 @@ export function PortPicker({
               value={query}
               onChangeText={setQuery}
               placeholder={t('picker.searchPorts')}
-              placeholderTextColor="#94A3B8"
+              accessibilityLabel={t('picker.searchPorts')}
+              placeholderTextColor="#64748B"
               autoFocus
               className="mb-3 rounded-2xl border border-[#D9CFC0] bg-[#FFFDF8] px-4 py-3 text-base text-[#162B3A]"
             />
             <ScrollView keyboardShouldPersistTaps="handled">
               {results.map((p) => (
                 <Pressable
+                  accessibilityRole="button"
                   key={p.label}
                   testID="port-option"
                   onPress={() => pick(p)}

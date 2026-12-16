@@ -87,7 +87,7 @@ export default function CrewApplications() {
             <Text className="mb-5 text-2xl leading-snug text-slate-900">
               {t('crew.readySub')}
             </Text>
-            <Pressable onPress={() => router.dismissTo('/(crew)')} className="mt-6 self-start rounded-xl bg-blue-800 px-8 py-4">
+            <Pressable accessibilityRole="button" onPress={() => router.dismissTo('/(crew)')} className="mt-6 self-start rounded-xl bg-blue-800 px-8 py-4">
               <Text className="text-xl text-white">{t('crew.browseTrips')}</Text>
             </Pressable>
           </View>
@@ -98,17 +98,17 @@ export default function CrewApplications() {
             {visible.map((a) => (
           <Card key={a.id}>
             <View className="flex-row items-center justify-between">
-              <Pressable testID="application-open" className="flex-1 pr-3" onPress={() => router.push(`/listing/${a.job_id}`)}>
+              <Pressable accessibilityRole="button" testID="application-open" className="flex-1 pr-3" onPress={() => router.push(`/listing/${a.job_id}`)}>
                 <Text className="text-2xl font-medium text-slate-950">{a.job?.title ?? '-'}</Text>
                 <Text className="mt-1 text-base text-slate-500">{a.job?.role ?? ''}</Text>
               </Pressable>
               <Pill tone={tone(a.status)}>{statusLabel(t, a.status)}</Pill>
             </View>
             <View className="mt-3 flex-row gap-5">
-              <Pressable onPress={() => router.push(`/listing/${a.job_id}`)}>
+              <Pressable accessibilityRole="button" onPress={() => router.push(`/listing/${a.job_id}`)}>
                 <Text className="text-base font-semibold text-blue-800">{t('job.details')} {'>'}</Text>
               </Pressable>
-              <Pressable onPress={() => message(a.job_id)}>
+              <Pressable accessibilityRole="button" onPress={() => message(a.job_id)}>
                 <Text className="text-base text-blue-800">{t('common.message')} {'>'}</Text>
               </Pressable>
             </View>

@@ -4,7 +4,14 @@ import { ScrollView, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { BackHeader } from '@/components/friendly';
-import { LEGAL_OPERATOR, LEGAL_REVIEWED, LEGAL_UPDATED, SUPPORT_EMAIL } from '@/lib/constants';
+import {
+  LEGAL_OPERATOR,
+  LEGAL_REGISTRATION,
+  LEGAL_REVIEWED,
+  LEGAL_TAX_ID,
+  LEGAL_UPDATED,
+  SUPPORT_EMAIL,
+} from '@/lib/constants';
 
 type LegalSection = { id: string; title: string; body?: string[]; list?: string[]; after?: string };
 type LegalDoc = { intro: string; sections: LegalSection[] };
@@ -40,6 +47,9 @@ export function LegalDocument({ doc }: { doc: 'privacy' | 'terms' }) {
         title={t(`legal.${doc}Title`)}
       />
       <ScrollView
+        // Lets keyboard users focus the page and scroll it with the arrow keys.
+        focusable
+        accessibilityLabel={t(`legal.${doc}Title`)}
         contentContainerStyle={{ padding: 20, paddingBottom: insets.bottom + 40, width: '100%', maxWidth: 720, alignSelf: 'center' }}>
         <Text className="mb-4 text-sm text-[#5C6E7A]">{t('legal.updated', { date })}</Text>
         {LEGAL_REVIEWED ? null : (
@@ -67,6 +77,44 @@ export function LegalDocument({ doc }: { doc: 'privacy' | 'terms' }) {
             ) : null}
           </View>
         ))}
+      </ScrollView>
+    </View>
+  );
+}
+
+/** Legal Notice: who runs Yachtly. Empty details show as "to be added". */
+export function LegalNotice() {
+  const { t } = useTranslation();
+  const router = useRouter();
+  const insets = useSafeAreaInsets();
+  const rows: [string, string][] = [
+    [t('legal.noticeOperator'), LEGAL_OPERATOR],
+    [t('legal.noticeRegistration'), LEGAL_REGISTRATION],
+    [t('legal.noticeTaxId'), LEGAL_TAX_ID],
+    [t('legal.noticeEmail'), SUPPORT_EMAIL],
+  ];
+
+  return (
+    <View className="flex-1 bg-[#F7F4ED]">
+      <BackHeader
+        onBack={() => (router.canGoBack() ? router.back() : router.replace('/'))}
+        title={t('legal.noticeTitle')}
+      />
+      <ScrollView
+        focusable
+        accessibilityLabel={t('legal.noticeTitle')}
+        contentContainerStyle={{ padding: 20, paddingBottom: insets.bottom + 40, width: '100%', maxWidth: 720, alignSelf: 'center' }}>
+        <Paragraph>{t('legal.noticeIntro')}</Paragraph>
+        {rows.map(([label, value]) => (
+          <View key={label} className="mb-4">
+            <Text className="mb-1 text-sm uppercase text-[#5C6E7A]">{label}</Text>
+            <Text testID={value ? undefined : 'legal-notice-missing'} className="text-base text-[#162B3A]">
+              {value || t('legal.noticeMissing')}
+            </Text>
+          </View>
+        ))}
+        <Paragraph>{t('legal.noticeService')}</Paragraph>
+        <Paragraph>{t('legal.noticeDisputes', { email: SUPPORT_EMAIL })}</Paragraph>
       </ScrollView>
     </View>
   );

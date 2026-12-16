@@ -5,7 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { Text, Pressable, ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { ErrorText, Field } from '@/components/ui';
+import { Checkbox, ErrorText, Field } from '@/components/ui';
 import { BackHeader, FriendlyButton, ProgressBars } from '@/components/friendly';
 import type { AppRole } from '@/lib/auth';
 import { useAuth } from '@/lib/auth';
@@ -166,15 +166,7 @@ export default function SignUp() {
               secureTextEntry
             />
 
-            <Pressable testID="age" onPress={() => setAgeOk((v) => !v)} className="mb-5 flex-row items-center gap-3">
-              <View
-                className={`h-6 w-6 items-center justify-center rounded-md border ${
-                  ageOk ? 'border-blue-800 bg-blue-800' : 'border-slate-400'
-                }`}>
-                {ageOk ? <Text className="text-white">✓</Text> : null}
-              </View>
-              <Text className="flex-1 text-sm text-slate-600">{t('auth.ageConfirm')}</Text>
-            </Pressable>
+            <Checkbox testID="age" label={t('auth.ageConfirm')} checked={ageOk} onChange={setAgeOk} />
 
             <View className="mb-4 flex-row gap-4">
               <Link href="/legal/terms" className="text-xs text-blue-800">
@@ -223,7 +215,8 @@ function RoleCard({
     <Pressable
       testID={testID}
       accessibilityRole="radio"
-      accessibilityState={{ selected }}
+      accessibilityState={{ checked: selected, selected }}
+      aria-checked={selected}
       onPress={onPress}
       className={`mb-4 flex-row items-center gap-4 rounded-2xl border-2 bg-white p-5 active:opacity-80 ${
         selected ? 'border-[#122B49]' : 'border-[#E7DED1]'

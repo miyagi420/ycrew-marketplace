@@ -109,6 +109,7 @@ export default function AdminHome() {
           ) : null}
         </View>
         <Pressable
+          accessibilityRole="button"
           onPress={async () => {
             await signOut();
             router.replace('/');
@@ -128,7 +129,7 @@ export default function AdminHome() {
         <AdminInbox kind={tab === 'reports' ? 'report' : 'support'} bottomInset={insets.bottom} />
       ) : (
         <>
-          <Pressable onPress={() => setShowDone((v) => !v)} className="mb-2 self-start px-5">
+          <Pressable accessibilityRole="button" onPress={() => setShowDone((v) => !v)} className="mb-2 self-start px-5">
             <Text className="text-sm font-semibold text-blue-800">{showDone ? t('admin.hideReviewed') : t('admin.showReviewed')}</Text>
           </Pressable>
           <ErrorText>{error}</ErrorText>
@@ -144,7 +145,7 @@ export default function AdminHome() {
                     <Text className="text-sm text-[#5C6E7A]">
                       {item.email} · {item.account_role}
                     </Text>
-                    <Text className="text-xs text-slate-400">
+                    <Text className="text-xs text-[#5C6E7A]">
                       {t('admin.submitted', { date: new Date(item.submitted_at).toLocaleString(i18n.language) })}
                     </Text>
                   </View>
@@ -153,7 +154,7 @@ export default function AdminHome() {
                   </Pill>
                 </View>
                 {item.notes ? <Text className="mb-2 text-sm italic text-[#5C6E7A]">“{item.notes}”</Text> : null}
-                <Pressable testID="view-document" onPress={() => view(item)} className="mb-3 mt-2 self-start">
+                <Pressable accessibilityRole="button" testID="view-document" onPress={() => view(item)} className="mb-3 mt-2 self-start">
                   <Text className="text-base font-semibold text-blue-800">{t('admin.viewDocument')} ›</Text>
                 </Pressable>
                 {item.kyc_status === 'pending' ? (
@@ -163,17 +164,20 @@ export default function AdminHome() {
                       value={notes[item.user_id] ?? ''}
                       onChangeText={(v) => setNotes((n) => ({ ...n, [item.user_id]: v }))}
                       placeholder={t('admin.notePlaceholder')}
-                      placeholderTextColor="#94A3B8"
+                      accessibilityLabel={t('admin.notePlaceholder')}
+                      placeholderTextColor="#64748B"
                       className="mb-3 rounded-2xl border border-[#D9CFC0] bg-[#FFFDF8] px-4 py-3 text-base text-[#162B3A]"
                     />
                     <View className="flex-row gap-3">
                       <Pressable
+                        accessibilityRole="button"
                         testID="approve"
                         onPress={() => decide(item, true)}
                         className="flex-1 items-center rounded-2xl bg-emerald-700 py-3">
                         <Text className="font-semibold text-white">{t('admin.approve')}</Text>
                       </Pressable>
                       <Pressable
+                        accessibilityRole="button"
                         testID="reject"
                         onPress={() => decide(item, false)}
                         className="flex-1 items-center rounded-2xl border border-red-300 py-3">

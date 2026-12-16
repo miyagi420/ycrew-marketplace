@@ -62,6 +62,7 @@ test('an ID document can be uploaded, and replaced by a new one', async ({ page 
     const recorded = page.waitForResponse(
       (r) => r.url().includes('/rest/v1/verifications') && r.request().method() === 'POST',
     );
+    await tid('id-consent').click();
     await tid('upload-id').click();
     await (await chooser).setFiles({ name, mimeType: 'image/jpeg', buffer: Buffer.from(name) });
     expect((await recorded).ok()).toBe(true);

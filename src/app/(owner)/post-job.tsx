@@ -284,7 +284,7 @@ export default function PostJob() {
 
   const header = (
     <>
-      <Pressable onPress={() => router.back()} className="mb-2 mt-2">
+      <Pressable accessibilityRole="button" onPress={() => router.back()} className="mb-2 mt-2">
         <Text className="text-sm text-blue-800">‹ {t('common.back')}</Text>
       </Pressable>
       <H1>{editing ? t('owner.editJob') : t('owner.postJob')}</H1>
@@ -387,7 +387,7 @@ export default function PostJob() {
           options={boats.map((b) => ({ value: b.id, label: b.name }))}
         />
       ) : (
-        <Pressable onPress={() => router.push('/boats')} className="mb-4">
+        <Pressable accessibilityRole="button" onPress={() => router.push('/boats')} className="mb-4">
           <Text className="text-sm text-blue-800">{t('owner.addBoatHint')}</Text>
         </Pressable>
       )}

@@ -123,7 +123,7 @@ export default function ResetPassword() {
             />
             <ErrorText>{error}</ErrorText>
             <Button testID="save-password" title={t('auth.savePassword')} onPress={submit} loading={busy} />
-            <Pressable onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))} className="items-center py-2">
+            <Pressable accessibilityRole="button" onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))} className="items-center py-2">
               <Text className="text-sm text-slate-500">{t('account.cancel')}</Text>
             </Pressable>
           </>

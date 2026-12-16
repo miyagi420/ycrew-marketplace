@@ -252,6 +252,7 @@ export default function JobListing() {
               <Text className="mb-3 text-sm text-[#5C6E7A]">{t('job.sharedOnApply')}</Text>
               {!hasCv ? (
                 <Pressable
+                  accessibilityRole="button"
                   testID="add-cv-hint"
                   onPress={() => router.push('/profile')}
                   className="mb-3 rounded-2xl border border-[#F2C9A8] bg-[#FFF1E6] px-4 py-3">
@@ -276,7 +277,7 @@ export default function JobListing() {
               ) : null}
             </>
           ) : null}
-          <Text className="mt-2 text-center text-xs text-slate-400">{t('job.selfService')}</Text>
+          <Text className="mt-2 text-center text-xs text-[#5C6E7A]">{t('job.selfService')}</Text>
         </View>
       </ScrollView>
     </View>
