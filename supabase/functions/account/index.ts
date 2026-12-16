@@ -34,18 +34,40 @@ Deno.serve(async (req) => {
 
     // Private files live under `<uid>/` in these buckets.
     const PRIVATE_BUCKETS = ['id-docs', 'crew-cvs'];
-    const listOwnFiles = async (bucket: string) => {
-      const { data } = await admin.storage.from(bucket).list(uid, { limit: 1000 });
-      return (data ?? []).map((f) => `${uid}/${f.name}`);
+    // Every file under the user's folder, page by page and including any
+    // sub-folders. Throws if a listing fails, so a deletion never reports
+    // success while files are left behind.
+    const PAGE = 100;
+    const listOwnFiles = async (bucket: string, prefix = uid): Promise<string[]> => {
+      const paths: string[] = [];
+      for (let offset = 0; ; offset += PAGE) {
+        const { data, error } = await admin.storage
+          .from(bucket)
+          .list(prefix, { limit: PAGE, offset, sortBy: { column: 'name', order: 'asc' } });
+        if (error) throw new Error(`could not list ${bucket}: ${error.message}`);
+        for (const f of data ?? []) {
+          // Folders come back without an id.
+          if (f.id === null) paths.push(...(await listOwnFiles(bucket, `${prefix}/${f.name}`)));
+          else paths.push(`${prefix}/${f.name}`);
+        }
+        if (!data || data.length < PAGE) return paths;
+      }
     };
 
     if (action === 'delete') {
       // Remove stored documents first: deleting the auth user cascades table
       // rows but NOT storage objects (GDPR erasure must cover both).
       for (const bucket of PRIVATE_BUCKETS) {
-        const paths = await listOwnFiles(bucket);
-        if (paths.length) {
-          const { error: rmErr } = await admin.storage.from(bucket).remove(paths);
+        let paths: string[];
+        try {
+          paths = await listOwnFiles(bucket);
+        } catch (e) {
+          console.error('account delete: listing failed', e);
+          return json({ error: 'could not delete stored documents' }, 500);
+        }
+        // Remove in batches; one request can't carry an unlimited list.
+        for (let i = 0; i < paths.length; i += PAGE) {
+          const { error: rmErr } = await admin.storage.from(bucket).remove(paths.slice(i, i + PAGE));
           if (rmErr) return json({ error: 'could not delete stored documents' }, 500);
         }
       }
